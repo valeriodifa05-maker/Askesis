@@ -152,7 +152,7 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 20;
+const APP_VERSION = 21;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -603,7 +603,7 @@ function partCard(s, pt) {
   let info = '';
   if (!left) info = '<div class="muted">Parte completata.</div>';
   else {
-    if (P) { const f = finishDay(left, P.per, P.studyDays); info += '<div class="muted" style="line-height:1.45">A ' + fmt1(P.per) + pl(Math.round(P.per), ' pagina', ' pagine') + ' al giorno, ' + esc(P.why) + ', la finisci in ' + f.n + pl(f.n, ' giorno', ' giorni') + (P.studyDays ? ' di studio' : '') + ', intorno al ' + shortDate(f.k) + '.</div>'; }
+    if (P) { const f = finishDay(left, P.per, P.studyDays); info += '<div class="muted" style="line-height:1.45">A ' + fmt1(P.per) + pl(Math.round(P.per), ' pagina', ' pagine') + ' al giorno, ' + esc(P.why) + ', se la cominci oggi la finisci in ' + f.n + pl(f.n, ' giorno', ' giorni') + (P.studyDays ? ' di studio' : '') + ', intorno al ' + shortDate(f.k) + '.</div>'; }
     else info += '<div class="muted">Dai una data di fine alla materia, o studia qualche giorno, e ti dico quando finisci questa parte.</div>';
     if (pt.due) {
       const pd = dueInfo({ id: '_', total: pt.total, read: pt.read, due: pt.due });
@@ -847,7 +847,7 @@ function openSheet(o) {
   }).join('');
   root.innerHTML = '<div class="scrim"><form class="sheet' + (o.still ? ' still' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '" novalidate>' +
     '<div class="row"><span class="h2" style="font-size:20px">' + esc(o.title) + '</span><button type="button" class="icon-btn" data-close aria-label="Chiudi">' + svg('x', 18, 2) + '</button></div>' +
-    (o.html || '') + fields +
+    (o.html || '') + fields + (o.after || '') +
     (o.ok ? '<button type="submit" class="pill wide">' + esc(o.ok) + '</button>' : '') +
     (o.del ? '<button type="button" class="pill danger wide" data-del>' + esc(o.delLabel || 'Elimina') + '</button>' : '') + '</form></div>';
   const scrim = root.querySelector('.scrim'), form = root.querySelector('form');
@@ -1004,18 +1004,42 @@ const A = {
   water: d => { const m = mealsW(ui.day), i = +d.i, cur = Math.min(m.water || 0, 4); m.water = i === cur ? i - 1 : i; save(); render(); },
   addMeal: d => mealSheet(d.m, null),
   editMeal: d => mealSheet(d.m, +d.i),
-  addSubj: () => openSheet({
-    title: 'Nuova materia',
-    fields: [{ n: 'name', l: 'Materia o libro' }, { n: 'total', l: 'Pagine totali', t: 'number', im: 'numeric' }, { n: 'read', l: 'Pagine già studiate', t: 'number', im: 'numeric', v: 0 },
-      { n: 'due', l: 'Data di fine (facoltativa)', t: 'date', v: '', hint: 'Il giorno entro cui vuoi finire: ti calcolo le pagine al giorno.' }],
-    ok: 'Aggiungi',
-    submit: v => {
-      const name = (v.name || '').trim(), total = parseInt(v.total, 10), read = parseInt(v.read || '0', 10) || 0;
-      if (!name || !(total > 0) || read < 0) return false;
-      if (v.due && v.due < today()) { toast('La data di fine non può essere già passata.'); return 'keep'; }
-      db.subjects.push({ id: uid(), name, total, read: Math.min(read, total), updated: read > 0 ? today() : null, due: v.due || null });
-    }
-  }),
+  addSubj: () => {
+    let form = null;
+    const row = () => '<div class="card prow" style="padding:12px;gap:10px"><div class="row"><span class="flabel">Parte</span><button type="button" class="icon-btn bare" data-prm aria-label="Togli questa parte">' + svg('x', 16, 2) + '</button></div>' +
+      '<div class="field"><input name="pn" placeholder="Nome, es. un capitolo" autocomplete="off" aria-label="Nome della parte"></div>' +
+      '<div class="glasses" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="field"><label>Pagine</label><input name="pt" type="number" inputmode="numeric" min="1" aria-label="Pagine della parte"></div>' +
+      '<div class="field"><label>Fine (facoltativa)</label><input name="pd" type="date" aria-label="Data di fine della parte"></div></div></div>';
+    openSheet({
+      title: 'Nuova materia',
+      fields: [{ n: 'name', l: 'Materia o libro' }, { n: 'total', l: 'Pagine totali', t: 'number', im: 'numeric' }, { n: 'read', l: 'Pagine già studiate', t: 'number', im: 'numeric', v: 0 },
+        { n: 'due', l: 'Data di fine (facoltativa)', t: 'date', v: '', hint: 'Il giorno entro cui vuoi finire: ti calcolo le pagine al giorno.' }],
+      after: '<div class="field"><span class="flabel">Parti (facoltative)</span><span class="muted">Per dividere la materia, per esempio per capitoli. Puoi aggiungerle anche dopo, aprendo la materia.</span></div>' +
+        '<div id="prows" class="col" style="gap:10px"></div><button type="button" class="dashed" id="padd">' + svg('plus', 18, 2) + 'Aggiungi una parte</button>',
+      ok: 'Aggiungi',
+      mount(f) {
+        form = f;
+        f.querySelector('#padd').addEventListener('click', () => { const box = f.querySelector('#prows'); box.insertAdjacentHTML('beforeend', row()); box.lastElementChild.querySelector('input').focus(); });
+        f.querySelector('#prows').addEventListener('click', e => { const b = e.target.closest('[data-prm]'); if (b) b.closest('.prow').remove(); });
+      },
+      submit: v => {
+        const name = (v.name || '').trim(), total = parseInt(v.total, 10), read = parseInt(v.read || '0', 10) || 0;
+        if (!name || !(total > 0) || read < 0) return false;
+        if (v.due && v.due < today()) { toast('La data di fine non può essere già passata.'); return 'keep'; }
+        const parts = [];
+        for (const r of form.querySelectorAll('.prow')) {
+          const pn = r.querySelector('[name=pn]').value.trim(), pt = parseInt(r.querySelector('[name=pt]').value, 10), pd = r.querySelector('[name=pd]').value;
+          if (!pn && !pt) continue;
+          if (!pn || !(pt > 0)) { toast('Ogni parte ha bisogno del nome e delle pagine.'); return 'keep'; }
+          if (pd && pd < today()) { toast('La data di fine di «' + pn + '» è già passata.'); return 'keep'; }
+          parts.push({ id: uid(), name: pn, total: pt, read: 0, due: pd || null });
+        }
+        const sum = parts.reduce((a, x) => a + x.total, 0);
+        if (sum > total) { toast('Le parti fanno ' + sum + ' pagine, più delle ' + total + ' della materia.'); return 'keep'; }
+        db.subjects.push({ id: uid(), name, total, read: Math.min(read, total), updated: read > 0 ? today() : null, due: v.due || null, parts });
+      }
+    });
+  },
   editSubj: d => {
     const s = db.subjects.find(x => x.id === d.id); if (!s) return;
     const td = today(), doneToday = (db.studyLog[td] || {})[s.id] || 0;
