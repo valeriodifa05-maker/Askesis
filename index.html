@@ -155,7 +155,7 @@ section.tap{cursor:pointer}
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 23;
+const APP_VERSION = 24;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -1511,7 +1511,12 @@ function runList(id) {
     runs.reverse().map(r => '<div class="srow"><span class="col" style="gap:2px"><span>' + cap(longDate(r.k)) + '</span><span class="muted">' + fmtKm(r.s.km) + ' in ' + fmtDur(r.s.t) + '</span></span><span class="sval"><b' + (paceOf(r.s) === best ? ' style="color:var(--acc)"' : '') + '>' + fmtPace(paceOf(r.s)) + '</b></span></div>').join('') + '</section>';
 }
 function trainDetail(P, cur, prev) {
-  let h = compareCalendar();
+  let h = '';
+  if (ui.trMode === 'last') h += compareCalendar();
+  else {
+    const ch = chartSeries(P, k => statsFor([k]).sets, d => statsFor(d).sets);
+    h += '<section class="card"><span class="h2">Andamento</span><span class="muted">' + chartNote(P) + '</span>' + bars(ch.vals, ch.labels, ch.hi, P.mode === 'week' ? 'Serie al giorno' : 'Serie a settimana', 'serie') + '</section>';
+  }
   const last = ui.trMode === 'last', curDays = dayRange(...P.cur), prevDays = dayRange(...P.full);
   const prevS = last ? statsFor(Object.keys(db.workouts).filter(k => k <= today()).sort()) : statsFor(prevDays);
   if (last) cur = { ex: {} };
