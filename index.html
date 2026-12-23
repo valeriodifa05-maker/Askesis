@@ -103,6 +103,9 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 .delta{font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px;background:#24272C;color:#C9CCD1;white-space:nowrap}.delta.up{color:var(--acc)}.delta.down{color:#FF9C8F}.delta.neu{color:#C9CCD1}
 .exstat{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sgrid>div{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:10px;padding:10px}.sgrid b{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.donuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.donut{display:flex;flex-direction:column;align-items:center;gap:8px}
+.legend{display:flex;flex-direction:column;gap:5px;width:100%}.legend>div{display:grid;grid-template-columns:10px 1fr auto;column-gap:6px;align-items:center;font-size:12px}.legend>div .muted{grid-column:2/4;font-size:11px;margin-top:-3px}.legend i{width:10px;height:10px;border-radius:3px;display:block}.legend b{font-variant-numeric:tabular-nums}
+.tile.statcard{min-height:0;gap:6px}
 .undo{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px!important;background:transparent!important;color:var(--text)!important}
 .undo .ring{animation:ring 5s linear forwards}@keyframes ring{to{stroke-dashoffset:94.25}}@media (prefers-reduced-motion:reduce){.undo .ring{animation:none}}
 .tick{display:inline-flex;width:22px;height:22px;flex-shrink:0;align-items:center;justify-content:center;border-radius:11px;border:1.5px solid var(--dash);color:transparent}.tick.on{background:var(--acc);border-color:var(--acc);color:var(--ink)}
@@ -132,7 +135,7 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 8;
+const APP_VERSION = 9;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -226,12 +229,16 @@ function dayNav() {
 
 /* ---------- allenamento ---------- */
 const EX_CAT = [
-  ['Tirata', [['Pull Up (Trazioni)'], ['Trazioni con Elastico'], ['Chin Up'], ['Australian Pull Up']]],
-  ['Spinta', [['Handstand Push Up'], ['Pike Push Up'], ['Dips'], ['Push Up normali'], ['Push Up declinati'], ['Diamond Push Up']]],
-  ['Core e gambe', [['Dragon Flag'], ['Knee Raises'], ['L-Sit', 's'], ['Toes to Bar'], ['Barchetta', 's'], ['Squat Jump'], ['Wall Sit', 's'], ['Calf Raises']]],
-  ['Mobilità', [['Stretching generale', 'min'], ['Stretching full-body', 'min']]],
-  ['Skills', [['Muscle Up'], ['Verticale libera (Handstand)', 's'], ['Verticale al muro', 's']]]
+  ['Tirata', [['Pull Up (Trazioni)'], ['Trazioni con Elastico'], ['Chin Up'], ['Australian Pull Up']], 'corpo'],
+  ['Spinta', [['Handstand Push Up'], ['Pike Push Up'], ['Dips'], ['Push Up normali'], ['Push Up declinati'], ['Diamond Push Up']], 'corpo'],
+  ['Core e gambe', [['Dragon Flag'], ['Knee Raises'], ['L-Sit', 's'], ['Toes to Bar'], ['Barchetta', 's'], ['Squat Jump'], ['Wall Sit', 's'], ['Calf Raises']], 'corpo'],
+  ['Mobilità', [['Stretching generale', 'min'], ['Stretching full-body', 'min']], 'corpo'],
+  ['Skills', [['Muscle Up'], ['Verticale libera (Handstand)', 's'], ['Verticale al muro', 's']], 'corpo'],
+  ['Palestra', [['Chest Press'], ['Shoulder Press']], 'palestra'],
+  ['Extra', [['Calcetto', 'min'], ['Corsa', 'min']], 'extra']
 ];
+const catSec = n => { for (const [, l, sc] of EX_CAT) for (const [x] of l) if (sameName(x, n)) return sc; return null; };
+const exSec = e => e.sec || catSec(e.name) || 'corpo';
 const catUnit = n => { for (const [, l] of EX_CAT) for (const [x, u] of l) if (sameName(x, n)) return u || 'rip'; return null; };
 const exUnit = e => e.unit || catUnit(e.name) || 'rip';
 const UNIT_L = { rip: 'rip', s: 's', min: 'min' };
@@ -282,13 +289,16 @@ function vTraining() {
   return h + '<button class="dashed big" data-a="addEx">' + svg('plus', 18, 2) + 'Aggiungi esercizio</button>';
 }
 function findEx(id) { const w = db.workouts[ui.day]; return { w, e: w && w.exercises.find(x => x.id === id) }; }
-function setFields(s, u) {
-  if (u && u !== 'rip') return [{ n: 'r', l: u === 's' ? 'Durata in secondi' : 'Durata in minuti', t: 'number', im: 'numeric', v: s.r == null ? '' : s.r }];
+function setFields(s, u, prevR) {
+  const ph = prevR != null ? 'Serie precedente: ' + prevR : '';
+  if (u && u !== 'rip') return [{ n: 'r', l: u === 's' ? 'Durata in secondi' : 'Durata in minuti', t: 'number', im: 'numeric', v: s.r == null ? '' : s.r, ph }];
   return [
-    { n: 'r', l: 'Ripetizioni', t: 'number', im: 'numeric', v: s.r == null ? '' : s.r },
+    { n: 'r', l: 'Ripetizioni', t: 'number', im: 'numeric', v: s.r == null ? '' : s.r, ph },
     { n: 'kg', l: 'Carico in kg (facoltativo)', im: 'decimal', v: s.kg == null ? '' : String(s.kg).replace('.', ','), ph: 'Corpo libero' }
   ];
 }
+/* toccando un campo già pieno si seleziona tutto: scrivendo si sostituisce, non si accoda */
+function selectOnFocus(f) { f.querySelectorAll('input').forEach(i => i.addEventListener('focus', () => setTimeout(() => { try { i.select(); } catch (e) {} }, 0))); }
 function readSet(v, u) {
   const r = parseInt(v.r, 10); if (!(r > 0)) return null;
   if (u && u !== 'rip') return { r, kg: '' };
@@ -655,7 +665,7 @@ function openSheet(o) {
       (f.list && f.list.length ? '<datalist id="' + id + '_l">' + f.list.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>' : '');
     return '<div class="field"><label for="' + id + '">' + esc(f.l) + '</label>' + input + (f.hint ? '<span class="muted">' + esc(f.hint) + '</span>' : '') + '</div>';
   }).join('');
-  root.innerHTML = '<div class="scrim"><form class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '" novalidate>' +
+  root.innerHTML = '<div class="scrim"><form class="sheet' + (o.still ? ' still' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '" novalidate>' +
     '<div class="row"><span class="h2" style="font-size:20px">' + esc(o.title) + '</span><button type="button" class="icon-btn" data-close aria-label="Chiudi">' + svg('x', 18, 2) + '</button></div>' +
     (o.html || '') + fields +
     (o.ok ? '<button type="submit" class="pill wide">' + esc(o.ok) + '</button>' : '') +
@@ -724,7 +734,7 @@ function settings() {
 
 /* ---------- azioni ---------- */
 const A = {
-  tab: d => { ui.tab = d.t; render(); document.getElementById('scroller').scrollTop = 0; },
+  tab: d => { if (d.t !== ui.tab) ui.statSec = null; ui.tab = d.t; render(); document.getElementById('scroller').scrollTop = 0; },
   menu: () => openMenu(),
   homePrev: () => { ui.homeDay = shift(ui.homeDay, -1); render(); },
   homeNext: () => { ui.homeDay = shift(ui.homeDay, 1); render(); },
@@ -744,20 +754,30 @@ const A = {
   dayNext: () => { ui.day = shift(ui.day, 1); ui.open = null; render(); },
   dayToday: () => { ui.day = today(); ui.open = null; render(); },
   toggleEx: d => { ui.open = ui.open === d.id ? null : d.id; render(); },
-  addEx: () => {
+  addEx: d => {
+    const sec = (d && d.sec) || ui.exSec || 'corpo'; ui.exSec = sec;
     const cur = (db.workouts[ui.day] || { exercises: [] }).exercises;
-    const add = n => { const w = db.workouts[ui.day] = db.workouts[ui.day] || { exercises: [] }; const e = { id: uid(), name: n, sets: [] }; const u = catUnit(n); if (u && u !== 'rip') e.unit = u; w.exercises.push(e); ui.open = e.id; };
-    const groups = EX_CAT.map(([g, l]) => '<div class="exgroup"><span class="flabel">' + g + '</span><div class="chips">' +
-      l.map(([n]) => '<button type="button" class="chip" data-x="' + esc(n) + '"' + (cur.some(x => sameName(x.name, n)) ? ' disabled' : '') + '>' + esc(n) + '</button>').join('') + '</div></div>').join('');
-    const mine = exNames().filter(n => !catUnit(n));
+    const add = (n, sc) => { const w = db.workouts[ui.day] = db.workouts[ui.day] || { exercises: [] }; const e = { id: uid(), name: n, sets: [], sec: sc }; const u = catUnit(n); if (u && u !== 'rip') e.unit = u; w.exercises.push(e); ui.open = e.id; };
+    const chip = (n, sc) => '<button type="button" class="chip" data-x="' + esc(n) + '" data-sc="' + sc + '"' + (cur.some(x => sameName(x.name, n)) ? ' disabled' : '') + '>' + esc(n) + '</button>';
+    const seg = '<div class="seg" role="group" aria-label="Tipo di esercizio">' + [['corpo', 'Corpo libero'], ['palestra', 'Palestra'], ['extra', 'Extra']].map(([v, l]) =>
+      '<button type="button" class="segb' + (sec === v ? ' on' : '') + '" data-sec="' + v + '" aria-pressed="' + (sec === v) + '">' + l + '</button>').join('') + '</div>';
+    const groups = EX_CAT.filter(g => g[2] === sec).map(([g, l, sc]) => '<div class="exgroup">' + (sec === 'corpo' ? '<span class="flabel">' + g + '</span>' : '') + '<div class="chips">' + l.map(([n]) => chip(n, sc)).join('') + '</div></div>').join('');
+    const mine = sec === 'corpo' ? exNames().filter(n => !catUnit(n)) : [];
     openSheet({
-      title: 'Nuovo esercizio', focus: false,
-      html: groups + (mine.length ? '<div class="exgroup"><span class="flabel">Altri tuoi</span><div class="chips">' + mine.map(n => '<button type="button" class="chip" data-x="' + esc(n) + '"' + (cur.some(x => sameName(x.name, n)) ? ' disabled' : '') + '>' + esc(n) + '</button>').join('') + '</div></div>' : ''),
-      mount(f) { f.addEventListener('click', e => { const c = e.target.closest('[data-x]'); if (!c || c.disabled) return; add(c.dataset.x); save(); closeSheet(); render(); }); }
+      title: 'Nuovo esercizio', focus: false, still: !!(d && d.sec),
+      html: seg + groups + (mine.length ? '<div class="exgroup"><span class="flabel">Altri tuoi</span><div class="chips">' + mine.map(n => chip(n, 'corpo')).join('') + '</div></div>' : ''),
+      mount(f) {
+        f.addEventListener('click', e => {
+          const sg = e.target.closest('[data-sec]'); if (sg) { A.addEx({ sec: sg.dataset.sec }); return; }
+          const c = e.target.closest('[data-x]'); if (!c || c.disabled) return; add(c.dataset.x, c.dataset.sc); save(); closeSheet(); render();
+        });
+      }
     });
   },
   delEx: d => { const w = db.workouts[ui.day]; if (!w) return; const i = w.exercises.findIndex(x => x.id === d.id); if (i >= 0) removeExercise(ui.day, i); },
   statMode: d => { ui.statMode = d.v; render(); },
+  statOpen: d => { ui.statSec = d.v; render(); document.getElementById('scroller').scrollTop = 0; },
+  statBack: () => { ui.statSec = null; render(); document.getElementById('scroller').scrollTop = 0; },
   editEx: d => {
     const { w, e } = findEx(d.id); if (!e) return;
     openSheet({
@@ -771,12 +791,12 @@ const A = {
     const { e } = findEx(d.id); if (!e) return;
     const prev = e.sets[e.sets.length - 1] || ((lastTime(e.name, ui.day) || { sets: [] }).sets[0]) || {};
     const u = exUnit(e);
-    openSheet({ title: e.name + ' · serie ' + (e.sets.length + 1), fields: setFields(prev, u), ok: 'Aggiungi serie', submit: v => { const s = readSet(v, u); if (!s) return false; e.sets.push(s); } });
+    openSheet({ title: e.name + ' · serie ' + (e.sets.length + 1), fields: setFields({ r: null, kg: prev.kg }, u, prev.r), ok: 'Aggiungi serie', submit: v => { const s = readSet(v, u); if (!s) return false; e.sets.push(s); }, mount: selectOnFocus });
   },
   editSet: d => {
     const { e } = findEx(d.id); if (!e) return; const i = +d.i;
     const u = exUnit(e);
-    openSheet({ title: e.name + ' · serie ' + (i + 1), fields: setFields(e.sets[i], u), ok: 'Salva', submit: v => { const s = readSet(v, u); if (!s) return false; e.sets[i] = s; }, del: () => e.sets.splice(i, 1), delConfirm: 'Eliminare questa serie?' });
+    openSheet({ title: e.name + ' · serie ' + (i + 1), fields: setFields(e.sets[i], u), ok: 'Salva', submit: v => { const s = readSet(v, u); if (!s) return false; e.sets[i] = s; }, del: () => e.sets.splice(i, 1), delConfirm: 'Eliminare questa serie?', mount: selectOnFocus });
   },
   water: d => { const m = mealsW(ui.day), i = +d.i, cur = Math.min(m.water || 0, 4); m.water = i === cur ? i - 1 : i; save(); render(); },
   addMeal: d => mealSheet(d.m, null),
@@ -1016,18 +1036,19 @@ const weekStart = k => { const d = parse(k); d.setDate(d.getDate() - (d.getDay()
 const monthStart = k => k.slice(0, 8) + '01';
 function dayRange(a, b) { const out = []; for (let k = a; k <= b; k = shift(k, 1)) out.push(k); return out; }
 const shortRange = (a, b) => shortDate(a) + ' – ' + shortDate(b);
+const SECS = [['corpo', 'Corpo libero'], ['palestra', 'Palestra'], ['extra', 'Attività extra']];
 function statsFor(days) {
-  const ex = {}; let sessions = 0, sets = 0;
+  const ex = {}; let sessions = 0, sets = 0; const secSessions = { corpo: 0, palestra: 0, extra: 0 };
   days.forEach(k => {
-    const w = db.workouts[k]; if (!w) return; let any = false;
+    const w = db.workouts[k]; if (!w) return; let any = false; const secs = new Set();
     w.exercises.forEach(e => {
       if (!e.sets.length) return; any = true;
-      const id = e.name.trim().toLowerCase(), u = exUnit(e);
-      const x = ex[id] = ex[id] || { name: e.name.trim(), unit: u, days: 0, sets: 0, vol: 0, best: 0, load: 0 };
+      const id = e.name.trim().toLowerCase(), u = exUnit(e), sec = exSec(e); secs.add(sec);
+      const x = ex[id] = ex[id] || { name: e.name.trim(), unit: u, sec, days: 0, sets: 0, vol: 0, best: 0, load: 0, maxKg: 0 };
       x.days++; x.sets += e.sets.length; sets += e.sets.length;
-      e.sets.forEach(s => { x.vol += s.r; x.best = Math.max(x.best, s.r); if (s.kg) x.load += s.r * s.kg; });
+      e.sets.forEach(s => { x.vol += s.r; x.best = Math.max(x.best, s.r); if (s.kg) { x.load += s.r * s.kg; x.maxKg = Math.max(x.maxKg, s.kg); } });
     });
-    if (any) sessions++;
+    if (any) sessions++; secs.forEach(s => secSessions[s]++);
   });
   let pages = 0, studyDays = 0; const subj = {};
   days.forEach(k => {
@@ -1049,7 +1070,7 @@ function statsFor(days) {
     if (items.length) { fdDays++; const T = sumItems(items); kcal += T.kcal; p += T.p; c += T.c; f += T.f; }
     if (m.water) { water += Math.min(m.water, 4) * 0.5; waterDays++; }
   });
-  return { n: days.length, ex, sessions, sets, pages, studyDays, subj, trPlan, trDone, stPlan, stDone, fdDays, kcal, p, c, f, water, waterDays };
+  return { n: days.length, ex, sessions, secSessions, sets, pages, studyDays, subj, trPlan, trDone, stPlan, stDone, fdDays, kcal, p, c, f, water, waterDays };
 }
 const avg = (a, n) => n ? a / n : 0;
 function delta(a, b, neutral) {
@@ -1076,82 +1097,123 @@ function bars(vals, labels, hiFrom, title, unit) {
   const desc = title + ': ' + vals.map((v, i) => (labels[i] || '') + ' ' + Math.round(v)).join(', ') + (unit ? ' ' + unit : '');
   return '<div class="col" style="gap:6px"><span class="flabel">' + esc(title) + '</span><svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(desc) + '">' + g + '</svg></div>';
 }
-function compareBlocks(cur, prev, curLabel, prevLabel) {
-  let h = '<div class="muted" style="font-size:14px;line-height:1.45">' + esc(curLabel) + ', confrontati con ' + esc(prevLabel) + '. Confronto gli stessi giorni, così una settimana o un mese appena iniziati non sembrano peggiori solo perché sono più corti.</div>';
-  // allenamento
-  h += '<section class="card"><span class="h2">Allenamento</span>' + srow('Sessioni', cur.sessions, prev.sessions) + srow('Serie totali', cur.sets, prev.sets) +
-    (cur.trPlan || prev.trPlan ? srow('Allenamenti pianificati completati', cur.trDone, prev.trDone, 'di ' + cur.trPlan) : '');
-  const keys = [...new Set(Object.keys(cur.ex).concat(Object.keys(prev.ex)))].sort((a, b) => ((cur.ex[b] || {}).vol || 0) - ((cur.ex[a] || {}).vol || 0));
-  if (!keys.length) h += '<div class="muted">Nessun esercizio registrato in questi periodi.</div>';
-  keys.forEach(k => {
-    const a = cur.ex[k] || { vol: 0, sets: 0, days: 0, best: 0, load: 0 }, b = prev.ex[k] || { vol: 0, sets: 0, days: 0, best: 0, load: 0 };
-    const x = cur.ex[k] || prev.ex[k], u = UNIT_L[x.unit] || 'rip';
-    const am = avg(a.vol, a.sets), bm = avg(b.vol, b.sets);
-    h += '<div class="exstat"><div class="row"><span class="h2" style="font-size:16px">' + esc(x.name) + '</span>' + delta(a.vol, b.vol) + '</div>' +
-      '<div class="sgrid"><div><span class="muted">Totale</span><b>' + fmtK(a.vol) + ' ' + u + '</b><span class="muted">prima ' + fmtK(b.vol) + '</span></div>' +
-      '<div><span class="muted">Media per serie</span><b>' + fmt1(am) + ' ' + delta(am, bm) + '</b><span class="muted">prima ' + fmt1(bm) + '</span></div>' +
-      '<div><span class="muted">Migliore serie</span><b>' + a.best + ' ' + delta(a.best, b.best) + '</b><span class="muted">prima ' + b.best + '</span></div>' +
-      '<div><span class="muted">Sessioni · serie</span><b>' + a.days + ' · ' + a.sets + '</b><span class="muted">prima ' + b.days + ' · ' + b.sets + '</span></div></div>' +
-      (a.load || b.load ? '<div class="muted">Carico sollevato: ' + fmtK(a.load) + ' kg ' + delta(a.load, b.load) + ' (prima ' + fmtK(b.load) + ' kg)</div>' : '') + '</div>';
+/* grafico a torta: ogni spicchio è la quota di calorie da proteine, carboidrati e grassi */
+const MACRO_COL = { p: '#CFF26B', c: '#7FA8FF', f: '#F2A65A' };
+function donut(st, title) {
+  const P = avg(st.p, st.fdDays), Cc = avg(st.c, st.fdDays), F = avg(st.f, st.fdDays), K = avg(st.kcal, st.fdDays);
+  const e = { p: P * 4, c: Cc * 4, f: F * 9 }, tot = e.p + e.c + e.f;
+  const R = 52, CIRC = 2 * Math.PI * R;
+  let arcs = '', off = 0;
+  if (tot > 0) ['p', 'c', 'f'].forEach(m => {
+    const len = e[m] / tot * CIRC; if (len <= 0) return;
+    const gap = len > 6 ? 2 : 0;
+    arcs += '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + MACRO_COL[m] + '" stroke-width="20" stroke-dasharray="' + (len - gap).toFixed(2) + ' ' + (CIRC - len + gap).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 70 70)"/>';
+    off += len;
   });
-  h += '</section>';
-  // studio
-  h += '<section class="card"><span class="h2">Studio</span>' + srow('Pagine', cur.pages, prev.pages) + srow('Giorni di studio', cur.studyDays, prev.studyDays) +
-    srow('Media pagine nei giorni di studio', avg(cur.pages, cur.studyDays), avg(prev.pages, prev.studyDays), '', { dec: true }) +
-    (cur.stPlan || prev.stPlan ? srow('Obiettivi di studio raggiunti', cur.stDone, prev.stDone, 'di ' + cur.stPlan) : '');
-  const sk = [...new Set(Object.keys(cur.subj).concat(Object.keys(prev.subj)))];
-  sk.forEach(id => {
-    const s = db.subjects.find(x => x.id === id); if (!s) return;
-    const pct = s.total ? Math.min(100, Math.round(s.read / s.total * 100)) : 0;
-    h += srow(esc(s.name) + ' <span class="muted">· al ' + pct + '%</span>', cur.subj[id] || 0, prev.subj[id] || 0, 'pag.');
-  });
-  h += '</section>';
-  // nutrizione
-  h += '<section class="card"><span class="h2">Nutrizione</span><div class="muted">Medie calcolate sui giorni in cui hai registrato i pasti: ' + cur.fdDays + ' adesso, ' + prev.fdDays + ' prima.</div>' +
-    srow('Calorie al giorno', avg(cur.kcal, cur.fdDays), avg(prev.kcal, prev.fdDays), 'kcal', { neutral: true }) +
-    srow('Proteine al giorno', avg(cur.p, cur.fdDays), avg(prev.p, prev.fdDays), 'g', { dec: true, neutral: true }) +
-    srow('Carboidrati al giorno', avg(cur.c, cur.fdDays), avg(prev.c, prev.fdDays), 'g', { dec: true, neutral: true }) +
-    srow('Grassi al giorno', avg(cur.f, cur.fdDays), avg(prev.f, prev.fdDays), 'g', { dec: true, neutral: true }) +
-    srow('Acqua al giorno', avg(cur.water, cur.waterDays), avg(prev.water, prev.waterDays), 'l', { dec: true }) +
-    srow('Giorni con i pasti registrati', cur.fdDays, prev.fdDays) + '</section>';
-  return h;
+  else arcs = '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="#2A2D33" stroke-width="20"/>';
+  const pc = m => tot ? Math.round(e[m] / tot * 100) : 0;
+  const desc = title + ': ' + fmtK(K) + ' kcal al giorno; proteine ' + fmt1(P) + ' g (' + pc('p') + '%), carboidrati ' + fmt1(Cc) + ' g (' + pc('c') + '%), grassi ' + fmt1(F) + ' g (' + pc('f') + '%)';
+  return '<div class="donut"><span class="flabel">' + esc(title) + '</span><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="' + esc(desc) + '">' + arcs +
+    '<text x="70" y="70" text-anchor="middle" font-size="24" font-weight="700" fill="#F3F3F1">' + fmtK(K) + '</text><text x="70" y="88" text-anchor="middle" font-size="11" fill="#A0A4AB">kcal al giorno</text></svg>' +
+    '<div class="legend">' + [['p', 'Proteine', P], ['c', 'Carboidrati', Cc], ['f', 'Grassi', F]].map(([m, l, g]) =>
+      '<div><i style="background:' + MACRO_COL[m] + '"></i><span>' + l + '</span><b>' + fmt1(g) + ' g</b><span class="muted">' + pc(m) + '%</span></div>').join('') + '</div></div>';
 }
-function summaryCard(st, title, sub) {
-  const top = Object.values(st.ex).sort((a, b) => b.vol - a.vol).slice(0, 3);
-  return '<section class="card"><div class="col" style="gap:2px"><span class="h2">' + esc(title) + '</span><span class="muted">' + esc(sub) + '</span></div>' +
-    '<div class="macros"><div><span class="muted">Allenamenti</span><b>' + st.sessions + '</b></div><div><span class="muted">Pagine</span><b>' + fmtK(st.pages) + '</b></div><div><span class="muted">Kcal medie</span><b>' + fmtK(avg(st.kcal, st.fdDays)) + '</b></div></div>' +
-    (top.length ? '<div class="muted" style="line-height:1.5">Esercizi principali: ' + top.map(x => esc(x.name) + ' ' + fmtK(x.vol) + ' ' + (UNIT_L[x.unit] || 'rip') + ' in ' + x.days + (x.days === 1 ? ' sessione' : ' sessioni')).join(' · ') + '</div>' : '') +
-    (st.trPlan ? '<div class="muted">Allenamenti pianificati completati: ' + st.trDone + ' di ' + st.trPlan + '</div>' : '') +
-    (st.stPlan ? '<div class="muted">Obiettivi di studio raggiunti: ' + st.stDone + ' di ' + st.stPlan + '</div>' : '') + '</section>';
+function exBlock(a, b, x) {
+  const u = UNIT_L[x.unit] || 'rip', am = avg(a.vol, a.sets), bm = avg(b.vol, b.sets);
+  let cells = '<div><span class="muted">Totale</span><b>' + fmtK(a.vol) + ' ' + u + '</b><span class="muted">prima ' + fmtK(b.vol) + '</span></div>';
+  if (x.unit === 'rip' || !x.unit) cells += '<div><span class="muted">Media per serie</span><b>' + fmt1(am) + ' ' + delta(am, bm) + '</b><span class="muted">prima ' + fmt1(bm) + '</span></div>' +
+    '<div><span class="muted">Migliore serie</span><b>' + a.best + ' ' + delta(a.best, b.best) + '</b><span class="muted">prima ' + b.best + '</span></div>';
+  else cells += '<div><span class="muted">Durata più lunga</span><b>' + a.best + ' ' + u + ' ' + delta(a.best, b.best) + '</b><span class="muted">prima ' + b.best + '</span></div>' +
+    '<div><span class="muted">Media per volta</span><b>' + fmt1(am) + ' ' + delta(am, bm) + '</b><span class="muted">prima ' + fmt1(bm) + '</span></div>';
+  cells += '<div><span class="muted">Sessioni · serie</span><b>' + a.days + ' · ' + a.sets + '</b><span class="muted">prima ' + b.days + ' · ' + b.sets + '</span></div>';
+  if (a.maxKg || b.maxKg) cells += '<div><span class="muted">Carico massimo</span><b>' + fmt1(a.maxKg) + ' kg ' + delta(a.maxKg, b.maxKg) + '</b><span class="muted">prima ' + fmt1(b.maxKg) + '</span></div>' +
+    '<div><span class="muted">Peso sollevato</span><b>' + fmtK(a.load) + ' kg ' + delta(a.load, b.load) + '</b><span class="muted">prima ' + fmtK(b.load) + '</span></div>';
+  return '<div class="exstat"><div class="row"><span class="h2" style="font-size:16px">' + esc(x.name) + '</span>' + delta(a.vol, b.vol) + '</div><div class="sgrid">' + cells + '</div></div>';
 }
-function vStats() {
+function periods() {
   const t = today(), mode = ui.statMode || 'week';
-  let h = head('Statistiche', mode === 'week' ? 'Settimana' : 'Mese');
-  h += '<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Periodo">' +
-    [['week', 'Settimana'], ['month', 'Mese']].map(([v, l]) => '<button class="segb' + (mode === v ? ' on' : '') + '" data-a="statMode" data-v="' + v + '" aria-pressed="' + (mode === v) + '">' + l + '</button>').join('') + '</div>';
-  const W = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
   if (mode === 'week') {
     const ws = weekStart(t), lws = shift(ws, -7), lwe = shift(ws, -1), n = dayRange(ws, t).length;
-    const full = statsFor(dayRange(lws, lwe)), cur = statsFor(dayRange(ws, t)), prev = statsFor(dayRange(lws, shift(lws, n - 1)));
-    h += summaryCard(full, 'Riepilogo della settimana scorsa', shortRange(lws, lwe));
-    const days = dayRange(lws, shift(ws, 6)), lab = days.map((k, i) => W[i % 7]);
-    const setsV = days.map(k => statsFor([k]).sets), pagV = days.map(k => (Object.values(db.studyLog[k] || {})).reduce((a, b) => a + b, 0)), kcV = days.map(k => statsFor([k]).kcal);
-    h += '<section class="card"><span class="h2">Ultime due settimane</span><span class="muted">In grigio la settimana scorsa, in verde questa.</span>' +
-      bars(setsV, lab, 7, 'Serie di allenamento al giorno', 'serie') + bars(pagV, lab, 7, 'Pagine studiate al giorno', 'pagine') + bars(kcV, lab, 7, 'Calorie al giorno', 'kcal') + '</section>';
-    h += compareBlocks(cur, prev, n === 7 ? 'Questa settimana' : 'Questa settimana fino a oggi (' + n + (n === 1 ? ' giorno' : ' giorni') + ')', n === 7 ? 'la settimana scorsa' : 'gli stessi giorni della settimana scorsa');
-  } else {
-    const ms = monthStart(t), d = parse(t), pm = key(new Date(d.getFullYear(), d.getMonth() - 1, 1)), pmEnd = shift(ms, -1);
-    const n = d.getDate(), pmSame = key(new Date(d.getFullYear(), d.getMonth() - 1, Math.min(n, parse(pmEnd).getDate())));
-    const full = statsFor(dayRange(pm, pmEnd)), cur = statsFor(dayRange(ms, t)), prev = statsFor(dayRange(pm, pmSame));
-    h += summaryCard(full, 'Riepilogo del mese scorso', cap(MONTHS[parse(pm).getMonth()]) + ' ' + parse(pm).getFullYear());
-    const wsNow = weekStart(t), weeks = []; for (let i = 7; i >= 0; i--) weeks.push(shift(wsNow, -7 * i));
-    const lab = weeks.map(k => String(parse(k).getDate()));
-    const wk = weeks.map(k => statsFor(dayRange(k, k < wsNow ? shift(k, 6) : t)));
-    h += '<section class="card"><span class="h2">Ultime otto settimane</span><span class="muted">Ogni barra è una settimana, indicata dal lunedì; in verde quella in corso.</span>' +
-      bars(wk.map(s => s.sets), lab, 7, 'Serie di allenamento a settimana', 'serie') + bars(wk.map(s => s.pages), lab, 7, 'Pagine studiate a settimana', 'pagine') +
-      bars(wk.map(s => avg(s.kcal, s.fdDays)), lab, 7, 'Calorie medie al giorno, per settimana', 'kcal') + '</section>';
-    h += compareBlocks(cur, prev, 'Questo mese fino a oggi (' + n + (n === 1 ? ' giorno' : ' giorni') + ')', 'gli stessi giorni del mese scorso');
+    return { mode, t, full: [lws, lwe], fullLabel: 'Riepilogo della settimana scorsa', fullSub: shortRange(lws, lwe), cur: [ws, t], prev: [lws, shift(lws, n - 1)],
+      curLabel: n === 7 ? 'Questa settimana' : 'Questa settimana fino a oggi (' + n + (n === 1 ? ' giorno' : ' giorni') + ')', prevLabel: n === 7 ? 'la settimana scorsa' : 'gli stessi giorni della settimana scorsa', ws };
   }
+  const ms = monthStart(t), d = parse(t), pm = key(new Date(d.getFullYear(), d.getMonth() - 1, 1)), pmEnd = shift(ms, -1), n = d.getDate();
+  const pmSame = key(new Date(d.getFullYear(), d.getMonth() - 1, Math.min(n, parse(pmEnd).getDate())));
+  return { mode, t, full: [pm, pmEnd], fullLabel: 'Riepilogo del mese scorso', fullSub: cap(MONTHS[parse(pm).getMonth()]) + ' ' + parse(pm).getFullYear(), cur: [ms, t], prev: [pm, pmSame],
+    curLabel: 'Questo mese fino a oggi (' + n + (n === 1 ? ' giorno' : ' giorni') + ')', prevLabel: 'gli stessi giorni del mese scorso', ws: weekStart(t) };
+}
+function chartSeries(P, fn, fnWeek) {
+  const W = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
+  if (P.mode === 'week') { const days = dayRange(shift(P.ws, -7), shift(P.ws, 6)); return { vals: days.map(k => fn(k)), labels: days.map((k, i) => W[i % 7]), hi: 7 }; }
+  const weeks = []; for (let i = 7; i >= 0; i--) weeks.push(shift(P.ws, -7 * i));
+  return { vals: weeks.map(k => fnWeek(dayRange(k, k < P.ws ? shift(k, 6) : P.t))), labels: weeks.map(k => String(parse(k).getDate())), hi: 7 };
+}
+const chartNote = P => P.mode === 'week' ? 'In grigio la settimana scorsa, in verde questa.' : 'Ogni barra è una settimana, indicata dal lunedì; in verde quella in corso.';
+const sameDaysNote = (P) => '<div class="muted" style="font-size:14px;line-height:1.45">' + esc(P.curLabel) + ', confrontati con ' + esc(P.prevLabel) + '. Confronto gli stessi giorni, così un periodo appena iniziato non sembra peggiore solo perché è più corto.</div>';
+function statHead(title, P) {
+  return head(title, P.mode === 'week' ? 'Settimana' : 'Mese') +
+    '<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Periodo">' +
+    [['week', 'Settimana'], ['month', 'Mese']].map(([v, l]) => '<button class="segb' + (P.mode === v ? ' on' : '') + '" data-a="statMode" data-v="' + v + '" aria-pressed="' + (P.mode === v) + '">' + l + '</button>').join('') + '</div>';
+}
+function vStats() {
+  const P = periods(), sec = ui.statSec;
+  const full = statsFor(dayRange(...P.full)), cur = statsFor(dayRange(...P.cur)), prev = statsFor(dayRange(...P.prev));
+  if (sec) {
+    let h = '<button class="pill outline" data-a="statBack" style="align-self:flex-start;margin-top:calc(env(safe-area-inset-top) * 0)">' + svg('left', 16, 2.2) + 'Statistiche</button>';
+    if (sec === 'train') {
+      h = statHead('Allenamento', P) + h;
+      const ch = chartSeries(P, k => statsFor([k]).sets, d => statsFor(d).sets);
+      h += '<section class="card"><span class="h2">Andamento</span><span class="muted">' + chartNote(P) + '</span>' + bars(ch.vals, ch.labels, ch.hi, P.mode === 'week' ? 'Serie al giorno' : 'Serie a settimana', 'serie') + '</section>';
+      h += sameDaysNote(P) + '<section class="card"><span class="h2">In generale</span>' + srow('Sessioni', cur.sessions, prev.sessions) + srow('Serie totali', cur.sets, prev.sets) +
+        (cur.trPlan || prev.trPlan ? srow('Allenamenti pianificati completati', cur.trDone, prev.trDone, 'di ' + cur.trPlan) : '') + '</section>';
+      SECS.forEach(([sid, label]) => {
+        const keys = [...new Set(Object.keys(cur.ex).concat(Object.keys(prev.ex)))].filter(k => (cur.ex[k] || prev.ex[k]).sec === sid)
+          .sort((a, b) => ((cur.ex[b] || {}).vol || 0) - ((cur.ex[a] || {}).vol || 0));
+        h += '<section class="card"><div class="row"><span class="h2">' + label + '</span><span class="muted">' + cur.secSessions[sid] + (cur.secSessions[sid] === 1 ? ' sessione' : ' sessioni') + ' ' + delta(cur.secSessions[sid], prev.secSessions[sid]) + '</span></div>';
+        h += keys.length ? keys.map(k => exBlock(cur.ex[k] || { vol: 0, sets: 0, days: 0, best: 0, load: 0, maxKg: 0 }, prev.ex[k] || { vol: 0, sets: 0, days: 0, best: 0, load: 0, maxKg: 0 }, cur.ex[k] || prev.ex[k])).join('')
+          : '<div class="muted">Niente registrato in questi periodi.</div>';
+        h += '</section>';
+      });
+    } else if (sec === 'study') {
+      h = statHead('Studio', P) + h;
+      const ch = chartSeries(P, k => Object.values(db.studyLog[k] || {}).reduce((a, b) => a + b, 0), d => statsFor(d).pages);
+      h += '<section class="card"><span class="h2">Andamento</span><span class="muted">' + chartNote(P) + '</span>' + bars(ch.vals, ch.labels, ch.hi, P.mode === 'week' ? 'Pagine al giorno' : 'Pagine a settimana', 'pagine') + '</section>';
+      h += sameDaysNote(P) + '<section class="card"><span class="h2">In generale</span>' + srow('Pagine', cur.pages, prev.pages) + srow('Giorni di studio', cur.studyDays, prev.studyDays) +
+        srow('Media pagine nei giorni di studio', avg(cur.pages, cur.studyDays), avg(prev.pages, prev.studyDays), '', { dec: true }) +
+        (cur.stPlan || prev.stPlan ? srow('Obiettivi di studio raggiunti', cur.stDone, prev.stDone, 'di ' + cur.stPlan) : '') + '</section>';
+      h += '<section class="card"><span class="h2">Per materia</span>' + (db.subjects.length ? db.subjects.map(s => {
+        const pct = s.total ? Math.min(100, Math.round(s.read / s.total * 100)) : 0;
+        return srow(esc(s.name) + ' <span class="muted">· al ' + pct + '%</span>', cur.subj[s.id] || 0, prev.subj[s.id] || 0, 'pag.');
+      }).join('') : '<div class="muted">Nessuna materia.</div>') + '</section>';
+    } else {
+      h = statHead('Nutrizione', P) + h;
+      h += sameDaysNote(P) + '<section class="card"><span class="h2">Calorie e macronutrienti</span><span class="muted">Media dei giorni con i pasti registrati: ' + cur.fdDays + ' adesso, ' + prev.fdDays + ' prima. Ogni spicchio è la parte di calorie che viene da proteine, carboidrati o grassi.</span>' +
+        '<div class="donuts">' + donut(cur, 'Adesso') + donut(prev, 'Prima') + '</div></section>';
+      const ch = chartSeries(P, k => statsFor([k]).kcal, d => { const s = statsFor(d); return avg(s.kcal, s.fdDays); });
+      h += '<section class="card"><span class="h2">Andamento</span><span class="muted">' + chartNote(P) + '</span>' + bars(ch.vals, ch.labels, ch.hi, P.mode === 'week' ? 'Calorie al giorno' : 'Calorie medie al giorno, per settimana', 'kcal') + '</section>';
+      h += '<section class="card"><span class="h2">Confronto</span>' +
+        srow('Calorie al giorno', avg(cur.kcal, cur.fdDays), avg(prev.kcal, prev.fdDays), 'kcal', { neutral: true }) +
+        srow('Proteine al giorno', avg(cur.p, cur.fdDays), avg(prev.p, prev.fdDays), 'g', { dec: true, neutral: true }) +
+        srow('Carboidrati al giorno', avg(cur.c, cur.fdDays), avg(prev.c, prev.fdDays), 'g', { dec: true, neutral: true }) +
+        srow('Grassi al giorno', avg(cur.f, cur.fdDays), avg(prev.f, prev.fdDays), 'g', { dec: true, neutral: true }) +
+        srow('Acqua al giorno', avg(cur.water, cur.waterDays), avg(prev.water, prev.waterDays), 'l', { dec: true }) +
+        srow('Giorni con i pasti registrati', cur.fdDays, prev.fdDays) + '</section>';
+    }
+    return h;
+  }
+  // pagina principale: riepilogo e tre schede da aprire
+  let h = statHead('Statistiche', P);
+  const top = Object.values(full.ex).sort((a, b) => b.vol - a.vol).slice(0, 3);
+  h += '<section class="card"><div class="col" style="gap:2px"><span class="h2">' + esc(P.fullLabel) + '</span><span class="muted">' + esc(P.fullSub) + '</span></div>' +
+    '<div class="macros"><div><span class="muted">Allenamenti</span><b>' + full.sessions + '</b></div><div><span class="muted">Pagine</span><b>' + fmtK(full.pages) + '</b></div><div><span class="muted">Kcal medie</span><b>' + fmtK(avg(full.kcal, full.fdDays)) + '</b></div></div>' +
+    (top.length ? '<div class="muted" style="line-height:1.5">Esercizi principali: ' + top.map(x => esc(x.name) + ' ' + fmtK(x.vol) + ' ' + (UNIT_L[x.unit] || 'rip')).join(' · ') + '</div>' : '') + '</section>';
+  h += '<div class="muted" style="font-size:14px">' + esc(P.curLabel) + ' rispetto a ' + esc(P.prevLabel) + '. Tocca una scheda per i dettagli.</div>';
+  const card = (v, ic, title, big, unit, d, sub) => '<button class="tile statcard" data-a="statOpen" data-v="' + v + '"><span class="lbl">' + svg(ic, 16, 2) + title + '</span>' +
+    '<span class="row" style="align-items:baseline"><span class="tbig" style="font-size:32px">' + big + ' <small class="muted" style="font-size:14px;font-weight:600">' + unit + '</small></span>' + d + '</span><span class="muted">' + sub + '</span>' +
+    '<span class="muted" style="color:var(--acc);font-weight:600">Vedi i dettagli ›</span></button>';
+  h += card('train', 'train', 'Allenamento', cur.sessions, cur.sessions === 1 ? 'sessione' : 'sessioni', delta(cur.sessions, prev.sessions), cur.sets + ' serie · prima ' + prev.sessions + (prev.sessions === 1 ? ' sessione' : ' sessioni'));
+  h += card('study', 'study', 'Studio', fmtK(cur.pages), 'pagine', delta(cur.pages, prev.pages), cur.studyDays + (cur.studyDays === 1 ? ' giorno' : ' giorni') + ' di studio · prima ' + fmtK(prev.pages) + ' pagine');
+  h += card('food', 'food', 'Nutrizione', fmtK(avg(cur.kcal, cur.fdDays)), 'kcal al giorno', delta(avg(cur.kcal, cur.fdDays), avg(prev.kcal, prev.fdDays), true), 'P ' + fmt1(avg(cur.p, cur.fdDays)) + ' · C ' + fmt1(avg(cur.c, cur.fdDays)) + ' · G ' + fmt1(avg(cur.f, cur.fdDays)) + ' g al giorno');
   return h;
 }
 
