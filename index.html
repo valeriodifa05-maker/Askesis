@@ -66,6 +66,14 @@ h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.02em}
 .tag{align-self:flex-start;font-size:12px;color:#C9CCD1;background:var(--line);border-radius:6px;padding:2px 8px}
 #tabs{position:fixed;left:0;right:0;bottom:0;background:#141518;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 0 max(4px, calc(env(safe-area-inset-bottom) - 16px));z-index:10}
 body.home #tabs{display:none}
+#restfab{position:fixed;left:16px;bottom:calc(max(4px, env(safe-area-inset-bottom) - 16px) + 72px);z-index:11;width:56px;height:56px;border-radius:28px;border:1px solid var(--line2);background:#1F2226;color:var(--acc);display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.45);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+body.train #restfab{display:flex}body.train #view{padding-bottom:calc(env(safe-area-inset-bottom) + 160px)}#restfab.run{background:var(--acc);color:var(--ink);border-color:var(--acc)}#restfab.done{background:#FF9C8F;color:#2A0E0A;border-color:#FF9C8F}
+.tscreen{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);gap:18px;overflow-y:auto}
+.tscreen.flash{animation:flash .5s ease-in-out 4}@keyframes flash{50%{background:#3C4A22}}@media (prefers-reduced-motion:reduce){.tscreen.flash{animation:none;background:#2A3318}}
+.tring{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:0 auto}.tring svg{width:100%;height:100%}.tring .tt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tring .tt b{font-size:64px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.tadj{display:flex;align-items:center;justify-content:center;gap:16px}.tadj .icon-btn{width:56px;height:56px;border-radius:28px;font-size:16px;font-weight:700;color:var(--text)}
+.tpre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tpre .chip{min-height:44px;font-size:15px;border-radius:12px}.tpre .chip.on{background:var(--acc);color:var(--ink);border-color:var(--acc);font-weight:700}
 #homenav{position:fixed;left:0;right:0;bottom:0;background:#141518;border-top:1px solid var(--line);display:none;justify-content:center;padding:6px 0 max(4px, calc(env(safe-area-inset-bottom) - 16px));z-index:10}
 body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:640px;padding:0 12px;box-sizing:border-box}
 #homenav .dlab{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:48px;justify-content:center;border:none;background:transparent;color:var(--text);font-size:16px;font-weight:700;cursor:pointer;padding:0 12px}
@@ -136,13 +144,15 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 <nav id="homenav" aria-label="Cambia giorno"><div class="in"></div></nav>
 <div id="sheet-root"></div>
 <div id="drawer-root"></div>
+<button id="restfab" data-a="timerOpen" aria-label="Timer di recupero"></button>
+<div id="timer-root"></div>
 <script src="foods.js"></script>
 <script src="nutri.js"></script>
 <script>
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 13;
+const APP_VERSION = 15;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -209,7 +219,7 @@ const svg = (p, w = 20, sw = 1.8) => '<svg width="' + w + '" height="' + w + '" 
 
 /* ---------- stato dell'interfaccia ---------- */
 const now = new Date();
-const ui = { tab: 'home', homeDay: today(), openStat: new Set(), day: today(), open: null, calY: now.getFullYear(), calM: now.getMonth(), calSel: today(), rY: now.getFullYear(), rM: now.getMonth(), rSel: today() };
+const ui = { tab: 'home', homeDay: today(), openStat: new Set(), day: today(), open: null, calY: now.getFullYear(), calM: now.getMonth(), calSel: today(), rY: now.getFullYear(), rM: now.getMonth(), rSel: today(), trMode: 'last', studyTab: 'oggi' };
 
 /* ---------- pezzi comuni ---------- */
 function backupDue() {
@@ -243,14 +253,20 @@ const EX_CAT = [
   ['Mobilità', [['Stretching generale', 'min'], ['Stretching full-body', 'min']], 'corpo'],
   ['Skills', [['Muscle Up'], ['Verticale libera (Handstand)', 's'], ['Verticale al muro', 's']], 'corpo'],
   ['Palestra', [['Chest Press'], ['Shoulder Press']], 'palestra'],
-  ['Extra', [['Calcetto', 'min'], ['Corsa', 'min']], 'extra']
+  ['Extra', [['Calcetto', 'min'], ['Corsa', 'run']], 'extra']
 ];
 const catSec = n => { for (const [, l, sc] of EX_CAT) for (const [x] of l) if (sameName(x, n)) return sc; return null; };
 const exSec = e => e.sec || catSec(e.name) || 'corpo';
 const catUnit = n => { for (const [, l] of EX_CAT) for (const [x, u] of l) if (sameName(x, n)) return u || 'rip'; return null; };
 const exUnit = e => e.unit || catUnit(e.name) || 'rip';
-const UNIT_L = { rip: 'rip', s: 's', min: 'min' };
-const fmtSet = (s, u) => u && u !== 'rip' ? s.r + ' ' + UNIT_L[u] : s.r + ' rip' + (s.kg !== '' && s.kg != null ? ' × ' + String(s.kg).replace('.', ',') + ' kg' : '');
+const UNIT_L = { rip: 'rip', s: 's', min: 'min', run: 'min' };
+const isRun = (s) => s && s.km != null && s.t != null;
+const fmtDur = t => { t = Math.round(t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; return h ? h + ':' + pad(m) + ':' + pad(x) : m + ':' + pad(x); };
+const paceOf = s => s.t / s.km;
+const fmtPace = sec => { sec = Math.round(sec); return Math.floor(sec / 60) + ':' + pad(sec % 60) + ' /km'; };
+const fmtKm = km => String(Math.round(km * 100) / 100).replace('.', ',') + ' km';
+const fmtRun = s => isRun(s) ? fmtKm(s.km) + ' · ' + fmtDur(s.t) + ' · ' + fmtPace(paceOf(s)) : s.r + ' min';
+const fmtSet = (s, u) => u === 'run' || isRun(s) ? fmtRun(s) : u && u !== 'rip' ? s.r + ' ' + UNIT_L[u] : s.r + ' rip' + (s.kg !== '' && s.kg != null ? ' × ' + String(s.kg).replace('.', ',') + ' kg' : '');
 function lastTime(name, before) {
   const n = name.trim().toLowerCase();
   const ks = Object.keys(db.workouts).filter(k => k < before).sort().reverse();
@@ -280,15 +296,15 @@ function vTraining() {
   if (!ex.length) h += '<div class="empty">Nessun esercizio registrato ' + (ui.day === today() ? 'oggi' : 'in questo giorno') + '.</div>';
   for (const e of ex) {
     const open = ui.open === e.id;
-    const un = exUnit(e), sum = e.sets.length ? e.sets.length + ' serie · ' + e.sets.map(s => s.r).join(' / ') + ' ' + UNIT_L[un] : 'Nessuna serie ancora';
+    const un = exUnit(e), sum = un === 'run' ? (e.sets.length ? e.sets.map(x => fmtSet(x, un)).join(' — ') : 'Nessuna corsa ancora') : e.sets.length ? e.sets.length + ' serie · ' + e.sets.map(s => s.r).join(' / ') + ' ' + UNIT_L[un] : 'Nessuna serie ancora';
     let c = '<section class="card"><button class="row plain" data-a="toggleEx" data-id="' + e.id + '" aria-expanded="' + open + '">' +
       '<span class="col"><span class="h2">' + esc(e.name) + '</span><span class="muted">' + sum + '</span></span>' + svg(open ? 'down' : 'right', 18, 2) + '</button>';
     if (open) {
       const last = lastTime(e.name, ui.day);
       if (last) c += '<div class="muted">Ultima volta, ' + shortDate(last.k) + ': ' + last.sets.map(x => fmtSet(x, un)).join(' · ') + '</div>';
       if (e.sets.length) c += '<div class="col" style="gap:6px">' + e.sets.map((s, i) =>
-        swipeWrap('<button class="setrow" data-a="editSet" data-id="' + e.id + '" data-i="' + i + '"><span style="color:var(--muted)">Serie ' + (i + 1) + '</span><span style="font-weight:600">' + fmtSet(s, un) + '</span></button>', 'data-kind="set" data-id="' + e.id + '" data-i="' + i + '"')).join('') + '</div>';
-      c += '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" data-a="addSet" data-id="' + e.id + '">' + svg('plus', 16, 2.2) + 'Serie</button>' +
+        swipeWrap('<button class="setrow" data-a="editSet" data-id="' + e.id + '" data-i="' + i + '"><span style="color:var(--muted)">' + (un === 'run' ? 'Corsa ' : 'Serie ') + (i + 1) + '</span><span style="font-weight:600">' + fmtSet(s, un) + '</span></button>', 'data-kind="set" data-id="' + e.id + '" data-i="' + i + '"')).join('') + '</div>';
+      c += '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" data-a="addSet" data-id="' + e.id + '">' + svg('plus', 16, 2.2) + (un === 'run' ? 'Corsa' : 'Serie') + '</button>' +
         '<button class="pill danger" data-a="delEx" data-id="' + e.id + '">Elimina</button></div>';
     }
     c += '</section>';
@@ -297,7 +313,15 @@ function vTraining() {
   return h + '<button class="dashed big" data-a="addEx">' + svg('plus', 18, 2) + 'Aggiungi esercizio</button>';
 }
 function findEx(id) { const w = db.workouts[ui.day]; return { w, e: w && w.exercises.find(x => x.id === id) }; }
-function setFields(s, u, prevR) {
+function setFields(s, u, prevR, prevS) {
+  if (u === 'run') {
+    const has = isRun(s), p = isRun(prevS) ? prevS : null;
+    return [
+      { n: 'km', l: 'Chilometri', im: 'decimal', v: has ? String(s.km).replace('.', ',') : '', ph: p ? 'Ultima volta: ' + fmtKm(p.km) : 'Es. 5,2' },
+      { n: 'min', l: 'Tempo: minuti', t: 'number', im: 'numeric', v: has ? Math.floor(s.t / 60) : '', ph: p ? 'Ultima volta: ' + fmtDur(p.t) : 'Es. 28' },
+      { n: 'sec', l: 'Tempo: secondi (facoltativi)', t: 'number', im: 'numeric', max: 59, v: has ? Math.round(s.t % 60) : '', ph: '0', hint: 'Il passo al chilometro lo calcolo io.' }
+    ];
+  }
   const ph = prevR != null ? 'Serie precedente: ' + prevR : '';
   if (u && u !== 'rip') return [{ n: 'r', l: u === 's' ? 'Durata in secondi' : 'Durata in minuti', t: 'number', im: 'numeric', v: s.r == null ? '' : s.r, ph }];
   return [
@@ -308,6 +332,11 @@ function setFields(s, u, prevR) {
 /* toccando un campo già pieno si seleziona tutto: scrivendo si sostituisce, non si accoda */
 function selectOnFocus(f) { f.querySelectorAll('input').forEach(i => i.addEventListener('focus', () => setTimeout(() => { try { i.select(); } catch (e) {} }, 0))); }
 function readSet(v, u) {
+  if (u === 'run') {
+    const km = parseFloat(String(v.km || '').replace(',', '.')), mi = parseInt(v.min, 10) || 0, se = parseInt(v.sec, 10) || 0, t = mi * 60 + se;
+    if (!(km > 0) || !(t > 0) || se < 0 || se > 59 || mi < 0) return null;
+    return { km: Math.round(km * 100) / 100, t, r: Math.round(t / 60), kg: '' };
+  }
   const r = parseInt(v.r, 10); if (!(r > 0)) return null;
   if (u && u !== 'rip') return { r, kg: '' };
   const raw = (v.kg || '').trim().replace(',', '.');
@@ -522,8 +551,12 @@ function composerClick(e) {
 function vStudy() {
   const n = db.subjects.length;
   let h = head('Studio', n ? n + (n === 1 ? ' materia' : ' materie') : 'Le tue materie');
-  const td = today(), plan = plannedFor(td, 'studio');
-  if (plan.length) h += '<section class="card plan"><span class="eyebrow" style="color:var(--acc)">Oggi in programma</span>' + plan.map(e => {
+  const td = today(), plan = plannedFor(td, 'studio'), st = ui.studyTab;
+  h += '<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Vista dello studio">' +
+    [['oggi', 'Oggi in programma'], ['materie', 'Materie']].map(([v, l]) => '<button class="segb' + (st === v ? ' on' : '') + '" data-a="studyTab" data-v="' + v + '" aria-pressed="' + (st === v) + '">' + l + '</button>').join('') + '</div>';
+  if (st === 'oggi') {
+    if (!plan.length) return h + '<div class="empty">Niente in programma per oggi. Puoi pianificare lo studio dal calendario, con un impegno di tipo Studio.</div>';
+    return h + '<section class="card plan">' + plan.map(e => {
     const s = db.subjects.find(x => x.id === e.subjectId);
     if (!s) return '<div class="muted">' + esc(e.title) + ': materia eliminata</div>';
     const dn = (db.studyLog[td] || {})[s.id] || 0, tg = e.pages || 0, q = tg ? Math.min(100, Math.round(dn / tg * 100)) : 0;
@@ -531,7 +564,8 @@ function vStudy() {
       '<div class="bar" role="progressbar" aria-label="Pagine di oggi, ' + esc(s.name) + '" aria-valuenow="' + q + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + q + '%"></i></div>' +
       '<div class="row"><span class="muted">' + (tg && dn >= tg ? 'Obiettivo di oggi raggiunto' : 'Mancano ' + Math.max(0, tg - dn) + ' pagine') + (e.time ? ' · ' + esc(e.time) : '') + '</span>' +
       '<button class="pill outline" data-a="addPages" data-id="' + s.id + '" data-plan="' + e.id + '">' + svg('plus', 16, 2.2) + 'Pagine</button></div></div>';
-  }).join('') + '</section>';
+  }).join('<div style="height:1px;background:var(--line)"></div>') + '</section>';
+  }
   if (!n) h += '<div class="empty">Aggiungi una materia con il numero totale di pagine. La percentuale di completamento si calcola da sola.</div>';
   for (const s of db.subjects) {
     const pct = s.total ? Math.min(100, Math.round(s.read / s.total * 100)) : 0;
@@ -641,7 +675,7 @@ function eventClick(ev) {
   else if (c === 'chip') { if (b.disabled) return; ES.exercises = ES.exercises.replace(/\s+$/, '') + (ES.exercises.trim() ? '\n' : '') + b.dataset.v; renderEvent(); }
   else if (c === 'delete') {
     if (!confirm('Eliminare questo impegno?')) return;
-    db.events[ES.k] = (db.events[ES.k] || []).filter(x => x.id !== ES.id); if (!db.events[ES.k].length) delete db.events[ES.k];
+    db.events[ES.k] = (db.events[ES.k] || []).filter(x => x.id !== ES.id); if (!db.events[ES.k].length) delete db.events[ES.k]; db.evT = Date.now();
     save(); ES = null; closeSheet(); render();
   }
   else if (c === 'save') {
@@ -656,7 +690,7 @@ function eventClick(ev) {
       if (!e.title) { toast('Scrivi che cosa.'); return; }
     }
     const list = db.events[ES.k] = db.events[ES.k] || [];
-    const i = list.findIndex(x => x.id === e.id); if (i >= 0) list[i] = e; else list.push(e);
+    const i = list.findIndex(x => x.id === e.id); if (i >= 0) list[i] = e; else list.push(e); db.evT = Date.now();
     save(); ES = null; closeSheet(); render();
   }
 }
@@ -784,6 +818,8 @@ const A = {
   },
   delEx: d => { const w = db.workouts[ui.day]; if (!w) return; const i = w.exercises.findIndex(x => x.id === d.id); if (i >= 0) removeExercise(ui.day, i); },
   statMode: d => { ui.statMode = d.v; render(); },
+  trMode: d => { ui.trMode = d.v; render(); },
+  studyTab: d => { ui.studyTab = d.v; render(); },
   statOpen: d => { ui.statSec = d.v; ui.statEx = null; render(); document.getElementById('scroller').scrollTop = 0; },
   statToggle: d => { if (ui.openStat.has(d.id)) ui.openStat.delete(d.id); else ui.openStat.add(d.id); render(); },
   cmpPick: d => {
@@ -810,12 +846,12 @@ const A = {
     const { e } = findEx(d.id); if (!e) return;
     const prev = e.sets[e.sets.length - 1] || ((lastTime(e.name, ui.day) || { sets: [] }).sets[0]) || {};
     const u = exUnit(e);
-    openSheet({ title: e.name + ' · serie ' + (e.sets.length + 1), fields: setFields({ r: null, kg: prev.kg }, u, prev.r), ok: 'Aggiungi serie', submit: v => { const s = readSet(v, u); if (!s) return false; e.sets.push(s); }, mount: selectOnFocus });
+    openSheet({ title: e.name + (u === 'run' ? '' : ' · serie ' + (e.sets.length + 1)), fields: setFields({ r: null, kg: prev.kg }, u, prev.r, prev), ok: u === 'run' ? 'Salva la corsa' : 'Aggiungi serie', submit: v => { const s = readSet(v, u); if (!s) return false; e.sets.push(s); }, mount: selectOnFocus });
   },
   editSet: d => {
     const { e } = findEx(d.id); if (!e) return; const i = +d.i;
     const u = exUnit(e);
-    openSheet({ title: e.name + ' · serie ' + (i + 1), fields: setFields(e.sets[i], u), ok: 'Salva', submit: v => { const s = readSet(v, u); if (!s) return false; e.sets[i] = s; }, del: () => e.sets.splice(i, 1), delConfirm: 'Eliminare questa serie?', mount: selectOnFocus });
+    openSheet({ title: e.name + ' · ' + (u === 'run' ? 'corsa ' : 'serie ') + (i + 1), fields: setFields(e.sets[i], u), ok: 'Salva', submit: v => { const s = readSet(v, u); if (!s) return false; e.sets[i] = s; }, del: () => e.sets.splice(i, 1), delConfirm: u === 'run' ? 'Eliminare questa corsa?' : 'Eliminare questa serie?', mount: selectOnFocus });
   },
   water: d => { const m = mealsW(ui.day), i = +d.i, cur = Math.min(m.water || 0, 4); m.water = i === cur ? i - 1 : i; save(); render(); },
   addMeal: d => mealSheet(d.m, null),
@@ -888,6 +924,7 @@ const A = {
   rPrev: () => { if (--ui.rM < 0) { ui.rM = 11; ui.rY--; } render(); },
   rNext: () => { if (++ui.rM > 11) { ui.rM = 0; ui.rY++; } render(); },
   rPick: d => { ui.rSel = d.k; const p = parse(d.k); ui.rY = p.getFullYear(); ui.rM = p.getMonth(); render(); },
+  timerOpen: () => timerOpen(),
   addEvent: () => eventSheet(ui.calSel, null),
   editEvent: d => eventSheet(d.k, d.id)
 };
@@ -940,6 +977,8 @@ function openMenu() {
   r.innerHTML = '<div class="dscrim"><nav class="drawer" aria-label="Menu"><div class="row" style="margin-bottom:10px"><span class="dlogo">Askesis</span>' +
     '<button class="icon-btn bare" data-m="close" aria-label="Chiudi il menu">' + svg('x', 18, 2) + '</button></div>' +
     items.map(([id, l, ic]) => (id === 'statistiche' ? '<div class="dsep" role="separator"></div>' : '') + '<button class="ditem' + (ui.tab === id ? ' on' : '') + '" data-m="go" data-t="' + id + '"' + (ui.tab === id ? ' aria-current="page"' : '') + '>' + svg(ic, 22) + '<span>' + l + '</span></button>').join('') +
+    '<button class="ditem" data-m="shortcut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5"/></svg><span class="col" style="gap:1px"><span>Comandi rapidi</span>' +
+    (scDue() ? '<span class="muted" style="color:var(--acc)">' + scDue() + '</span>' : '<span class="muted">Programma esportato</span>') + '</span></button>' +
     '<div style="flex:1"></div><button class="ditem" data-m="settings">' + svg('gear', 22) + '<span class="col" style="gap:1px"><span>Dati e backup</span>' + (backupDue() ? '<span class="muted" style="color:var(--acc)">Backup consigliato</span>' : '') + '</span></button></nav></div>';
   const sc = r.querySelector('.dscrim');
   void sc.offsetWidth; sc.classList.add('open');
@@ -948,6 +987,7 @@ function openMenu() {
     if (e.target === sc || (b && b.dataset.m === 'close')) closeMenu();
     else if (b && b.dataset.m === 'go') { closeMenu(); A.tab({ t: b.dataset.t }); }
     else if (b && b.dataset.m === 'settings') { closeMenu(); settings(); }
+    else if (b && b.dataset.m === 'shortcut') { closeMenu(); shortcutSheet(); }
   });
   const first = sc.querySelector('.ditem.on') || sc.querySelector('.ditem'); if (first) first.focus({ preventScroll: true });
 }
@@ -1011,9 +1051,9 @@ function swipeDelete(w) {
   const d = w.dataset;
   if (d.kind === 'event') {
     const list = db.events[d.k] || [], i = list.findIndex(x => x.id === d.id); if (i < 0) return;
-    const item = list.splice(i, 1)[0]; if (!list.length) delete db.events[d.k];
+    const item = list.splice(i, 1)[0]; if (!list.length) delete db.events[d.k]; db.evT = Date.now();
     save(); render();
-    undoToast('Impegno eliminato', () => { const l = db.events[d.k] = db.events[d.k] || []; l.splice(Math.min(i, l.length), 0, item); });
+    undoToast('Impegno eliminato', () => { const l = db.events[d.k] = db.events[d.k] || []; l.splice(Math.min(i, l.length), 0, item); db.evT = Date.now(); });
   } else if (d.kind === 'meal') {
     const day = ui.day, list = mealsW(day)[d.m], i = +d.i; if (!list || !list[i]) return;
     const item = list.splice(i, 1)[0];
@@ -1168,8 +1208,8 @@ function exBlock(a, b, x, noHead) {
   if (noHead) return '<div class="sgrid" style="padding:4px 0 10px">' + cells + '</div>';
   return '<div class="exstat"><div class="row"><span class="h2" style="font-size:16px">' + esc(x.name) + '</span>' + delta(a.vol, b.vol) + '</div><div class="sgrid">' + cells + '</div></div>';
 }
-function periods() {
-  const t = today(), mode = ui.statMode || 'week';
+function periods(force) {
+  const t = today(), mode = force || ui.statMode || 'week';
   if (mode === 'week') {
     const ws = weekStart(t), lws = shift(ws, -7), lwe = shift(ws, -1), n = dayRange(ws, t).length;
     return { mode, t, full: [lws, lwe], fullLabel: 'Riepilogo della settimana scorsa', fullSub: shortRange(lws, lwe), cur: [ws, t], prev: [lws, shift(lws, n - 1)],
@@ -1188,18 +1228,20 @@ function chartSeries(P, fn, fnWeek) {
 }
 const chartNote = P => P.mode === 'week' ? 'In grigio la settimana scorsa, in verde questa.' : 'Ogni barra è una settimana, indicata dal lunedì; in verde quella in corso.';
 const sameDaysNote = (P) => '<div class="muted" style="font-size:14px;line-height:1.45">' + esc(P.curLabel) + ', confrontati con ' + esc(P.prevLabel) + '. Confronto gli stessi giorni, così un periodo appena iniziato non sembra peggiore solo perché è più corto.</div>';
-function statHead(title, P) {
-  return head(title, P.mode === 'week' ? 'Settimana' : 'Mese') +
-    '<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Periodo">' +
-    [['week', 'Settimana'], ['month', 'Mese']].map(([v, l]) => '<button class="segb' + (P.mode === v ? ' on' : '') + '" data-a="statMode" data-v="' + v + '" aria-pressed="' + (P.mode === v) + '">' + l + '</button>').join('') + '</div>';
+function statHead(title, P, train) {
+  const cur = train ? ui.trMode : P.mode, opts = (train ? [['last', 'Ultimo allenamento']] : []).concat([['week', 'Settimana'], ['month', 'Mese']]);
+  return head(title, cur === 'last' ? 'Ultimo allenamento' : cur === 'week' ? 'Settimana' : 'Mese') +
+    '<div class="seg" style="grid-template-columns:repeat(' + opts.length + ',minmax(0,1fr))" role="group" aria-label="Periodo">' +
+    opts.map(([v, l]) => '<button class="segb' + (cur === v ? ' on' : '') + '" data-a="' + (train ? 'trMode' : 'statMode') + '" data-v="' + v + '" aria-pressed="' + (cur === v) + '"' + (v === 'last' ? ' style="font-size:13px;line-height:1.15;padding:0 4px"' : '') + '>' + l + '</button>').join('') + '</div>';
 }
 function vStats() {
   const P = periods(), sec = ui.statSec;
   const full = statsFor(dayRange(...P.full)), cur = statsFor(dayRange(...P.cur)), prev = statsFor(dayRange(...P.prev));
   if (sec) {
     let h = '<button class="pill outline" data-a="statBack" style="align-self:flex-start;margin-top:calc(env(safe-area-inset-top) * 0)">' + svg('left', 16, 2.2) + 'Statistiche</button>';
-    if (sec === 'train' && ui.statEx) { h = exScreen(P, ui.statEx);
-    } else if (sec === 'train') { h = statHead('Allenamento', P) + h + trainDetail(P, cur, prev);
+    if (sec === 'train') {
+      const Pt = periods(ui.trMode === 'last' ? 'week' : ui.trMode);
+      h = ui.statEx ? exScreen(Pt, ui.statEx) : statHead('Allenamento', Pt, true) + h + trainDetail(Pt, statsFor(dayRange(...Pt.cur)), statsFor(dayRange(...Pt.prev)));
     } else if (sec === 'study') { h = statHead('Studio', P) + h + studyDetail(P, cur, prev);
     } else {
       h = statHead('Nutrizione', P) + h;
@@ -1252,21 +1294,46 @@ function lastIn(id, days) {
   }
   return null;
 }
+/* tutte le volte in cui un esercizio è stato fatto, fino a oggi, dalla più vecchia */
+function allTimes(id) {
+  const t = today();
+  return Object.keys(db.workouts).filter(k => k <= t).sort().map(k => { const e = db.workouts[k].exercises.find(x => x.name.trim().toLowerCase() === id && x.sets.length); return e ? { k, e } : null; }).filter(Boolean);
+}
 function exScreen(P, id) {
-  const curDays = dayRange(...P.cur), prevDays = dayRange(...P.full), a = lastIn(id, curDays), b = lastIn(id, prevDays);
   const back = '<button class="pill outline" data-a="statBack" style="align-self:flex-start">' + svg('left', 16, 2.2) + 'Allenamento</button>';
-  if (!a && !b) return statHead('Esercizio', P) + back + '<div class="empty">Questo esercizio non compare in questi periodi.</div>';
-  const name = (a || b).e.name, wk = P.mode === 'week';
-  return statHead(name, P) + back + '<section class="card"><span class="h2">' + (wk ? 'Questa settimana e la scorsa' : 'Questo mese e lo scorso') + '</span>' +
-    '<span class="muted">L\'ultima volta ' + (wk ? 'di questa settimana' : 'di questo mese') + ' accanto all\'ultima volta ' + (wk ? 'della settimana scorsa' : 'del mese scorso') + ', serie per serie.</span>' +
-    setCompare(b, a, wk ? 'la settimana scorsa' : 'il mese scorso', wk ? 'questa settimana' : 'questo mese') + '</section>';
+  let a, b, title, desc, lb, la;
+  if (ui.trMode === 'last') {
+    const all = allTimes(id); a = all[all.length - 1] || null; b = all[all.length - 2] || null;
+    title = 'Ultima volta e quella prima'; desc = 'L\'ultima volta che l\'hai fatto accanto alla volta precedente, serie per serie.'; lb = 'la volta prima'; la = 'finora';
+  } else {
+    const wk = P.mode === 'week'; a = lastIn(id, dayRange(...P.cur)); b = lastIn(id, dayRange(...P.full));
+    title = wk ? 'Questa settimana e la scorsa' : 'Questo mese e lo scorso';
+    desc = 'L\'ultima volta ' + (wk ? 'di questa settimana' : 'di questo mese') + ' accanto all\'ultima volta ' + (wk ? 'della settimana scorsa' : 'del mese scorso') + ', serie per serie.';
+    lb = wk ? 'la settimana scorsa' : 'il mese scorso'; la = wk ? 'questa settimana' : 'questo mese';
+  }
+  const any = a || b || (allTimes(id).slice(-1)[0]);
+  if (any && (exUnit(any.e) === 'run' || any.e.sets.some(isRun))) desc = desc.replace(', serie per serie.', '.');
+  if (!a && !b) return statHead(any ? any.e.name : 'Esercizio', P, true) + back + '<div class="empty">Questo esercizio non compare in questo periodo.</div>';
+  return statHead((a || b).e.name, P, true) + back + '<section class="card"><span class="h2">' + title + '</span><span class="muted">' + desc + '</span>' +
+    (ui.trMode === 'last' && !b ? '<div class="muted">È la prima volta che lo registri: non c\'è ancora niente con cui confrontarlo.</div>' + setCompare(null, a, '', rel(a.k), '', '').replace(/<div class="muted">Non fatto \.<\/div>/, '') : setCompare(b, a, lb, la)) + '</section>' + runList(id);
+}
+/* per la corsa: tutte le corse, dalla più recente, con il passo migliore evidenziato */
+function runList(id) {
+  const runs = [];
+  allTimes(id).forEach(x => x.e.sets.forEach(s => { if (isRun(s)) runs.push({ k: x.k, s }); }));
+  if (!runs.length) return '';
+  const best = Math.min(...runs.map(r => paceOf(r.s)));
+  return '<section class="card"><span class="h2">Tutte le corse</span><span class="muted">' + runs.length + pl(runs.length, ' corsa', ' corse') + '. In verde il passo migliore.</span>' +
+    runs.reverse().map(r => '<div class="srow"><span class="col" style="gap:2px"><span>' + cap(longDate(r.k)) + '</span><span class="muted">' + fmtKm(r.s.km) + ' in ' + fmtDur(r.s.t) + '</span></span><span class="sval"><b' + (paceOf(r.s) === best ? ' style="color:var(--acc)"' : '') + '>' + fmtPace(paceOf(r.s)) + '</b></span></div>').join('') + '</section>';
 }
 function trainDetail(P, cur, prev) {
   let h = compareCalendar();
-  const curDays = dayRange(...P.cur), prevDays = dayRange(...P.full), prevS = statsFor(prevDays);
-  const prevName = P.mode === 'week' ? 'la settimana scorsa' : 'il mese scorso';
-  h += '<section class="card"><span class="h2">Per tipo di allenamento</span><span class="muted">Per ogni esercizio, l\'ultima volta ' + (P.mode === 'week' ? 'di questa settimana' : 'di questo mese') + ' accanto all\'ultima volta del' + (P.mode === 'week' ? 'la settimana scorsa' : ' mese scorso') + ', serie per serie.</span>' +
-    (cur.trPlan ? srow('Allenamenti pianificati completati', cur.trDone, prev.trDone, 'di ' + cur.trPlan) : '');
+  const last = ui.trMode === 'last', curDays = dayRange(...P.cur), prevDays = dayRange(...P.full);
+  const prevS = last ? statsFor(Object.keys(db.workouts).filter(k => k <= today()).sort()) : statsFor(prevDays);
+  if (last) cur = { ex: {} };
+  h += '<section class="card"><span class="h2">Per tipo di allenamento</span><span class="muted">' + (last ? 'Tocca un esercizio: vedi l\'ultima volta che l\'hai fatto accanto alla volta precedente, serie per serie.'
+    : 'Tocca un esercizio: vedi l\'ultima volta ' + (P.mode === 'week' ? 'di questa settimana' : 'di questo mese') + ' accanto all\'ultima volta del' + (P.mode === 'week' ? 'la settimana scorsa' : ' mese scorso') + ', serie per serie.') + '</span>' +
+    (!last && cur.trPlan ? srow('Allenamenti pianificati completati', cur.trDone, prev.trDone, 'di ' + cur.trPlan) : '');
   let any = false;
   GROUPS_ORDER.concat(['Palestra', 'Extra']).forEach(g => {
     const keys = [...new Set(Object.keys(cur.ex).concat(Object.keys(prevS.ex)))].filter(k => (cur.ex[k] || prevS.ex[k]).g === g)
@@ -1277,20 +1344,37 @@ function trainDetail(P, cur, prev) {
     if (ui.openStat.has(id)) {
       h += '<div class="accin">';
       keys.forEach(k => {
-        const x = cur.ex[k] || prevS.ex[k], a = lastIn(k, curDays), b = lastIn(k, prevDays), eid = 'e:' + k;
-        const sub = a ? rel(a.k) : 'non ancora fatto ' + (P.mode === 'week' ? 'questa settimana' : 'questo mese');
+        const x = cur.ex[k] || prevS.ex[k], a = last ? allTimes(k).pop() : lastIn(k, curDays);
+        const sub = a ? (last ? 'ultima volta ' : '') + rel(a.k) : 'non ancora fatto ' + (P.mode === 'week' ? 'questa settimana' : 'questo mese');
         h += '<div class="acc sub"><button class="accb" data-a="statEx" data-id="' + esc(k) + '"><span class="col" style="gap:2px;min-width:0"><span>' + esc(x.name) + '</span><span class="muted">' + sub + '</span></span>' + svg('right', 16, 2) + '</button></div>';
       });
       h += '</div>';
     }
     h += '</div>';
   });
-  if (!any) h += '<div class="muted">Niente registrato in questi periodi.</div>';
+  if (!any) h += '<div class="muted">' + (last ? 'Ancora nessun allenamento registrato.' : 'Niente registrato in questi periodi.') + '</div>';
   return h + '</section>';
 }
 /* confronto serie per serie di uno stesso esercizio: b = prima, a = dopo */
+function runCompare(b, a, lb, la, mb, ma) {
+  const n = Math.max(b ? b.e.sets.length : 0, a ? a.e.sets.length : 0);
+  let h = '<div class="sct"><span></span><span class="muted">' + (b ? shortDate(b.k) : esc(lb)) + '</span><span class="muted">' + (a ? shortDate(a.k) : esc(la)) + '</span><span></span>';
+  const pct = (x, y, lowerBetter) => { if (!x || !y) return ''; const v = Math.round((lowerBetter ? (y - x) / y : (x - y) / y) * 100); return v === 0 ? '<span class="delta">=</span>' : '<span class="delta ' + (v > 0 ? 'up' : 'down') + '">' + (v > 0 ? '+' : '−') + Math.abs(v) + '%</span>'; };
+  for (let i = 0; i < n; i++) {
+    const sb = b && b.e.sets[i], sa = a && a.e.sets[i], ok = x => isRun(x) ? x : null, B = ok(sb), A = ok(sa), pre = n > 1 ? (i + 1) + 'ª · ' : '';
+    h += '<span class="muted">' + pre + 'Km</span><b>' + (B ? fmtKm(B.km) : '—') + '</b><b>' + (A ? fmtKm(A.km) : '—') + '</b><span>' + (A && B ? pct(A.km, B.km) : '') + '</span>' +
+      '<span class="muted">' + pre + 'Tempo</span><b>' + (B ? fmtDur(B.t) : sb ? sb.r + ' min' : '—') + '</b><b>' + (A ? fmtDur(A.t) : sa ? sa.r + ' min' : '—') + '</b><span></span>' +
+      '<span class="muted">' + pre + 'Passo</span><b>' + (B ? fmtPace(paceOf(B)) : '—') + '</b><b>' + (A ? fmtPace(paceOf(A)) : '—') + '</b><span>' + (A && B ? pct(paceOf(A), paceOf(B), true) : '') + '</span>';
+  }
+  h += '</div>';
+  if (a && b && isRun(a.e.sets[0]) && isRun(b.e.sets[0])) h += '<div class="muted">Sul passo, + vuol dire che sei andato più veloce.</div>';
+  if (!b) h += '<div class="muted">Non fatto ' + esc(mb || lb) + '.</div>';
+  if (!a) h += '<div class="muted">Non fatto ' + esc(ma || la) + '.</div>';
+  return h;
+}
 function setCompare(b, a, lb, la, mb, ma) {
   const e0 = (a || b).e, u = exUnit(e0), ul = UNIT_L[u] || 'rip';
+  if (u === 'run' || (a || b).e.sets.some(isRun)) return runCompare(b, a, lb, la, mb, ma);
   const f = s => s ? s.r + ' ' + ul + (u === 'rip' && s.kg ? ' × ' + String(s.kg).replace('.', ',') + ' kg' : '') : '—';
   const n = Math.max(b ? b.e.sets.length : 0, a ? a.e.sets.length : 0);
   let h = '<div class="sct"><span></span><span class="muted">' + (b ? shortDate(b.k) : esc(lb)) + '</span><span class="muted">' + (a ? shortDate(a.k) : esc(la)) + '</span><span></span>';
@@ -1439,12 +1523,151 @@ function vSum() {
   return h;
 }
 
+/* ---------- timer di recupero ----------
+   Il conto si basa sull'ora di fine, non su un contatore: se lo schermo si spegne o cambi app,
+   al ritorno il tempo rimasto è comunque giusto. A app chiusa iOS non lascia suonare niente. */
+const TM = { dur: null, end: null, left: null, state: 'idle', iv: null, ac: null, lock: null };
+const restDur = () => TM.dur || db.rest || 90;
+const tLeft = () => TM.state === 'run' ? Math.max(0, Math.ceil((TM.end - Date.now()) / 1000)) : TM.state === 'pause' ? TM.left : restDur();
+const mmss = n => Math.floor(n / 60) + ':' + pad(n % 60);
+function fabPaint() {
+  const b = document.getElementById('restfab'); if (!b) return;
+  b.classList.toggle('run', TM.state === 'run' || TM.state === 'pause'); b.classList.toggle('done', TM.state === 'done');
+  if (TM.state === 'run' || TM.state === 'pause') { b.textContent = mmss(tLeft()); b.setAttribute('aria-label', 'Timer di recupero, ' + mmss(tLeft()) + ' rimasti'); }
+  else if (TM.state === 'done') { b.textContent = 'Fine'; b.setAttribute('aria-label', 'Recupero finito'); }
+  else { b.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/></svg>'; b.setAttribute('aria-label', 'Timer di recupero'); }
+}
+function beep() {
+  try {
+    const ac = TM.ac; if (!ac) return; const t0 = ac.currentTime;
+    [0, .35, .7].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.0001, t0 + d); g.gain.exponentialRampToValueAtTime(.4, t0 + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + d + .25); o.connect(g); g.connect(ac.destination); o.start(t0 + d); o.stop(t0 + d + .3); });
+  } catch (e) {}
+}
+function tTick() {
+  if (TM.state === 'run' && tLeft() <= 0) {
+    TM.state = 'done'; clearInterval(TM.iv); TM.iv = null; beep(); releaseLock();
+    const sc = document.querySelector('.tscreen'); if (sc) { sc.classList.remove('flash'); void sc.offsetWidth; sc.classList.add('flash'); }
+  }
+  fabPaint(); tPaint();
+}
+async function takeLock() { try { if (navigator.wakeLock) TM.lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+function releaseLock() { try { TM.lock && TM.lock.release(); } catch (e) {} TM.lock = null; }
+function tStart() {
+  try { TM.ac = TM.ac || new (window.AudioContext || window.webkitAudioContext)(); TM.ac.resume && TM.ac.resume(); } catch (e) {}
+  const n = TM.state === 'pause' ? TM.left : restDur();
+  TM.end = Date.now() + n * 1000; TM.state = 'run'; clearInterval(TM.iv); TM.iv = setInterval(tTick, 250); takeLock(); tTick(); tRender();
+}
+function tPause() { TM.left = tLeft(); TM.state = 'pause'; clearInterval(TM.iv); TM.iv = null; releaseLock(); fabPaint(); tRender(); }
+function tReset() { TM.state = 'idle'; TM.left = null; TM.end = null; clearInterval(TM.iv); TM.iv = null; releaseLock(); fabPaint(); tRender(); }
+function tSetDur(n) { n = Math.max(5, Math.min(3600, n)); TM.dur = n; db.rest = n; save(); if (TM.state === 'done') TM.state = 'idle'; tRender(); fabPaint(); }
+function tPaint() {
+  const r = document.querySelector('.tscreen'); if (!r) return;
+  const left = tLeft(), tot = TM.state === 'idle' || TM.state === 'done' ? restDur() : Math.max(restDur(), left), C = 2 * Math.PI * 140;
+  const frac = TM.state === 'done' ? 0 : left / (tot || 1);
+  r.querySelector('.tt b').textContent = TM.state === 'done' ? '0:00' : mmss(left);
+  r.querySelector('.tt span').textContent = TM.state === 'run' ? 'recupero in corso' : TM.state === 'pause' ? 'in pausa' : TM.state === 'done' ? 'Recupero finito' : 'pronto';
+  r.querySelector('.arc').setAttribute('stroke-dashoffset', String(C * (1 - frac)));
+}
+function tRender() {
+  const root = document.getElementById('timer-root'); if (!root.firstChild) return;
+  const d = restDur(), C = 2 * Math.PI * 140, busy = TM.state === 'run' || TM.state === 'pause';
+  const PRE = [30, 45, 60, 90, 120, 180];
+  root.innerHTML = '<div class="tscreen" role="dialog" aria-modal="true" aria-label="Timer di recupero"><div class="row"><span class="h2" style="font-size:22px">Recupero</span>' +
+    '<button class="icon-btn" data-t="close" aria-label="Chiudi il timer">' + svg('x', 18, 2) + '</button></div>' +
+    '<div class="tring"><svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="140" fill="none" stroke="#2A2D33" stroke-width="12"/>' +
+    '<circle class="arc" cx="150" cy="150" r="140" fill="none" stroke="#CFF26B" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0" transform="rotate(-90 150 150)"/></svg>' +
+    '<div class="tt" aria-live="polite"><b>0:00</b><span class="muted"></span></div></div>' +
+    '<div class="tadj"><button class="icon-btn" data-t="minus" aria-label="Togli 15 secondi"' + (busy ? ' disabled style="opacity:.4"' : '') + '>−15</button><span class="h2" style="min-width:110px;text-align:center">' + mmss(d) + '<br><span class="muted" style="font-weight:500">di recupero</span></span>' +
+    '<button class="icon-btn" data-t="plus" aria-label="Aggiungi 15 secondi"' + (busy ? ' disabled style="opacity:.4"' : '') + '>+15</button></div>' +
+    '<div class="tpre">' + PRE.map(n => '<button class="chip' + (n === d ? ' on' : '') + '" data-t="pre" data-v="' + n + '"' + (busy ? ' disabled style="opacity:.4"' : '') + '>' + (n < 60 ? n + ' s' : n % 60 ? mmss(n) : n / 60 + ' min') + '</button>').join('') + '</div>' +
+    (TM.state === 'run' ? '<button class="pill wide" data-t="pause">Pausa</button>' : '<button class="pill wide" data-t="start">' + (TM.state === 'pause' ? 'Riprendi' : TM.state === 'done' ? 'Ricomincia' : 'Avvia') + '</button>') +
+    (TM.state !== 'idle' ? '<button class="pill outline wide" data-t="reset">Azzera</button>' : '') +
+    '<p class="muted" style="margin:0;line-height:1.45;text-align:center">Se chiudi questa schermata il timer continua: il tempo rimasto compare sul pulsante. A fine recupero suona e lo schermo lampeggia, ma solo se l\'app è aperta e l\'iPhone non è in silenzioso.</p></div>';
+  tPaint();
+}
+function timerOpen() {
+  const root = document.getElementById('timer-root');
+  root.innerHTML = '<div></div>'; tRender();
+}
+document.getElementById('timer-root').addEventListener('click', e => {
+  const root = document.getElementById('timer-root');
+  {
+    const b = e.target.closest('[data-t]'); if (!b || b.disabled) return; const c = b.dataset.t;
+    if (c === 'close') { root.innerHTML = ''; if (TM.state === 'done') { TM.state = 'idle'; fabPaint(); } }
+    else if (c === 'start') { if (TM.state === 'done') TM.state = 'idle'; tStart(); }
+    else if (c === 'pause') tPause();
+    else if (c === 'reset') tReset();
+    else if (c === 'minus') tSetDur(restDur() - 15);
+    else if (c === 'plus') tSetDur(restDur() + 15);
+    else if (c === 'pre') tSetDur(+b.dataset.v);
+  }
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (TM.state === 'run') { tTick(); takeLock(); } } });
+
+/* ---------- esportazione per Comandi rapidi ---------- */
+const SC_FILE = 'askesis-programma.json', SC_DAYS = 30;
+function scDue() {
+  if (!db.lastSC) return 'Da esportare';
+  if ((db.evT || 0) > (db.lastSCt || 0)) return 'Programma cambiato: esporta';
+  if (shift(db.lastSC, SC_DAYS - 1) < shift(today(), 7)) return 'Il file sta per finire';
+  return '';
+}
+function dayDigest(k) {
+  const ev = (db.events[k] || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || '')), parts = [];
+  ev.forEach(e => {
+    const at = e.time ? ' alle ' + e.time : '';
+    if (e.type === 'allenamento') parts.push('Allenamento: ' + e.title + at + ((e.exercises || []).length ? ' (' + e.exercises.join(', ') + ')' : ''));
+    else if (e.type === 'studio') { const s = db.subjects.find(x => x.id === e.subjectId); parts.push('Studio: ' + (s ? s.name : e.title) + ', ' + (e.pages || 0) + ' pagine' + at); }
+    else parts.push(e.title + at);
+  });
+  return parts.join('\n');
+}
+function shortcutFile() {
+  const t = today(), out = {};
+  for (let i = 0; i < SC_DAYS; i++) { const k = shift(t, i), txt = dayDigest(k); if (txt) out[k] = txt; }
+  return out;
+}
+async function exportShortcut() {
+  const data = JSON.stringify(shortcutFile(), null, 1), blob = new Blob([data], { type: 'application/json' });
+  let file = null; try { file = new File([blob], SC_FILE, { type: 'application/json' }); } catch (e) {}
+  const done = () => { db.lastSC = today(); db.lastSCt = Date.now(); save(); closeSheet(); render(); toast('Programma esportato fino al ' + shortDate(shift(today(), SC_DAYS - 1)) + '.'); };
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); done(); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = SC_FILE; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000); done();
+}
+function shortcutSheet() {
+  const until = db.lastSC ? shift(db.lastSC, SC_DAYS - 1) : null, old = until && until < shift(today(), 7);
+  const step = (n, t) => '<div style="display:flex;gap:10px"><b style="color:var(--acc);min-width:18px">' + n + '</b><span>' + t + '</span></div>';
+  openSheet({
+    title: 'Comandi rapidi', focus: false,
+    html: '<p class="muted" style="margin:0;font-size:14px;line-height:1.5">Salva in un file il programma dei prossimi ' + SC_DAYS + ' giorni: impegni, allenamenti e studio. Un comando dell\'iPhone lo legge ogni mattina e ti manda una notifica con la giornata. Tutto resta sul telefono.</p>' +
+      '<div class="muted">Ultima esportazione: ' + (db.lastSC ? rel(db.lastSC) + ', valida fino al ' + shortDate(until) : 'mai') + '</div>' +
+      (scDue() && db.lastSC ? '<div class="muted" style="color:var(--acc)">' + (old ? 'Esporta di nuovo: il file sta per finire.' : 'Hai cambiato il programma dopo l\'ultima esportazione: esporta di nuovo.') + '</div>' : '') +
+      '<button type="button" class="pill wide" id="scx">Esporta il programma</button>' +
+      '<div class="muted" style="color:#FFCF8F;line-height:1.45">Nel menu che si apre scegli «Salva in File», poi «Sul mio iPhone», cartella Askesis. Non salvarlo in iCloud Drive, altrimenti il programma finisce sui server Apple. Se ti chiede di sostituire il file, conferma. Esporta di nuovo ogni volta che cambi il programma.</div>' +
+      '<span class="h2" style="margin-top:6px">Il comando, da fare una volta</span><div class="col" style="gap:10px;font-size:14px;line-height:1.45">' +
+      step(1, 'Apri Comandi rapidi, tocca + e chiamalo «Askesis oggi».') +
+      step(2, 'Aggiungi «Ottieni file» e scegli la cartella Askesis in Sul mio iPhone; come nome scrivi ' + SC_FILE + ' e disattiva «Mostra selettore documenti».') +
+      step(3, 'Aggiungi «Ottieni dizionario dall\'input».') +
+      step(4, 'Aggiungi «Data attuale», poi «Formatta data»: formato Personalizzato, scrivi yyyy-MM-dd.') +
+      step(5, 'Aggiungi «Ottieni valore dizionario»: valore per la chiave «Data formattata», nel Dizionario del passo 3.') +
+      step(6, 'Aggiungi «Se», con la condizione «ha qualsiasi valore», e dentro «Mostra notifica» con il Valore del dizionario.') +
+      step(7, 'Vai in Automazione, tocca +, scegli «Ora del giorno», per esempio 7:00 ogni giorno, imposta «Esegui immediatamente» e come azione «Esegui comando: Askesis oggi».') + '</div>' +
+      '<p class="muted" style="margin:0;line-height:1.45">I nomi delle azioni possono cambiare un po\' tra una versione di iOS e l\'altra.</p>',
+    mount(f) { f.querySelector('#scx').addEventListener('click', exportShortcut); }
+  });
+}
+
 /* ---------- disegno ---------- */
 const TABS = [['allenamento', 'Allenamento', 'train', vTraining], ['nutrizione', 'Nutrizione', 'food', vFood], ['studio', 'Studio', 'study', vStudy], ['calendario', 'Calendario', 'cal', vCal]];
 const VIEWS = { home: vHome, statistiche: vStats, riepilogo: vSum }; TABS.forEach(t => { VIEWS[t[0]] = t[3]; });
 function render() {
   if (!VIEWS[ui.tab]) ui.tab = 'home';
   document.body.classList.toggle('home', ui.tab === 'home');
+  document.body.classList.toggle('train', ui.tab === 'allenamento');
+  fabPaint();
   document.getElementById('view').innerHTML = VIEWS[ui.tab]();
   if (ui.tab === 'home') {
     const k = ui.homeDay, d = parse(k), isT = k === today();
