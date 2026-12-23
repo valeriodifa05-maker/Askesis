@@ -155,7 +155,7 @@ section.tap{cursor:pointer}
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 24;
+const APP_VERSION = 25;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -578,6 +578,9 @@ function dueLine(s) {
     (d.skipToday ? ', da domani' : ', oggi compreso') + (d.skipped ? ' (' + d.skipped + pl(d.skipped, ' giorno saltato', ' giorni saltati') + ')' : '') + '.</div>';
 }
 const isDone = s => s.total > 0 && s.read >= s.total;
+/* parte di una materia scelta in un impegno di studio, se c'è */
+const planPart = e => { const sj = db.subjects.find(x => x.id === e.subjectId); return sj && e.partId ? (sj.parts || []).find(x => x.id === e.partId) || null : null; };
+const planName = e => { const sj = db.subjects.find(x => x.id === e.subjectId), pt = planPart(e); return (sj ? sj.name : e.title) + (pt ? ' · ' + pt.name : ''); };
 function subjCard(s, inDetail) {
   const pct = s.total ? Math.min(100, Math.round(s.read / s.total * 100)) : 0, done = isDone(s);
   const note = done ? 'Completata' + (s.updated ? ' ' + rel(s.updated) : '') : s.updated ? 'Aggiornata ' + rel(s.updated) : 'Non ancora iniziata';
@@ -674,10 +677,11 @@ function vStudy() {
       const s = db.subjects.find(x => x.id === e.subjectId);
       if (!s) return '<div class="muted">' + esc(e.title) + ': materia eliminata</div>';
       const dn = L[s.id] || 0, tg = e.pages || 0, q = tg ? Math.min(100, Math.round(dn / tg * 100)) : 0;
-      return '<div class="col" style="gap:8px"><div class="row"><span class="h2">' + esc(s.name) + '</span><span class="muted">' + (k > td ? tg + ' pagine' : dn + ' di ' + tg + ' pagine') + '</span></div>' +
+      const ppt = planPart(e);
+      return '<div class="col" style="gap:8px"><div class="row"><span class="h2">' + esc(planName(e)) + '</span><span class="muted">' + (k > td ? tg + ' pagine' : dn + ' di ' + tg + ' pagine') + '</span></div>' +
         (k > td ? '' : '<div class="bar" role="progressbar" aria-label="Pagine, ' + esc(s.name) + '" aria-valuenow="' + q + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + q + '%"></i></div>') +
         '<div class="row"><span class="muted">' + (k > td ? 'Da fare' : tg && dn >= tg ? 'Obiettivo raggiunto' : past ? 'Ne mancavano ' + Math.max(0, tg - dn) : 'Mancano ' + Math.max(0, tg - dn) + ' pagine') + (e.time ? ' · ' + esc(timeRange(e)) : '') + '</span>' +
-        (isT && !isDone(s) ? '<button class="pill outline" data-a="addPages" data-id="' + s.id + '" data-plan="' + e.id + '">' + svg('plus', 16, 2.2) + 'Pagine</button>' : '') + '</div></div>';
+        (isT && !isDone(s) ? (ppt && ppt.read < ppt.total ? '<button class="pill outline" data-a="addPartPages" data-id="' + s.id + '" data-p="' + ppt.id + '">' : '<button class="pill outline" data-a="addPages" data-id="' + s.id + '" data-plan="' + e.id + '">') + svg('plus', 16, 2.2) + 'Pagine</button>' : '') + '</div></div>';
     }).join('<div style="height:1px;background:var(--line)"></div>') + '</section>';
     // scadenze: quante pagine servono in quel giorno per arrivare in tempo
     if (k >= td && isSkip(k)) h += '<div class="card" style="border-color:#3C4A22"><span class="muted">' + (isT ? 'Oggi' : 'Questo giorno') + ' l\'hai segnato come giorno senza studio: non conta per le pagine al giorno.</span></div>';
@@ -736,7 +740,7 @@ function vCal() {
   (db.events[k] || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || '')).forEach(e => {
     let sub = '', tag = '';
     if (e.type === 'allenamento') { sub = (e.exercises || []).length ? (e.exercises || []).length + ' esercizi: ' + esc(e.exercises.join(', ')) : ''; tag = 'Allenamento in programma'; }
-    else if (e.type === 'studio') { sub = (e.pages || 0) + ' pagine'; tag = 'Studio in programma'; }
+    else if (e.type === 'studio') { const pt = planPart(e); sub = (e.pages || 0) + ' pagine' + (pt ? ' · ' + esc(pt.name) : ''); tag = 'Studio in programma'; }
     items.push(swipeWrap('<button class="event" data-a="editEvent" data-k="' + k + '" data-id="' + e.id + '"><span class="time"' + (!e.time && e.type && e.type !== 'impegno' ? ' style="color:var(--acc)"' : '') + '>' +
       (e.time ? esc(e.time) : e.type === 'allenamento' ? svg('train', 22) : e.type === 'studio' ? svg('study', 22) : '—') + '</span><span class="col" style="gap:4px"><span style="font-size:15px;font-weight:500">' + esc(e.title) + '</span>' +
       (e.end ? '<span class="muted">' + esc(timeRange(e)) + '</span>' : '') + (sub ? '<span class="muted">' + sub + '</span>' : '') + (e.note ? '<span class="muted">' + esc(e.note) + '</span>' : '') + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</span></button>', 'data-kind="event" data-k="' + k + '" data-id="' + e.id + '"'));
@@ -756,7 +760,7 @@ function eventSheet(k, id) {
   const e = id ? (db.events[k] || []).find(x => x.id === id) : null;
   ES = {
     k, id: e ? e.id : null, type: e ? (e.type || 'impegno') : 'impegno', title: e ? e.title || '' : '', time: e ? e.time || '' : '', end: e ? e.end || '' : '', note: e ? e.note || '' : '',
-    exercises: e && e.exercises ? e.exercises.join('\n') : '', subjectId: e && e.subjectId ? e.subjectId : (db.subjects[0] ? db.subjects[0].id : null), pages: e && e.pages ? e.pages : ''
+    exercises: e && e.exercises ? e.exercises.join('\n') : '', subjectId: e && e.subjectId ? e.subjectId : (db.subjects[0] ? db.subjects[0].id : null), partId: e && e.partId ? e.partId : null, pages: e && e.pages ? e.pages : ''
   };
   renderEvent();
 }
@@ -778,7 +782,15 @@ function renderEvent() {
     if (!db.subjects.length) body += '<div class="empty">Non hai ancora materie. Aggiungine una nella sezione Studio, poi torna qui.</div>';
     else body += '<div class="field"><span class="flabel">Materia</span><div class="col" style="gap:6px">' + db.subjects.map(s => {
       const pct = s.total ? Math.min(100, Math.round(s.read / s.total * 100)) : 0;
-      return '<button type="button" class="setrow' + (ES.subjectId === s.id ? ' chosen' : '') + '" data-e="subj" data-v="' + s.id + '" aria-pressed="' + (ES.subjectId === s.id) + '" style="min-height:44px"><span>' + esc(s.name) + '</span><span class="muted">' + pct + '%</span></button>';
+      const on = ES.subjectId === s.id, parts = s.parts || [];
+      let r = '<button type="button" class="setrow' + (on ? ' chosen' : '') + '" data-e="subj" data-v="' + s.id + '" aria-pressed="' + on + '" aria-expanded="' + (on && parts.length ? 'true' : 'false') + '" style="min-height:44px"><span>' + esc(s.name) + (parts.length ? ' <span class="muted">· ' + parts.length + pl(parts.length, ' parte', ' parti') + '</span>' : '') + '</span><span class="muted">' + pct + '%</span></button>';
+      if (on && parts.length) r += '<div class="col" style="gap:6px;margin-left:22px;padding-left:12px;border-left:2px solid var(--line2)">' +
+        [['', 'Tutta la materia', null]].concat(parts.map((pt, i) => [pt.id, pt.name, i + 1])).map(([id, nm, n]) => {
+          const sel = (ES.partId || '') === id, pt = id ? parts.find(x => x.id === id) : null;
+          return '<button type="button" class="setrow' + (sel ? ' chosen' : '') + '" data-e="part" data-v="' + id + '" aria-pressed="' + sel + '" style="min-height:42px"><span style="display:flex;align-items:center;gap:8px">' + (n ? '<span class="pnum" style="min-width:24px;height:24px;font-size:12px">' + n + '</span>' : '') + esc(nm) + '</span>' +
+            (pt ? '<span class="muted">' + pt.read + '/' + pt.total + '</span>' : '') + '</button>';
+        }).join('') + '</div>';
+      return r;
     }).join('') + '</div></div>' +
       '<div class="field"><label for="e_pages">Pagine da studiare</label><input id="e_pages" type="number" inputmode="numeric" min="1" value="' + esc(ES.pages) + '" placeholder="Es. 20"></div>';
   } else {
@@ -813,7 +825,8 @@ function eventClick(ev) {
   const c = b.dataset.e;
   if (c === 'close') { ES = null; closeSheet(); }
   else if (c === 'type') { ES.type = b.dataset.v; renderEvent(); }
-  else if (c === 'subj') { ES.subjectId = b.dataset.v; renderEvent(); }
+  else if (c === 'subj') { if (ES.subjectId !== b.dataset.v) ES.partId = null; ES.subjectId = b.dataset.v; renderEvent(); }
+  else if (c === 'part') { ES.partId = b.dataset.v || null; renderEvent(); }
   else if (c === 'fixed') {
     if (b.disabled) return; const f = FIXED.find(x => x.id === b.dataset.v), k = ES.k;
     const e = { id: uid(), type: f.type, title: f.title, time: f.time, end: f.end, note: '' }; if (f.type === 'allenamento') e.exercises = [];
@@ -834,6 +847,7 @@ function eventClick(ev) {
       const s = db.subjects.find(x => x.id === ES.subjectId), pg = parseInt(ES.pages, 10);
       if (!s || !(pg > 0)) { toast('Scegli la materia e quante pagine.'); return; }
       e.title = s.name; e.subjectId = s.id; e.pages = pg;
+      if (ES.partId && (s.parts || []).some(x => x.id === ES.partId)) e.partId = ES.partId;
     } else {
       e.title = (ES.title || '').trim();
       if (ES.type === 'allenamento') { e.exercises = ES.exercises.split('\n').map(x => x.trim()).filter(Boolean); if (!e.title && e.exercises.length) e.title = 'Allenamento'; }
@@ -1129,7 +1143,7 @@ function vHome() {
     const e = st[0], s = db.subjects.find(x => x.id === e.subjectId);
     if (s) {
       const dn = (db.studyLog[t] || {})[s.id] || 0, tg = e.pages || 0, q = tg ? Math.min(100, Math.round(dn / tg * 100)) : 0, pct = s.total ? Math.min(100, Math.round(s.read / s.total * 100)) : 0;
-      stIn = '<span class="ttitle">' + esc(s.name) + '</span><span class="muted">' + dn + ' di ' + tg + ' pagine' + (t === today() ? ' oggi' : '') + '</span><div class="bar"><i style="width:' + q + '%"></i></div><span class="muted">Materia al ' + pct + '%</span>' +
+      stIn = '<span class="ttitle">' + esc(planName(e)) + '</span><span class="muted">' + dn + ' di ' + tg + ' pagine' + (t === today() ? ' oggi' : '') + '</span><div class="bar"><i style="width:' + q + '%"></i></div><span class="muted">Materia al ' + pct + '%</span>' +
         (st.length > 1 ? '<span class="muted">e altre ' + (st.length - 1) + '</span>' : '');
     } else stIn = '<span class="ttitle">' + esc(e.title) + '</span><span class="muted">Materia eliminata</span>';
   } else stIn = '<span class="ttitle">Niente in programma</span><span class="muted">' + (db.subjects.length ? db.subjects.length + (db.subjects.length === 1 ? ' materia in corso' : ' materie in corso') : 'Aggiungi una materia') + '</span>';
@@ -1686,7 +1700,7 @@ function vSum() {
   if (sids.length) {
     any = true;
     h += sec('study', 'Studio', sids.map(id => {
-      const s = db.subjects.find(x => x.id === id), name = s ? s.name : 'Materia eliminata', dn = sl[id] || 0, tg = sp.filter(e => e.subjectId === id).reduce((a, e) => a + (e.pages || 0), 0);
+      const s = db.subjects.find(x => x.id === id), pn = sp.filter(e => e.subjectId === id).map(planPart).filter(Boolean).map(x => x.name), name = (s ? s.name : 'Materia eliminata') + (pn.length ? ' · ' + pn.join(', ') : ''), dn = sl[id] || 0, tg = sp.filter(e => e.subjectId === id).reduce((a, e) => a + (e.pages || 0), 0);
       const pt = sp.filter(e => e.subjectId === id).map(e => e.time).filter(Boolean);
       return '<div class="row"><span class="col" style="gap:2px"><span>' + esc(name) + '</span><span class="muted">' + (tg ? dn + ' di ' + tg + ' pagine previste' + (pt.length ? ' · ' + esc(pt.join(', ')) : '') : dn + pl(dn, ' pagina', ' pagine')) + '</span></span>' + (tg && dn < tg ? plan : '') + '</div>';
     }).join(''));
@@ -1864,7 +1878,7 @@ function dayDigest(k) {
   ev.forEach(e => {
     const at = e.time ? (e.end ? ' dalle ' + e.time + ' alle ' + e.end : ' alle ' + e.time) : '';
     if (e.type === 'allenamento') parts.push('Allenamento: ' + e.title + at + ((e.exercises || []).length ? ' (' + e.exercises.join(', ') + ')' : ''));
-    else if (e.type === 'studio') { const s = db.subjects.find(x => x.id === e.subjectId); parts.push('Studio: ' + (s ? s.name : e.title) + ', ' + (e.pages || 0) + ' pagine' + at); }
+    else if (e.type === 'studio') { parts.push('Studio: ' + planName(e) + ', ' + (e.pages || 0) + ' pagine' + at); }
     else parts.push(e.title + at);
   });
   return parts.join('\n');
