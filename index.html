@@ -152,7 +152,7 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 15;
+const APP_VERSION = 17;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -287,7 +287,7 @@ function vTraining() {
   plannedFor(ui.day, 'allenamento').forEach(p => {
     const names = p.exercises || [], done = names.filter(n => exDone(ex, n)).length;
     const missing = names.filter(n => !ex.some(x => sameName(x.name, n)));
-    h += '<section class="card plan"><div class="row"><div class="col"><span class="eyebrow" style="color:var(--acc)">In programma' + (p.time ? ' · ' + esc(p.time) : '') + '</span><span class="h2">' + esc(p.title) + '</span></div>' +
+    h += '<section class="card plan"><div class="row"><div class="col"><span class="eyebrow" style="color:var(--acc)">In programma' + (p.time ? ' · ' + esc(timeRange(p)) : '') + '</span><span class="h2">' + esc(p.title) + '</span></div>' +
       (names.length ? '<span class="muted">' + done + ' di ' + names.length + '</span>' : '') + '</div>' +
       (names.length ? '<div class="col" style="gap:8px">' + names.map(n => '<div style="display:flex;align-items:center;gap:10px">' + tick(exDone(ex, n)) + '<span>' + esc(n) + '</span></div>').join('') + '</div>' : '') +
       (p.note ? '<div class="muted">' + esc(p.note) + '</div>' : '') +
@@ -613,17 +613,23 @@ function vCal() {
     else if (e.type === 'studio') { sub = (e.pages || 0) + ' pagine'; tag = 'Studio in programma'; }
     items.push(swipeWrap('<button class="event" data-a="editEvent" data-k="' + k + '" data-id="' + e.id + '"><span class="time"' + (!e.time && e.type && e.type !== 'impegno' ? ' style="color:var(--acc)"' : '') + '>' +
       (e.time ? esc(e.time) : e.type === 'allenamento' ? svg('train', 22) : e.type === 'studio' ? svg('study', 22) : '—') + '</span><span class="col" style="gap:4px"><span style="font-size:15px;font-weight:500">' + esc(e.title) + '</span>' +
-      (sub ? '<span class="muted">' + sub + '</span>' : '') + (e.note ? '<span class="muted">' + esc(e.note) + '</span>' : '') + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</span></button>', 'data-kind="event" data-k="' + k + '" data-id="' + e.id + '"'));
+      (e.end ? '<span class="muted">' + esc(timeRange(e)) + '</span>' : '') + (sub ? '<span class="muted">' + sub + '</span>' : '') + (e.note ? '<span class="muted">' + esc(e.note) + '</span>' : '') + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</span></button>', 'data-kind="event" data-k="' + k + '" data-id="' + e.id + '"'));
   });
   h += '<div class="row"><span class="h2">' + calLabel(k) + '</span><button class="pill" data-a="addEvent">' + svg('plus', 16, 2.2) + 'Impegno</button></div>';
   return h + (items.length ? '<div class="col" style="gap:8px">' + items.join('') + '</div>' : '<div class="empty">Nessun impegno per questo giorno</div>');
 }
 /* finestra degli impegni: impegno generico, allenamento (titolo ed esercizi), studio (materia e pagine) */
 let ES = null;
+/* impegni fissi: si aggiungono con un tocco; il corso solo il martedì e il giovedì */
+const FIXED = [
+  { id: 'lavoro', title: 'Lavoro', type: 'impegno', time: '18:30', end: '23:00', days: null },
+  { id: 'cali', title: 'Corso di calisthenics', type: 'allenamento', time: '18:00', end: '19:00', days: [2, 4] }
+];
+const timeRange = e => e.time ? (e.end ? e.time + '–' + e.end : e.time) : '';
 function eventSheet(k, id) {
   const e = id ? (db.events[k] || []).find(x => x.id === id) : null;
   ES = {
-    k, id: e ? e.id : null, type: e ? (e.type || 'impegno') : 'impegno', title: e ? e.title || '' : '', time: e ? e.time || '' : '', note: e ? e.note || '' : '',
+    k, id: e ? e.id : null, type: e ? (e.type || 'impegno') : 'impegno', title: e ? e.title || '' : '', time: e ? e.time || '' : '', end: e ? e.end || '' : '', note: e ? e.note || '' : '',
     exercises: e && e.exercises ? e.exercises.join('\n') : '', subjectId: e && e.subjectId ? e.subjectId : (db.subjects[0] ? db.subjects[0].id : null), pages: e && e.pages ? e.pages : ''
   };
   renderEvent();
@@ -632,7 +638,16 @@ function renderEvent() {
   const root = document.getElementById('sheet-root'), again = !!root.querySelector('.sheet');
   const seg = [['impegno', 'Impegno'], ['allenamento', 'Allenamento'], ['studio', 'Studio']].map(([v, l]) =>
     '<button type="button" class="segb' + (ES.type === v ? ' on' : '') + '" data-e="type" data-v="' + v + '" aria-pressed="' + (ES.type === v) + '">' + l + '</button>').join('');
-  let body = '<div class="seg" role="group" aria-label="Tipo di impegno">' + seg + '</div>';
+  let body = '';
+  if (!ES.id) {
+    const wd = parse(ES.k).getDay(), have = db.events[ES.k] || [];
+    const fx = FIXED.filter(f => !f.days || f.days.includes(wd));
+    body += '<div class="field"><span class="flabel">Impegni fissi, con un tocco</span><div class="chips">' + fx.map(f => {
+      const there = have.some(x => sameName(x.title, f.title));
+      return '<button type="button" class="chip" style="min-height:44px;font-size:14px" data-e="fixed" data-v="' + f.id + '"' + (there ? ' disabled' : '') + '>' + esc(f.title) + ' · ' + f.time.replace(/^0/, '') + '–' + f.end + '</button>';
+    }).join('') + '</div>' + (fx.length < FIXED.length ? '<span class="muted">Il corso di calisthenics compare solo il martedì e il giovedì.</span>' : '') + '</div>';
+  }
+  body += '<div class="seg" role="group" aria-label="Tipo di impegno">' + seg + '</div>';
   if (ES.type === 'studio') {
     if (!db.subjects.length) body += '<div class="empty">Non hai ancora materie. Aggiungine una nella sezione Studio, poi torna qui.</div>';
     else body += '<div class="field"><span class="flabel">Materia</span><div class="col" style="gap:6px">' + db.subjects.map(s => {
@@ -651,7 +666,8 @@ function renderEvent() {
         (mine.length ? '<div class="exgroup"><span class="flabel">Altri tuoi</span><div class="chips">' + mine.map(chip).join('') + '</div></div>' : '') + '</div>';
     }
   }
-  body += '<div class="field"><label for="e_time">Ora (facoltativa)</label><input id="e_time" type="time" value="' + esc(ES.time) + '"></div>' +
+  body += '<div class="glasses" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="field"><label for="e_time">Inizio (facoltativo)</label><input id="e_time" type="time" value="' + esc(ES.time) + '"></div>' +
+    '<div class="field"><label for="e_end">Fine (facoltativa)</label><input id="e_end" type="time" value="' + esc(ES.end) + '"></div></div>' +
     '<div class="field"><label for="e_note">Note (facoltative)</label><textarea id="e_note" rows="2">' + esc(ES.note) + '</textarea></div>' +
     '<button type="button" class="pill wide" data-e="save">' + (ES.id ? 'Salva' : 'Aggiungi') + '</button>' +
     (ES.id ? '<button type="button" class="pill danger wide" data-e="delete">Elimina impegno</button>' : '');
@@ -661,7 +677,7 @@ function renderEvent() {
   const sc = root.querySelector('.scrim');
   sc.addEventListener('click', eventClick);
   sc.addEventListener('input', ev => {
-    const m = { e_title: 'title', e_time: 'time', e_note: 'note', e_ex: 'exercises', e_pages: 'pages' }[ev.target.id];
+    const m = { e_title: 'title', e_time: 'time', e_end: 'end', e_note: 'note', e_ex: 'exercises', e_pages: 'pages' }[ev.target.id];
     if (m) ES[m] = ev.target.value;
   });
 }
@@ -672,6 +688,13 @@ function eventClick(ev) {
   if (c === 'close') { ES = null; closeSheet(); }
   else if (c === 'type') { ES.type = b.dataset.v; renderEvent(); }
   else if (c === 'subj') { ES.subjectId = b.dataset.v; renderEvent(); }
+  else if (c === 'fixed') {
+    if (b.disabled) return; const f = FIXED.find(x => x.id === b.dataset.v), k = ES.k;
+    const e = { id: uid(), type: f.type, title: f.title, time: f.time, end: f.end, note: '' }; if (f.type === 'allenamento') e.exercises = [];
+    const list = db.events[k] = db.events[k] || []; list.push(e); db.evT = Date.now();
+    save(); ES = null; closeSheet(); render();
+    undoToast(f.title + ' aggiunto', () => { db.events[k] = (db.events[k] || []).filter(x => x.id !== e.id); if (!db.events[k].length) delete db.events[k]; db.evT = Date.now(); });
+  }
   else if (c === 'chip') { if (b.disabled) return; ES.exercises = ES.exercises.replace(/\s+$/, '') + (ES.exercises.trim() ? '\n' : '') + b.dataset.v; renderEvent(); }
   else if (c === 'delete') {
     if (!confirm('Eliminare questo impegno?')) return;
@@ -679,7 +702,8 @@ function eventClick(ev) {
     save(); ES = null; closeSheet(); render();
   }
   else if (c === 'save') {
-    const e = { id: ES.id || uid(), type: ES.type, time: ES.time || '', note: (ES.note || '').trim() };
+    const e = { id: ES.id || uid(), type: ES.type, time: ES.time || '', end: ES.time && ES.end ? ES.end : '', note: (ES.note || '').trim() };
+    if (e.end && e.end <= e.time) { toast('La fine deve venire dopo l\'inizio.'); return; }
     if (ES.type === 'studio') {
       const s = db.subjects.find(x => x.id === ES.subjectId), pg = parseInt(ES.pages, 10);
       if (!s || !(pg > 0)) { toast('Scegli la materia e quante pagine.'); return; }
@@ -938,13 +962,13 @@ function vHome() {
   const tile = (a, ic, label, inner, aria) => '<button class="tile" data-a="' + a + '" aria-label="' + esc(aria) + '"><span class="lbl">' + svg(ic, 16, 2) + label + '</span>' + inner + '</button>';
   // giorno e impegni
   let dayIn = '<span class="tbig">' + d.getDate() + '</span><span class="muted">' + cap(WEEKDAYS[d.getDay()]) + ' · ' + MONTHS[d.getMonth()] + '</span>';
-  dayIn += gen.length ? gen.slice(0, 3).map(e => '<span class="tline"><b>' + esc(e.time || '—') + '</b>' + esc(e.title) + '</span>').join('') + (gen.length > 3 ? '<span class="muted">e altri ' + (gen.length - 3) + '</span>' : '')
+  dayIn += gen.length ? gen.slice(0, 3).map(e => '<span class="tline"><b>' + esc(timeRange(e) || '—') + '</b>' + esc(e.title) + '</span>').join('') + (gen.length > 3 ? '<span class="muted">e altri ' + (gen.length - 3) + '</span>' : '')
     : '<span class="muted">Nessun impegno</span>';
   // allenamento
   let trIn;
   if (tr.length) {
     const p = tr[0], names = p.exercises || [], done = names.filter(n => exDone(ex, n)).length;
-    trIn = '<span class="ttitle">' + esc(p.title) + '</span>' + (p.time ? '<span class="muted">' + esc(p.time) + '</span>' : '') +
+    trIn = '<span class="ttitle">' + esc(p.title) + '</span>' + (p.time ? '<span class="muted">' + esc(timeRange(p)) + '</span>' : '') +
       (names.length ? '<div class="bar"><i style="width:' + Math.round(done / names.length * 100) + '%"></i></div><span class="muted">' + done + ' di ' + names.length + ' esercizi fatti</span>' : '<span class="muted">In programma</span>') +
       (tr.length > 1 ? '<span class="muted">e altri ' + (tr.length - 1) + '</span>' : '');
   } else if (ex.length) trIn = '<span class="ttitle">Registrato</span><span class="muted">' + ex.length + (ex.length === 1 ? ' esercizio' : ' esercizi') + '</span>';
@@ -1479,12 +1503,12 @@ function vSum() {
   let any = false;
   // impegni
   const gen = ev.filter(e => !e.type || e.type === 'impegno');
-  if (gen.length) { any = true; h += sec('cal', 'Impegni', gen.map(e => '<div style="display:flex;gap:12px"><span class="time" style="font-size:15px">' + esc(e.time || '—') + '</span><span class="col" style="gap:2px"><span>' + esc(e.title) + '</span>' + (e.note ? '<span class="muted">' + esc(e.note) + '</span>' : '') + '</span></div>').join('')); }
+  if (gen.length) { any = true; h += sec('cal', 'Impegni', gen.map(e => '<div style="display:flex;gap:12px"><span class="time" style="font-size:15px">' + esc(e.time || '—') + '</span><span class="col" style="gap:2px"><span>' + esc(e.title) + '</span>' + (e.end ? '<span class="muted">' + esc(timeRange(e)) + '</span>' : '') + (e.note ? '<span class="muted">' + esc(e.note) + '</span>' : '') + '</span></div>').join('')); }
   // allenamento
   const w = db.workouts[k], wex = w ? w.exercises.filter(e => e.sets.length) : [], tp = ev.filter(e => e.type === 'allenamento');
   if (wex.length || tp.length) {
     any = true; let c = '';
-    tp.forEach(p => { c += '<div class="col" style="gap:4px"><div class="row"><span style="font-weight:600">' + esc(p.title) + (p.time ? ' · ' + esc(p.time) : '') + '</span>' + plan + '</div>' +
+    tp.forEach(p => { c += '<div class="col" style="gap:4px"><div class="row"><span style="font-weight:600">' + esc(p.title) + (p.time ? ' · ' + esc(timeRange(p)) : '') + '</span>' + plan + '</div>' +
       ((p.exercises || []).length ? '<div class="col" style="gap:6px">' + p.exercises.map(n => '<div style="display:flex;align-items:center;gap:10px">' + tick(exDone(wex, n)) + '<span>' + esc(n) + '</span></div>').join('') + '</div>' : '') +
       (p.note ? '<span class="muted">' + esc(p.note) + '</span>' : '') + '</div>'; });
     if (wex.length) c += '<div class="col" style="gap:8px">' + (tp.length ? '<span class="flabel">Svolto' + (dayType(k) ? ' · ' + esc(dayType(k)) : '') + '</span>' : '<span class="flabel">' + esc(dayType(k) || '') + '</span>') +
@@ -1615,7 +1639,7 @@ function scDue() {
 function dayDigest(k) {
   const ev = (db.events[k] || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || '')), parts = [];
   ev.forEach(e => {
-    const at = e.time ? ' alle ' + e.time : '';
+    const at = e.time ? (e.end ? ' dalle ' + e.time + ' alle ' + e.end : ' alle ' + e.time) : '';
     if (e.type === 'allenamento') parts.push('Allenamento: ' + e.title + at + ((e.exercises || []).length ? ' (' + e.exercises.join(', ') + ')' : ''));
     else if (e.type === 'studio') { const s = db.subjects.find(x => x.id === e.subjectId); parts.push('Studio: ' + (s ? s.name : e.title) + ', ' + (e.pages || 0) + ' pagine' + at); }
     else parts.push(e.title + at);
