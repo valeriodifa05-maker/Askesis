@@ -100,7 +100,9 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line2);background:transparent;color:var(--text);font-size:13px;cursor:pointer}
 .flabel{font-size:13px;color:var(--muted)}
 .card.plan{border-color:#3C4A22}
-.swipe{position:relative;overflow:hidden;border-radius:16px}.card .swipe{border-radius:12px}.swipe[data-kind="ex"]{border-radius:18px}
+.swipe{position:relative;overflow:hidden;border-radius:16px}.card .swipe{border-radius:12px}.swipe[data-kind="ex"],.swipe[data-kind="subj"],.swipe[data-kind="part"]{border-radius:18px}
+section.tap{cursor:pointer}
+.fabedit{position:fixed;left:16px;bottom:calc(max(4px, env(safe-area-inset-bottom) - 16px) + 72px);z-index:11;width:56px;height:56px;border-radius:28px;border:1px solid var(--line2);background:#1F2226;color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .sw-del{position:absolute;top:0;bottom:0;right:0;width:88px;border:none;background:#C2412D;color:#fff;font-weight:700;font-size:14px;cursor:pointer;padding:0}
 .sw-front{position:relative;z-index:1;background:var(--bg);transition:transform .2s ease;touch-action:pan-y}.card .sw-front{background:var(--card)}
 .toast button{min-height:36px;padding:0 12px;border-radius:10px;border:none;background:var(--acc);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
@@ -122,7 +124,7 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 .sct{display:grid;grid-template-columns:auto 1fr 1fr auto;column-gap:10px;row-gap:6px;align-items:center;font-size:14px}.sct b{font-variant-numeric:tabular-nums;font-weight:600}.sct>span:nth-child(4n){justify-self:end}
 .cmpbox{display:flex;flex-direction:column;gap:4px;background:var(--inset);border-radius:14px;padding:12px}.cmpbox .srow:first-of-type{border-top:none}
 .undo{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px!important;background:transparent!important;color:var(--text)!important}
-.undo .ring{animation:ring 5s linear forwards}@keyframes ring{to{stroke-dashoffset:94.25}}@media (prefers-reduced-motion:reduce){.undo .ring{animation:none}}
+.undo .ring{animation:ring 3s linear forwards}@keyframes ring{to{stroke-dashoffset:94.25}}@media (prefers-reduced-motion:reduce){.undo .ring{animation:none}}
 .tick{display:inline-flex;width:22px;height:22px;flex-shrink:0;align-items:center;justify-content:center;border-radius:11px;border:1.5px solid var(--dash);color:transparent}.tick.on{background:var(--acc);border-color:var(--acc);color:var(--ink)}
 #tabs .in{display:flex;justify-content:space-around;width:100%;max-width:640px}
 .tab{width:84px;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:4px;border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:500;cursor:pointer;padding:0}
@@ -152,7 +154,7 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 21;
+const APP_VERSION = 22;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -577,12 +579,12 @@ function subjCard(s, inDetail) {
   const pct = s.total ? Math.min(100, Math.round(s.read / s.total * 100)) : 0, done = isDone(s);
   const note = done ? 'Completata' + (s.updated ? ' ' + rel(s.updated) : '') : s.updated ? 'Aggiornata ' + rel(s.updated) : 'Non ancora iniziata';
   const np = (s.parts || []).length;
-  const top = '<div class="row" style="align-items:flex-start"><div class="col"><span class="h2">' + esc(s.name) + '</span><span class="muted">' + s.read + ' di ' + s.total + ' pagine</span>' +
-    (inDetail ? '' : '<span class="muted" style="color:var(--acc);font-weight:600;margin-top:2px">' + (np ? np + pl(np, ' parte', ' parti') : 'Parti') + ' ›</span>') + '</div><div class="big">' + pct + '%</div></div>';
-  return '<section class="card">' + (inDetail ? top : '<button class="plain" data-a="openSubj" data-id="' + s.id + '" aria-label="Apri ' + esc(s.name) + ' e le sue parti" style="color:var(--text)">' + top + '</button>') +
+  const body = '<div class="row" style="align-items:flex-start"><div class="col"><span class="h2">' + esc(s.name) + '</span><span class="muted">' + s.read + ' di ' + s.total + ' pagine</span>' +
+    (!inDetail && np ? '<span class="muted" style="color:var(--acc);font-weight:600;margin-top:2px">' + np + pl(np, ' parte', ' parti') + ' ›</span>' : '') + '</div><div class="big">' + pct + '%</div></div>' +
     '<div class="bar" role="progressbar" aria-label="Avanzamento ' + esc(s.name) + '" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>' + dueLine(s) +
-    '<div class="row"><span class="muted">' + note + '</span><div style="display:flex;gap:8px"><button class="icon-btn" data-a="editSubj" data-id="' + s.id + '" aria-label="Modifica ' + esc(s.name) + '">' + svg('edit', 18) + '</button>' +
-    (done ? '' : '<button class="pill outline" data-a="addPages" data-id="' + s.id + '">' + svg('plus', 16, 2.2) + 'Pagine</button>') + '</div></div></section>';
+    '<div class="row"><span class="muted">' + note + '</span>' + (done ? '' : '<button class="pill outline" data-a="addPages" data-id="' + s.id + '">' + svg('plus', 16, 2.2) + 'Pagine</button>') + '</div>';
+  if (inDetail) return '<section class="card">' + body + '</section>';
+  return swipeWrap('<section class="card tap" data-a="openSubj" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + esc(s.name) + (np ? ', apri le parti' : ', modifica') + '">' + body + '</section>', 'data-kind="subj" data-id="' + s.id + '"');
 }
 /* ritmo della materia: quello che serve per la sua data di fine, altrimenti la media delle ultime due settimane */
 function subjPace(s) {
@@ -611,10 +613,9 @@ function partCard(s, pt) {
       else if (pd && pd.per) info += '<div class="muted" style="line-height:1.45">Per finirla entro il ' + shortDate(pt.due) + ': <b style="color:var(--text)">' + pd.per + pl(pd.per, ' pagina', ' pagine') + ' al giorno</b> per ' + pd.days + pl(pd.days, ' giorno', ' giorni') + ' di studio' + (P && pd.per > P.per ? ', più del ritmo della materia' : '') + '.</div>';
     }
   }
-  return '<section class="card"><div class="row" style="align-items:flex-start"><div class="col"><span class="h2">' + esc(pt.name) + '</span><span class="muted">' + pt.read + ' di ' + pt.total + ' pagine</span></div><div class="big" style="font-size:24px">' + pct + '%</div></div>' +
+  return swipeWrap('<section class="card tap" data-a="editPart" data-id="' + s.id + '" data-p="' + pt.id + '" role="button" tabindex="0" aria-label="Modifica ' + esc(pt.name) + '"><div class="row" style="align-items:flex-start"><div class="col"><span class="h2">' + esc(pt.name) + '</span><span class="muted">' + pt.read + ' di ' + pt.total + ' pagine</span></div><div class="big" style="font-size:24px">' + pct + '%</div></div>' +
     '<div class="bar" role="progressbar" aria-label="Avanzamento ' + esc(pt.name) + '" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>' + info +
-    '<div class="row"><span></span><div style="display:flex;gap:8px"><button class="icon-btn" data-a="editPart" data-id="' + s.id + '" data-p="' + pt.id + '" aria-label="Modifica ' + esc(pt.name) + '">' + svg('edit', 18) + '</button>' +
-    (left && !isDone(s) ? '<button class="pill outline" data-a="addPartPages" data-id="' + s.id + '" data-p="' + pt.id + '">' + svg('plus', 16, 2.2) + 'Pagine</button>' : '') + '</div></div></section>';
+    (left && !isDone(s) ? '<div class="row"><span></span><button class="pill outline" data-a="addPartPages" data-id="' + s.id + '" data-p="' + pt.id + '">' + svg('plus', 16, 2.2) + 'Pagine</button></div>' : '') + '</section>', 'data-kind="part" data-id="' + s.id + '" data-p="' + pt.id + '"');
 }
 function vSubj(s) {
   const parts = s.parts || [], sum = parts.reduce((a, x) => a + x.total, 0);
@@ -622,9 +623,9 @@ function vSubj(s) {
   const P = subjPace(s);
   if (P && !isDone(s)) { const f = finishDay(Math.max(0, s.total - s.read), P.per, P.studyDays); h += '<div class="muted" style="line-height:1.45">Tutta la materia: a ' + fmt1(P.per) + ' pagine al giorno la finisci intorno al ' + shortDate(f.k) + '.</div>'; }
   h += '<div class="row"><span class="h2">Parti</span><span class="muted">' + (parts.length ? fmtK(sum) + ' di ' + fmtK(s.total) + ' pagine divise' : '') + '</span></div>';
-  if (!parts.length) h += '<div class="empty">Nessuna parte. Se ti serve, puoi dividere la materia, per esempio per capitoli o per argomento, ognuno con le sue pagine e, se vuoi, una sua data di fine. Non è obbligatorio.</div>';
+  if (!parts.length) h += '<div class="empty">Nessuna parte. Per aggiungerne, tocca il pennino in basso a sinistra.</div>';
   h += parts.map(pt => partCard(s, pt)).join('');
-  return h + '<button class="dashed" data-a="addPart" data-id="' + s.id + '">' + svg('plus', 18, 2) + 'Aggiungi una parte</button>';
+  return h + '<div style="height:72px"></div><button class="fabedit" data-a="editSubj" data-id="' + s.id + '" aria-label="Modifica ' + esc(s.name) + ' e le sue parti">' + svg('edit', 24, 2) + '</button>';
 }
 function partSheet(s, pt) {
   const others = (s.parts || []).filter(x => x !== pt).reduce((a, x) => a + x.total, 0), room = s.total - others;
@@ -682,13 +683,13 @@ function vStudy() {
   }
   if (st === 'completate') {
     if (!fin.length) return h + '<div class="empty">Nessuna materia completata, per ora. Quando arrivi all\'ultima pagina, la materia si sposta qui da sola.</div>';
-    return h + fin.slice().sort((a, b) => (b.updated || '').localeCompare(a.updated || '')).map(subjCard).join('');
+    return h + fin.slice().sort((a, b) => (b.updated || '').localeCompare(a.updated || '')).map(x => subjCard(x)).join('');
   }
   if (!db.subjects.length) h += '<div class="empty">Aggiungi una materia con il numero totale di pagine e, se vuoi, una data di fine: ti dico quante pagine fare al giorno.</div>';
   else if (!n) h += '<div class="empty">Tutte le materie sono completate. Le trovi in Completate.</div>';
   const nsk = (db.skipStudy || []).filter(k => k >= td).length;
   if (act.some(x => x.due)) h += '<button class="pill outline" data-a="skipDays" style="align-self:flex-start">' + svg('cal', 16, 2) + 'Salterò questi giorni' + (nsk ? ' (' + nsk + ')' : '') + '</button>';
-  h += act.map(subjCard).join('');
+  h += act.map(x => subjCard(x)).join('');
   return h + '<button class="dashed" data-a="addSubj">' + svg('plus', 18, 2) + 'Nuova materia</button>';
 }
 function logStudy(id, delta) {
@@ -958,7 +959,7 @@ const A = {
   statMode: d => { ui.statMode = d.v; render(); },
   trMode: d => { ui.trMode = d.v; render(); },
   studyTab: d => { ui.studyTab = d.v; ui.studySubj = null; render(); },
-  openSubj: d => { ui.studySubj = d.id; render(); document.getElementById('scroller').scrollTop = 0; },
+  openSubj: d => { const s = db.subjects.find(x => x.id === d.id); if (!s) return; if (!(s.parts || []).length) { A.editSubj(d); return; } ui.studySubj = d.id; render(); document.getElementById('scroller').scrollTop = 0; },
   closeSubj: () => { ui.studySubj = null; render(); document.getElementById('scroller').scrollTop = 0; },
   addPart: d => { const s = db.subjects.find(x => x.id === d.id); if (!s) return; if ((s.parts || []).reduce((a, x) => a + x.total, 0) >= s.total) { toast('Tutte le pagine della materia sono già divise in parti.'); return; } partSheet(s, null); },
   editPart: d => { const s = db.subjects.find(x => x.id === d.id); const pt = s && (s.parts || []).find(x => x.id === d.p); if (pt) partSheet(s, pt); },
@@ -1006,34 +1007,17 @@ const A = {
   editMeal: d => mealSheet(d.m, +d.i),
   addSubj: () => {
     let form = null;
-    const row = () => '<div class="card prow" style="padding:12px;gap:10px"><div class="row"><span class="flabel">Parte</span><button type="button" class="icon-btn bare" data-prm aria-label="Togli questa parte">' + svg('x', 16, 2) + '</button></div>' +
-      '<div class="field"><input name="pn" placeholder="Nome, es. un capitolo" autocomplete="off" aria-label="Nome della parte"></div>' +
-      '<div class="glasses" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="field"><label>Pagine</label><input name="pt" type="number" inputmode="numeric" min="1" aria-label="Pagine della parte"></div>' +
-      '<div class="field"><label>Fine (facoltativa)</label><input name="pd" type="date" aria-label="Data di fine della parte"></div></div></div>';
     openSheet({
       title: 'Nuova materia',
       fields: [{ n: 'name', l: 'Materia o libro' }, { n: 'total', l: 'Pagine totali', t: 'number', im: 'numeric' }, { n: 'read', l: 'Pagine già studiate', t: 'number', im: 'numeric', v: 0 },
         { n: 'due', l: 'Data di fine (facoltativa)', t: 'date', v: '', hint: 'Il giorno entro cui vuoi finire: ti calcolo le pagine al giorno.' }],
-      after: '<div class="field"><span class="flabel">Parti (facoltative)</span><span class="muted">Per dividere la materia, per esempio per capitoli. Puoi aggiungerle anche dopo, aprendo la materia.</span></div>' +
-        '<div id="prows" class="col" style="gap:10px"></div><button type="button" class="dashed" id="padd">' + svg('plus', 18, 2) + 'Aggiungi una parte</button>',
-      ok: 'Aggiungi',
-      mount(f) {
-        form = f;
-        f.querySelector('#padd').addEventListener('click', () => { const box = f.querySelector('#prows'); box.insertAdjacentHTML('beforeend', row()); box.lastElementChild.querySelector('input').focus(); });
-        f.querySelector('#prows').addEventListener('click', e => { const b = e.target.closest('[data-prm]'); if (b) b.closest('.prow').remove(); });
-      },
+      after: partsBlock(null), ok: 'Aggiungi',
+      mount(f) { form = f; mountParts(f); },
       submit: v => {
         const name = (v.name || '').trim(), total = parseInt(v.total, 10), read = parseInt(v.read || '0', 10) || 0;
         if (!name || !(total > 0) || read < 0) return false;
         if (v.due && v.due < today()) { toast('La data di fine non può essere già passata.'); return 'keep'; }
-        const parts = [];
-        for (const r of form.querySelectorAll('.prow')) {
-          const pn = r.querySelector('[name=pn]').value.trim(), pt = parseInt(r.querySelector('[name=pt]').value, 10), pd = r.querySelector('[name=pd]').value;
-          if (!pn && !pt) continue;
-          if (!pn || !(pt > 0)) { toast('Ogni parte ha bisogno del nome e delle pagine.'); return 'keep'; }
-          if (pd && pd < today()) { toast('La data di fine di «' + pn + '» è già passata.'); return 'keep'; }
-          parts.push({ id: uid(), name: pn, total: pt, read: 0, due: pd || null });
-        }
+        const parts = readParts(form); if (typeof parts === 'string') { toast(parts); return 'keep'; }
         const sum = parts.reduce((a, x) => a + x.total, 0);
         if (sum > total) { toast('Le parti fanno ' + sum + ' pagine, più delle ' + total + ' della materia.'); return 'keep'; }
         db.subjects.push({ id: uid(), name, total, read: Math.min(read, total), updated: read > 0 ? today() : null, due: v.due || null, parts });
@@ -1042,9 +1026,9 @@ const A = {
   },
   editSubj: d => {
     const s = db.subjects.find(x => x.id === d.id); if (!s) return;
-    const td = today(), doneToday = (db.studyLog[td] || {})[s.id] || 0;
+    const td = today(), doneToday = (db.studyLog[td] || {})[s.id] || 0; let form = null;
     openSheet({
-      title: 'Modifica materia',
+      title: 'Modifica materia', after: partsBlock(s.parts), mount(f) { form = f; mountParts(f); },
       fields: [{ n: 'name', l: 'Materia o libro', v: s.name }, { n: 'total', l: 'Pagine totali', t: 'number', im: 'numeric', min: 1, v: s.total },
         { n: 'read', l: 'Pagina a cui sei arrivato', t: 'number', im: 'numeric', v: s.read, hint: 'Correggerla qui non cambia il conteggio di oggi.' },
         { n: 'today', l: 'Pagine contate oggi', t: 'number', im: 'numeric', v: doneToday, hint: 'Per correggere un errore nel conteggio di oggi.' },
@@ -1054,11 +1038,12 @@ const A = {
         const name = (v.name || '').trim(), total = parseInt(v.total, 10), read = parseInt(v.read, 10), tdn = parseInt(v.today, 10);
         if (!name || !(total > 0) || !(read >= 0) || !(tdn >= 0)) return false;
         if (read > total) { toast('La pagina non può superare il totale (' + total + ').'); return 'keep'; }
-        const psum = (s.parts || []).reduce((x, y) => x + y.total, 0); if (total < psum) { toast('Le parti insieme fanno ' + psum + ' pagine: il totale non può essere più basso.'); return 'keep'; }
+        const np = readParts(form); if (typeof np === 'string') { toast(np); return 'keep'; }
+        const psum = (s.parts || []).concat(np).reduce((x, y) => x + y.total, 0); if (total < psum) { toast('Le parti insieme fanno ' + psum + ' pagine, più delle ' + total + ' della materia.'); return 'keep'; }
         if (tdn > read) { toast('Le pagine di oggi non possono essere più della pagina a cui sei arrivato.'); return 'keep'; }
         if (v.due && v.due < td && v.due !== s.due) { toast('La data di fine non può essere già passata.'); return 'keep'; }
         if (read !== s.read) s.updated = td;
-        s.name = name; s.total = total; s.read = read; s.due = v.due || null;
+        s.name = name; s.total = total; s.read = read; s.due = v.due || null; if (np.length) s.parts = (s.parts || []).concat(np);
         if (tdn !== doneToday) {
           const L = db.studyLog[td] = db.studyLog[td] || {};
           if (tdn > 0) L[s.id] = tdn; else { delete L[s.id]; if (!Object.keys(L).length) delete db.studyLog[td]; }
@@ -1244,6 +1229,16 @@ function swipeDelete(w) {
     const item = e.sets.splice(i, 1)[0];
     save(); render();
     undoToast('Serie eliminata', () => { e.sets.splice(Math.min(i, e.sets.length), 0, item); });
+  } else if (d.kind === 'subj') {
+    const i = db.subjects.findIndex(x => x.id === d.id); if (i < 0) return;
+    const item = db.subjects.splice(i, 1)[0]; if (ui.studySubj === d.id) ui.studySubj = null;
+    save(); render();
+    undoToast('«' + item.name + '» eliminata', () => { db.subjects.splice(Math.min(i, db.subjects.length), 0, item); });
+  } else if (d.kind === 'part') {
+    const sj = db.subjects.find(x => x.id === d.id); if (!sj) return; const i = (sj.parts || []).findIndex(x => x.id === d.p); if (i < 0) return;
+    const item = sj.parts.splice(i, 1)[0];
+    save(); render();
+    undoToast('Parte «' + item.name + '» eliminata', () => { sj.parts.splice(Math.min(i, sj.parts.length), 0, item); });
   } else if (d.kind === 'workout') {
     const k = d.k, item = db.workouts[k]; if (!item) return;
     delete db.workouts[k]; save(); render();
@@ -1255,17 +1250,17 @@ function undoToast(msg, undo) {
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const C = 94.25, t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
   t.style.display = 'flex'; t.style.alignItems = 'center'; t.style.gap = '10px'; t.style.padding = '6px 6px 6px 16px';
-  t.innerHTML = '<span>' + esc(msg) + '</span><button type="button" class="undo" aria-label="Annulla l\'eliminazione, 5 secondi rimasti">' +
+  t.innerHTML = '<span>' + esc(msg) + '</span><button type="button" class="undo" aria-label="Annulla l\'eliminazione, 3 secondi rimasti">' +
     '<svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#3A3E45" stroke-width="3"/>' +
     '<circle class="ring" cx="18" cy="18" r="15" fill="none" stroke="#CFF26B" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="0" transform="rotate(-90 18 18)"/>' +
-    '<text x="18" y="22.5" text-anchor="middle" font-size="13" font-weight="700" fill="#F3F3F1">5</text></svg><span style="font-weight:700">Annulla</span></button>';
+    '<text x="18" y="22.5" text-anchor="middle" font-size="13" font-weight="700" fill="#F3F3F1">3</text></svg><span style="font-weight:700">Annulla</span></button>';
   const btn = t.querySelector('button'), txt = t.querySelector('text'), ring = t.querySelector('.ring');
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let left = 5;
+  let left = 3;
   const tick = setInterval(() => {
     left--; if (left <= 0) { clearInterval(tick); t.remove(); return; }
     txt.textContent = left; btn.setAttribute('aria-label', 'Annulla l\'eliminazione, ' + left + (left === 1 ? ' secondo rimasto' : ' secondi rimasti'));
-    if (reduce) ring.setAttribute('stroke-dashoffset', String(C * (5 - left) / 5));
+    if (reduce) ring.setAttribute('stroke-dashoffset', String(C * (3 - left) / 3));
   }, 1000);
   btn.addEventListener('click', () => { clearInterval(tick); undo(); save(); render(); t.remove(); });
   document.body.appendChild(t);
@@ -1699,6 +1694,32 @@ function vSum() {
   }
   if (!any) h += '<div class="empty">Niente registrato e niente in programma per questo giorno.</div>';
   return h;
+}
+
+/* ---------- righe per aggiungere parti in un foglio ---------- */
+const partRow = () => '<div class="card prow" style="padding:12px;gap:10px"><div class="row"><span class="flabel">Nuova parte</span><button type="button" class="icon-btn bare" data-prm aria-label="Togli questa parte">' + svg('x', 16, 2) + '</button></div>' +
+  '<div class="field"><input name="pn" placeholder="Nome, es. un capitolo" autocomplete="off" aria-label="Nome della parte"></div>' +
+  '<div class="glasses" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="field"><label>Pagine</label><input name="pt" type="number" inputmode="numeric" min="1" aria-label="Pagine della parte"></div>' +
+  '<div class="field"><label>Fine (facoltativa)</label><input name="pd" type="date" aria-label="Data di fine della parte"></div></div></div>';
+const partsBlock = (existing) => '<div class="field"><span class="flabel">Parti (facoltative)</span>' +
+  (existing && existing.length ? '<span class="muted">Già presenti: ' + existing.map(x => esc(x.name) + ' (' + x.total + ' pag.)').join(', ') + '. Per modificarle, tocca la parte nella schermata della materia.</span>'
+    : '<span class="muted">Per dividere la materia, per esempio per capitoli.</span>') + '</div>' +
+  '<div class="prows col" style="gap:10px"></div><button type="button" class="dashed" data-padd>' + svg('plus', 18, 2) + 'Aggiungi una parte</button>';
+function mountParts(f) {
+  f.querySelector('[data-padd]').addEventListener('click', () => { const box = f.querySelector('.prows'); box.insertAdjacentHTML('beforeend', partRow()); box.lastElementChild.querySelector('input').focus(); });
+  f.querySelector('.prows').addEventListener('click', e => { const b = e.target.closest('[data-prm]'); if (b) b.closest('.prow').remove(); });
+}
+/* legge le parti nuove; restituisce l'elenco, o un messaggio se qualcosa non va */
+function readParts(f) {
+  const out = [];
+  for (const r of f.querySelectorAll('.prow')) {
+    const pn = r.querySelector('[name=pn]').value.trim(), pt = parseInt(r.querySelector('[name=pt]').value, 10), pd = r.querySelector('[name=pd]').value;
+    if (!pn && !pt) continue;
+    if (!pn || !(pt > 0)) return 'Ogni parte ha bisogno del nome e delle pagine.';
+    if (pd && pd < today()) return 'La data di fine di «' + pn + '» è già passata.';
+    out.push({ id: uid(), name: pn, total: pt, read: 0, due: pd || null });
+  }
+  return out;
 }
 
 /* ---------- giorni senza studio ---------- */
