@@ -106,6 +106,11 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 .donuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.donut{display:flex;flex-direction:column;align-items:center;gap:8px}
 .legend{display:flex;flex-direction:column;gap:5px;width:100%}.legend>div{display:grid;grid-template-columns:10px 1fr auto;column-gap:6px;align-items:center;font-size:12px}.legend>div .muted{grid-column:2/4;font-size:11px;margin-top:-3px}.legend i{width:10px;height:10px;border-radius:3px;display:block}.legend b{font-variant-numeric:tabular-nums}
 .tile.statcard{min-height:0;gap:6px}
+.acc{border-top:1px solid var(--line)}.acc.sub{border-top:1px solid #22252A;margin-left:10px}
+.accb{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;padding:6px 0;font-size:15px}
+.accin{display:flex;flex-direction:column;padding-bottom:6px}
+.day .tl{font-size:9px;font-weight:700;line-height:1;color:var(--acc)}.day.sel .tl{color:var(--ink)}.day.has .dot{display:none}
+.cmpbox{display:flex;flex-direction:column;gap:4px;background:var(--inset);border-radius:14px;padding:12px}.cmpbox .srow:first-of-type{border-top:none}
 .undo{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px!important;background:transparent!important;color:var(--text)!important}
 .undo .ring{animation:ring 5s linear forwards}@keyframes ring{to{stroke-dashoffset:94.25}}@media (prefers-reduced-motion:reduce){.undo .ring{animation:none}}
 .tick{display:inline-flex;width:22px;height:22px;flex-shrink:0;align-items:center;justify-content:center;border-radius:11px;border:1.5px solid var(--dash);color:transparent}.tick.on{background:var(--acc);border-color:var(--acc);color:var(--ink)}
@@ -135,7 +140,7 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 9;
+const APP_VERSION = 10;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -201,7 +206,7 @@ const svg = (p, w = 20, sw = 1.8) => '<svg width="' + w + '" height="' + w + '" 
 
 /* ---------- stato dell'interfaccia ---------- */
 const now = new Date();
-const ui = { tab: 'home', homeDay: today(), day: today(), open: null, calY: now.getFullYear(), calM: now.getMonth(), calSel: today() };
+const ui = { tab: 'home', homeDay: today(), openStat: new Set(), day: today(), open: null, calY: now.getFullYear(), calM: now.getMonth(), calSel: today() };
 
 /* ---------- pezzi comuni ---------- */
 function backupDue() {
@@ -777,6 +782,16 @@ const A = {
   delEx: d => { const w = db.workouts[ui.day]; if (!w) return; const i = w.exercises.findIndex(x => x.id === d.id); if (i >= 0) removeExercise(ui.day, i); },
   statMode: d => { ui.statMode = d.v; render(); },
   statOpen: d => { ui.statSec = d.v; render(); document.getElementById('scroller').scrollTop = 0; },
+  statToggle: d => { if (ui.openStat.has(d.id)) ui.openStat.delete(d.id); else ui.openStat.add(d.id); render(); },
+  cmpPick: d => {
+    const k = d.k;
+    if (!ui.cmpA || (ui.cmpA && ui.cmpB)) { ui.cmpA = k; ui.cmpB = null; }
+    else if (k === ui.cmpA) ui.cmpA = null;
+    else { ui.cmpB = k; if (ui.cmpB < ui.cmpA) { const x = ui.cmpA; ui.cmpA = ui.cmpB; ui.cmpB = x; } }
+    render();
+  },
+  cmpPrevM: () => { if (--ui.cmpM < 0) { ui.cmpM = 11; ui.cmpY--; } render(); },
+  cmpNextM: () => { if (++ui.cmpM > 11) { ui.cmpM = 0; ui.cmpY++; } render(); },
   statBack: () => { ui.statSec = null; render(); document.getElementById('scroller').scrollTop = 0; },
   editEx: d => {
     const { w, e } = findEx(d.id); if (!e) return;
@@ -1037,23 +1052,38 @@ const monthStart = k => k.slice(0, 8) + '01';
 function dayRange(a, b) { const out = []; for (let k = a; k <= b; k = shift(k, 1)) out.push(k); return out; }
 const shortRange = (a, b) => shortDate(a) + ' – ' + shortDate(b);
 const SECS = [['corpo', 'Corpo libero'], ['palestra', 'Palestra'], ['extra', 'Attività extra']];
+const GROUPS_ORDER = ['Tirata', 'Spinta', 'Core e gambe', 'Mobilità', 'Skills', 'Altro'];
+function exGroup(e) {
+  for (const [g, l] of EX_CAT) for (const [x] of l) if (sameName(x, e.name)) return g;
+  const sc = exSec(e); return sc === 'palestra' ? 'Palestra' : sc === 'extra' ? 'Extra' : 'Altro';
+}
+/* tipo di un allenamento: il gruppo con più serie, se fa almeno metà delle serie; altrimenti "Misto" */
+function dayType(k) {
+  const w = db.workouts[k]; if (!w) return null; const cnt = {}; let tot = 0;
+  w.exercises.forEach(e => { if (!e.sets.length) return; const g = exGroup(e); if (g === 'Mobilità') return; cnt[g] = (cnt[g] || 0) + e.sets.length; tot += e.sets.length; });
+  if (!tot) return w.exercises.some(e => e.sets.length) ? 'Mobilità' : null;
+  const [g, n] = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+  return n / tot >= 0.5 ? g : 'Misto';
+}
 function statsFor(days) {
-  const ex = {}; let sessions = 0, sets = 0; const secSessions = { corpo: 0, palestra: 0, extra: 0 };
+  const ex = {}, grp = {}; let sessions = 0, sets = 0; const secSessions = { corpo: 0, palestra: 0, extra: 0 };
   days.forEach(k => {
-    const w = db.workouts[k]; if (!w) return; let any = false; const secs = new Set();
+    const w = db.workouts[k]; if (!w) return; let any = false; const secs = new Set(), gs = new Set();
     w.exercises.forEach(e => {
       if (!e.sets.length) return; any = true;
-      const id = e.name.trim().toLowerCase(), u = exUnit(e), sec = exSec(e); secs.add(sec);
-      const x = ex[id] = ex[id] || { name: e.name.trim(), unit: u, sec, days: 0, sets: 0, vol: 0, best: 0, load: 0, maxKg: 0 };
+      const id = e.name.trim().toLowerCase(), u = exUnit(e), sec = exSec(e), g = exGroup(e); secs.add(sec); gs.add(g);
+      const x = ex[id] = ex[id] || { name: e.name.trim(), unit: u, sec, g, days: 0, sets: 0, vol: 0, best: 0, load: 0, maxKg: 0 };
+      const G = grp[g] = grp[g] || { days: 0, sets: 0, reps: 0, secs: 0 };
+      G.sets += e.sets.length; e.sets.forEach(st => { if (u === 'rip') G.reps += st.r; else G.secs += u === 'min' ? st.r * 60 : st.r; });
       x.days++; x.sets += e.sets.length; sets += e.sets.length;
       e.sets.forEach(s => { x.vol += s.r; x.best = Math.max(x.best, s.r); if (s.kg) { x.load += s.r * s.kg; x.maxKg = Math.max(x.maxKg, s.kg); } });
     });
-    if (any) sessions++; secs.forEach(s => secSessions[s]++);
+    if (any) sessions++; secs.forEach(x => secSessions[x]++); gs.forEach(g => grp[g].days++);
   });
-  let pages = 0, studyDays = 0; const subj = {};
+  let pages = 0, studyDays = 0; const subj = {}, subjDays = {};
   days.forEach(k => {
     const L = db.studyLog[k]; if (!L) return; let t = 0;
-    Object.entries(L).forEach(([id, p]) => { subj[id] = (subj[id] || 0) + p; t += p; });
+    Object.entries(L).forEach(([id, p]) => { subj[id] = (subj[id] || 0) + p; t += p; if (p > 0) subjDays[id] = (subjDays[id] || 0) + 1; });
     pages += t; if (t > 0) studyDays++;
   });
   let trPlan = 0, trDone = 0, stPlan = 0, stDone = 0;
@@ -1070,7 +1100,7 @@ function statsFor(days) {
     if (items.length) { fdDays++; const T = sumItems(items); kcal += T.kcal; p += T.p; c += T.c; f += T.f; }
     if (m.water) { water += Math.min(m.water, 4) * 0.5; waterDays++; }
   });
-  return { n: days.length, ex, sessions, secSessions, sets, pages, studyDays, subj, trPlan, trDone, stPlan, stDone, fdDays, kcal, p, c, f, water, waterDays };
+  return { n: days.length, ex, grp, sessions, secSessions, sets, pages, studyDays, subj, subjDays, trPlan, trDone, stPlan, stDone, fdDays, kcal, p, c, f, water, waterDays };
 }
 const avg = (a, n) => n ? a / n : 0;
 function delta(a, b, neutral) {
@@ -1118,7 +1148,7 @@ function donut(st, title) {
     '<div class="legend">' + [['p', 'Proteine', P], ['c', 'Carboidrati', Cc], ['f', 'Grassi', F]].map(([m, l, g]) =>
       '<div><i style="background:' + MACRO_COL[m] + '"></i><span>' + l + '</span><b>' + fmt1(g) + ' g</b><span class="muted">' + pc(m) + '%</span></div>').join('') + '</div></div>';
 }
-function exBlock(a, b, x) {
+function exBlock(a, b, x, noHead) {
   const u = UNIT_L[x.unit] || 'rip', am = avg(a.vol, a.sets), bm = avg(b.vol, b.sets);
   let cells = '<div><span class="muted">Totale</span><b>' + fmtK(a.vol) + ' ' + u + '</b><span class="muted">prima ' + fmtK(b.vol) + '</span></div>';
   if (x.unit === 'rip' || !x.unit) cells += '<div><span class="muted">Media per serie</span><b>' + fmt1(am) + ' ' + delta(am, bm) + '</b><span class="muted">prima ' + fmt1(bm) + '</span></div>' +
@@ -1128,6 +1158,7 @@ function exBlock(a, b, x) {
   cells += '<div><span class="muted">Sessioni · serie</span><b>' + a.days + ' · ' + a.sets + '</b><span class="muted">prima ' + b.days + ' · ' + b.sets + '</span></div>';
   if (a.maxKg || b.maxKg) cells += '<div><span class="muted">Carico massimo</span><b>' + fmt1(a.maxKg) + ' kg ' + delta(a.maxKg, b.maxKg) + '</b><span class="muted">prima ' + fmt1(b.maxKg) + '</span></div>' +
     '<div><span class="muted">Peso sollevato</span><b>' + fmtK(a.load) + ' kg ' + delta(a.load, b.load) + '</b><span class="muted">prima ' + fmtK(b.load) + '</span></div>';
+  if (noHead) return '<div class="sgrid" style="padding:4px 0 10px">' + cells + '</div>';
   return '<div class="exstat"><div class="row"><span class="h2" style="font-size:16px">' + esc(x.name) + '</span>' + delta(a.vol, b.vol) + '</div><div class="sgrid">' + cells + '</div></div>';
 }
 function periods() {
@@ -1160,31 +1191,8 @@ function vStats() {
   const full = statsFor(dayRange(...P.full)), cur = statsFor(dayRange(...P.cur)), prev = statsFor(dayRange(...P.prev));
   if (sec) {
     let h = '<button class="pill outline" data-a="statBack" style="align-self:flex-start;margin-top:calc(env(safe-area-inset-top) * 0)">' + svg('left', 16, 2.2) + 'Statistiche</button>';
-    if (sec === 'train') {
-      h = statHead('Allenamento', P) + h;
-      const ch = chartSeries(P, k => statsFor([k]).sets, d => statsFor(d).sets);
-      h += '<section class="card"><span class="h2">Andamento</span><span class="muted">' + chartNote(P) + '</span>' + bars(ch.vals, ch.labels, ch.hi, P.mode === 'week' ? 'Serie al giorno' : 'Serie a settimana', 'serie') + '</section>';
-      h += sameDaysNote(P) + '<section class="card"><span class="h2">In generale</span>' + srow('Sessioni', cur.sessions, prev.sessions) + srow('Serie totali', cur.sets, prev.sets) +
-        (cur.trPlan || prev.trPlan ? srow('Allenamenti pianificati completati', cur.trDone, prev.trDone, 'di ' + cur.trPlan) : '') + '</section>';
-      SECS.forEach(([sid, label]) => {
-        const keys = [...new Set(Object.keys(cur.ex).concat(Object.keys(prev.ex)))].filter(k => (cur.ex[k] || prev.ex[k]).sec === sid)
-          .sort((a, b) => ((cur.ex[b] || {}).vol || 0) - ((cur.ex[a] || {}).vol || 0));
-        h += '<section class="card"><div class="row"><span class="h2">' + label + '</span><span class="muted">' + cur.secSessions[sid] + (cur.secSessions[sid] === 1 ? ' sessione' : ' sessioni') + ' ' + delta(cur.secSessions[sid], prev.secSessions[sid]) + '</span></div>';
-        h += keys.length ? keys.map(k => exBlock(cur.ex[k] || { vol: 0, sets: 0, days: 0, best: 0, load: 0, maxKg: 0 }, prev.ex[k] || { vol: 0, sets: 0, days: 0, best: 0, load: 0, maxKg: 0 }, cur.ex[k] || prev.ex[k])).join('')
-          : '<div class="muted">Niente registrato in questi periodi.</div>';
-        h += '</section>';
-      });
-    } else if (sec === 'study') {
-      h = statHead('Studio', P) + h;
-      const ch = chartSeries(P, k => Object.values(db.studyLog[k] || {}).reduce((a, b) => a + b, 0), d => statsFor(d).pages);
-      h += '<section class="card"><span class="h2">Andamento</span><span class="muted">' + chartNote(P) + '</span>' + bars(ch.vals, ch.labels, ch.hi, P.mode === 'week' ? 'Pagine al giorno' : 'Pagine a settimana', 'pagine') + '</section>';
-      h += sameDaysNote(P) + '<section class="card"><span class="h2">In generale</span>' + srow('Pagine', cur.pages, prev.pages) + srow('Giorni di studio', cur.studyDays, prev.studyDays) +
-        srow('Media pagine nei giorni di studio', avg(cur.pages, cur.studyDays), avg(prev.pages, prev.studyDays), '', { dec: true }) +
-        (cur.stPlan || prev.stPlan ? srow('Obiettivi di studio raggiunti', cur.stDone, prev.stDone, 'di ' + cur.stPlan) : '') + '</section>';
-      h += '<section class="card"><span class="h2">Per materia</span>' + (db.subjects.length ? db.subjects.map(s => {
-        const pct = s.total ? Math.min(100, Math.round(s.read / s.total * 100)) : 0;
-        return srow(esc(s.name) + ' <span class="muted">· al ' + pct + '%</span>', cur.subj[s.id] || 0, prev.subj[s.id] || 0, 'pag.');
-      }).join('') : '<div class="muted">Nessuna materia.</div>') + '</section>';
+    if (sec === 'train') { h = statHead('Allenamento', P) + h + trainDetail(P, cur, prev);
+    } else if (sec === 'study') { h = statHead('Studio', P) + h + studyDetail(P, cur, prev);
     } else {
       h = statHead('Nutrizione', P) + h;
       h += sameDaysNote(P) + '<section class="card"><span class="h2">Calorie e macronutrienti</span><span class="muted">Media dei giorni con i pasti registrati: ' + cur.fdDays + ' adesso, ' + prev.fdDays + ' prima. Ogni spicchio è la parte di calorie che viene da proteine, carboidrati o grassi.</span>' +
@@ -1211,10 +1219,128 @@ function vStats() {
   const card = (v, ic, title, big, unit, d, sub) => '<button class="tile statcard" data-a="statOpen" data-v="' + v + '"><span class="lbl">' + svg(ic, 16, 2) + title + '</span>' +
     '<span class="row" style="align-items:baseline"><span class="tbig" style="font-size:32px">' + big + ' <small class="muted" style="font-size:14px;font-weight:600">' + unit + '</small></span>' + d + '</span><span class="muted">' + sub + '</span>' +
     '<span class="muted" style="color:var(--acc);font-weight:600">Vedi i dettagli ›</span></button>';
-  h += card('train', 'train', 'Allenamento', cur.sessions, cur.sessions === 1 ? 'sessione' : 'sessioni', delta(cur.sessions, prev.sessions), cur.sets + ' serie · prima ' + prev.sessions + (prev.sessions === 1 ? ' sessione' : ' sessioni'));
-  h += card('study', 'study', 'Studio', fmtK(cur.pages), 'pagine', delta(cur.pages, prev.pages), cur.studyDays + (cur.studyDays === 1 ? ' giorno' : ' giorni') + ' di studio · prima ' + fmtK(prev.pages) + ' pagine');
+  h += card('train', 'train', 'Allenamento', cur.sessions, cur.sessions === 1 ? 'sessione' : 'sessioni', delta(cur.sessions, prev.sessions), cur.sets + ' serie · prima ' + prev.sessions + ' sessioni');
+  h += card('study', 'study', 'Studio', fmtK(cur.pages), 'pagine', delta(cur.pages, prev.pages), cur.studyDays + ' giorni di studio · prima ' + fmtK(prev.pages) + ' pagine');
   h += card('food', 'food', 'Nutrizione', fmtK(avg(cur.kcal, cur.fdDays)), 'kcal al giorno', delta(avg(cur.kcal, cur.fdDays), avg(prev.kcal, prev.fdDays), true), 'P ' + fmt1(avg(cur.p, cur.fdDays)) + ' · C ' + fmt1(avg(cur.c, cur.fdDays)) + ' · G ' + fmt1(avg(cur.f, cur.fdDays)) + ' g al giorno');
   return h;
+}
+const pl = (n, a, b) => n === 1 ? a : b;
+const ZERO = { vol: 0, sets: 0, days: 0, best: 0, load: 0, maxKg: 0 };
+const TYPE_ABBR = { 'Tirata': 'T', 'Spinta': 'S', 'Core e gambe': 'C', 'Mobilità': 'Mo', 'Skills': 'Sk', 'Palestra': 'P', 'Extra': 'E', 'Altro': 'A', 'Misto': 'X' };
+function accHead(id, title, sub, right, small) {
+  const open = ui.openStat.has(id);
+  return '<button class="accb" data-a="statToggle" data-id="' + esc(id) + '" aria-expanded="' + open + '"><span class="col" style="gap:2px;min-width:0"><span' + (small ? '' : ' class="h2" style="font-size:16px"') + '>' + title + '</span>' +
+    (sub ? '<span class="muted">' + sub + '</span>' : '') + '</span><span style="display:flex;align-items:center;gap:8px;flex-shrink:0">' + right + svg(open ? 'down' : 'right', 16, 2) + '</span></button>';
+}
+function trainDetail(P, cur, prev) {
+  let h = '';
+  const ch = chartSeries(P, k => statsFor([k]).sets, d => statsFor(d).sets);
+  h += '<section class="card"><span class="h2">Andamento</span><span class="muted">' + chartNote(P) + '</span>' + bars(ch.vals, ch.labels, ch.hi, P.mode === 'week' ? 'Serie al giorno' : 'Serie a settimana', 'serie') + '</section>';
+  h += compareCalendar();
+  h += sameDaysNote(P) + '<section class="card"><span class="h2">In generale</span>' + srow('Sessioni', cur.sessions, prev.sessions) + srow('Serie totali', cur.sets, prev.sets) +
+    (cur.trPlan || prev.trPlan ? srow('Allenamenti pianificati completati', cur.trDone, prev.trDone, 'di ' + cur.trPlan) : '') + '</section>';
+  h += '<section class="card"><span class="h2">Per tipo di allenamento</span><span class="muted">Tocca un tipo per vedere i suoi esercizi, poi un esercizio per i dettagli.</span>';
+  let any = false;
+  GROUPS_ORDER.concat(['Palestra', 'Extra']).forEach(g => {
+    const A0 = cur.grp[g] || { days: 0, sets: 0, reps: 0, secs: 0 }, B0 = prev.grp[g] || { days: 0, sets: 0, reps: 0, secs: 0 };
+    if (!A0.sets && !B0.sets) return; any = true;
+    const byReps = A0.reps || B0.reps, inSec = !byReps && Math.max(A0.secs, B0.secs) < 300;
+    const mA = byReps ? A0.reps : inSec ? A0.secs : Math.round(A0.secs / 60), mB = byReps ? B0.reps : inSec ? B0.secs : Math.round(B0.secs / 60), mu = byReps ? 'rip' : inSec ? 's' : 'min';
+    const id = 'g:' + g, open = ui.openStat.has(id);
+    h += '<div class="acc">' + accHead(id, esc(g), A0.days + ' ' + pl(A0.days, 'sessione', 'sessioni') + ' · ' + A0.sets + ' serie · ' + fmtK(mA) + ' ' + mu, delta(mA, mB));
+    if (open) {
+      h += '<div class="accin">' + srow('Sessioni', A0.days, B0.days) + srow('Serie', A0.sets, B0.sets) + srow(byReps ? 'Ripetizioni totali' : inSec ? 'Secondi totali' : 'Minuti totali', mA, mB, mu) +
+        srow('Serie per sessione', avg(A0.sets, A0.days), avg(B0.sets, B0.days), '', { dec: true });
+      const keys = [...new Set(Object.keys(cur.ex).concat(Object.keys(prev.ex)))].filter(k => (cur.ex[k] || prev.ex[k]).g === g)
+        .sort((x, y) => ((cur.ex[y] || ZERO).vol) - ((cur.ex[x] || ZERO).vol));
+      keys.forEach(k => {
+        const x = cur.ex[k] || prev.ex[k], a = cur.ex[k] || ZERO, b = prev.ex[k] || ZERO, eid = 'e:' + k;
+        h += '<div class="acc sub">' + accHead(eid, esc(x.name), '', '<span class="muted">' + fmtK(a.vol) + ' ' + (UNIT_L[x.unit] || 'rip') + '</span>' + delta(a.vol, b.vol), true) +
+          (ui.openStat.has(eid) ? exBlock(a, b, x, true) : '') + '</div>';
+      });
+      h += '</div>';
+    }
+    h += '</div>';
+  });
+  if (!any) h += '<div class="muted">Niente registrato in questi periodi.</div>';
+  return h + '</section>';
+}
+/* calendario per scegliere due allenamenti e confrontarli */
+function compareCalendar() {
+  const t = today(), all = Object.keys(db.workouts).filter(k => db.workouts[k].exercises.some(e => e.sets.length)).sort();
+  if (ui.cmpY == null) { const p = parse(all.length ? all[all.length - 1] : t); ui.cmpY = p.getFullYear(); ui.cmpM = p.getMonth(); }
+  if (ui.cmpB === undefined) {
+    const last = all[all.length - 1];
+    ui.cmpB = last || null; ui.cmpA = last ? (all.slice(0, -1).reverse().find(k => dayType(k) === dayType(last)) || null) : null;
+  }
+  const y = ui.cmpY, m = ui.cmpM, lead = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate(), cells = Math.ceil((lead + dim) / 7) * 7;
+  let grid = '';
+  for (let i = 0; i < cells; i++) {
+    const d = new Date(y, m, 1 - lead + i), k = key(d), out = d.getMonth() !== m, ty = !out && db.workouts[k] && db.workouts[k].exercises.some(e => e.sets.length) ? dayType(k) : null;
+    const sel = k === ui.cmpA || k === ui.cmpB;
+    if (out) { grid += '<span class="day out" aria-hidden="true"></span>'; continue; }
+    grid += ty ? '<button class="day has' + (sel ? ' sel' : '') + (k === t ? ' today' : '') + '" data-a="cmpPick" data-k="' + k + '" aria-pressed="' + sel + '" aria-label="' + d.getDate() + ' ' + MONTHS[m] + ', allenamento ' + esc(ty) + '"><span>' + d.getDate() + '</span><span class="tl">' + (TYPE_ABBR[ty] || '') + '</span></button>'
+      : '<span class="day" style="color:#5C6067;cursor:default">' + d.getDate() + '</span>';
+  }
+  let h = '<section class="card"><span class="h2">Confronta due allenamenti</span><span class="muted">Tocca due giorni con un allenamento. All\'inizio confronto l\'ultimo allenamento con il precedente dello stesso tipo.</span>' +
+    '<div class="row"><button class="icon-btn bare" data-a="cmpPrevM" aria-label="Mese precedente">' + svg('left') + '</button><span class="h2">' + cap(MONTHS[m]) + ' ' + y + '</span><button class="icon-btn bare" data-a="cmpNextM" aria-label="Mese successivo">' + svg('right') + '</button></div>' +
+    '<div class="cal">' + ['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(x => '<div class="wd">' + x + '</div>').join('') + '</div><div class="cal">' + grid + '</div>' +
+    '<div class="muted" style="font-size:12px">T tirata · S spinta · C core e gambe · P palestra · E extra · X misto · Mo mobilità · Sk skills</div>';
+  if (ui.cmpA && ui.cmpB) h += dayCompare(ui.cmpA, ui.cmpB);
+  else if (ui.cmpA) h += '<div class="empty">Primo giorno: ' + shortDate(ui.cmpA) + ' (' + esc(dayType(ui.cmpA)) + '). Ora tocca il secondo.</div>';
+  else if (!all.length) h += '<div class="empty">Ancora nessun allenamento registrato.</div>';
+  return h + '</section>';
+}
+function dayCompare(ka, kb) {
+  const ea = db.workouts[ka].exercises.filter(e => e.sets.length), eb = db.workouts[kb].exercises.filter(e => e.sets.length);
+  const ta = dayType(ka), tb = dayType(kb);
+  const names = [];
+  ea.concat(eb).forEach(e => { if (!names.some(n => sameName(n.name, e.name))) names.push({ name: e.name, g: exGroup(e) }); });
+  const order = GROUPS_ORDER.concat(['Palestra', 'Extra']);
+  names.sort((x, y) => order.indexOf(x.g) - order.indexOf(y.g));
+  const tot = list => list.reduce((s, e) => s + e.sets.reduce((a, b) => a + b.r, 0), 0);
+  const repsOnly = list => list.filter(e => exUnit(e) === 'rip');
+  const ca = ea.filter(e => eb.some(x => sameName(x.name, e.name))), cb = eb.filter(e => ea.some(x => sameName(x.name, e.name)));
+  const sa = ca.reduce((s, e) => s + e.sets.length, 0), sb = cb.reduce((s, e) => s + e.sets.length, 0);
+  let h = '<div class="cmpbox"><div class="row"><span class="h2">' + shortDate(ka) + ' → ' + shortDate(kb) + '</span><span class="tag">' + esc(ta) + (ta !== tb ? ' / ' + esc(tb) : '') + '</span></div>' +
+    (ta !== tb ? '<div class="muted">Sono allenamenti di tipo diverso: il confronto vale solo per gli esercizi in comune.</div>' : '') +
+    (ca.length ? '<div class="muted" style="margin-top:4px">Totali sugli esercizi fatti in entrambi i giorni (' + ca.length + '):</div>' + srow('Serie', sb, sa) + srow('Ripetizioni', tot(repsOnly(cb)), tot(repsOnly(ca)), 'rip')
+      : '<div class="muted">Nessun esercizio in comune tra i due giorni.</div>');
+  names.forEach(n => {
+    const a = ea.find(e => sameName(e.name, n.name)), b = eb.find(e => sameName(e.name, n.name)), u = exUnit(a || b), ul = UNIT_L[u] || 'rip';
+    const line = (e, k) => e ? shortDate(k) + ': ' + e.sets.map(s => s.r + (s.kg ? '×' + String(s.kg).replace('.', ',') : '')).join(' / ') + ' = ' + e.sets.reduce((x, s) => x + s.r, 0) + ' ' + ul : shortDate(k) + ': non fatto';
+    const va = a ? a.sets.reduce((x, s) => x + s.r, 0) : 0, vb = b ? b.sets.reduce((x, s) => x + s.r, 0) : 0;
+    h += '<div class="srow"><div class="col" style="gap:2px;min-width:0"><span>' + esc(n.name) + '</span><span class="muted">' + line(a, ka) + '</span><span class="muted">' + line(b, kb) + '</span></div><div class="sval">' + (a && b ? delta(vb, va) : '') + '</div></div>';
+  });
+  return h + '</div>';
+}
+function studyDetail(P, cur, prev) {
+  let h = '';
+  const ch = chartSeries(P, k => Object.values(db.studyLog[k] || {}).reduce((a, b) => a + b, 0), d => statsFor(d).pages);
+  h += '<section class="card"><span class="h2">Andamento</span><span class="muted">' + chartNote(P) + '</span>' + bars(ch.vals, ch.labels, ch.hi, P.mode === 'week' ? 'Pagine al giorno' : 'Pagine a settimana', 'pagine') + '</section>';
+  h += sameDaysNote(P) + '<section class="card"><span class="h2">In generale</span>' + srow('Pagine', cur.pages, prev.pages) + srow('Giorni di studio', cur.studyDays, prev.studyDays) +
+    srow('Media pagine nei giorni di studio', avg(cur.pages, cur.studyDays), avg(prev.pages, prev.studyDays), '', { dec: true }) +
+    (cur.stPlan || prev.stPlan ? srow('Obiettivi di studio raggiunti', cur.stDone, prev.stDone, 'di ' + cur.stPlan) : '') + '</section>';
+  h += '<section class="card"><span class="h2">Materie</span><span class="muted">Tocca una materia per i dettagli.</span>';
+  if (!db.subjects.length) h += '<div class="muted">Nessuna materia.</div>';
+  const t = today(), last14 = dayRange(shift(t, -13), t);
+  db.subjects.forEach(s => {
+    const id = 's:' + s.id, a = cur.subj[s.id] || 0, b = prev.subj[s.id] || 0, pct = s.total ? Math.min(100, Math.round(s.read / s.total * 100)) : 0;
+    h += '<div class="acc">' + accHead(id, esc(s.name), fmtK(a) + ' pagine · al ' + pct + '%', delta(a, b));
+    if (ui.openStat.has(id)) {
+      const da = cur.subjDays[s.id] || 0, dbb = prev.subjDays[s.id] || 0, left = Math.max(0, s.total - s.read);
+      const pace = last14.reduce((x, k) => x + ((db.studyLog[k] || {})[s.id] || 0), 0) / 14;
+      let eta = '';
+      if (!left) eta = 'Materia completata.';
+      else if (pace > 0) { const n = Math.ceil(left / pace); eta = 'Al ritmo delle ultime due settimane (' + fmt1(pace) + ' pagine al giorno) finiresti in circa ' + n + pl(n, ' giorno', ' giorni') + ', intorno ' + (/^(8|11)\b/.test(shortDate(shift(t, n))) ? 'all\'' : 'al ') + shortDate(shift(t, n)) + '.'; }
+      else eta = 'Nelle ultime due settimane non hai registrato pagine: non posso stimare quando finirai.';
+      h += '<div class="accin">' + srow('Pagine', a, b) + srow('Giorni di studio', da, dbb) + srow('Media pagine per giorno di studio', avg(a, da), avg(b, dbb), '', { dec: true }) +
+        '<div class="srow"><span>Avanzamento</span><span class="sval"><b>' + s.read + ' / ' + s.total + '</b></span></div>' +
+        '<div class="bar" style="margin:4px 0 8px"><i style="width:' + pct + '%"></i></div><div class="muted" style="line-height:1.45;padding-bottom:8px">Mancano ' + fmtK(left) + ' pagine. ' + eta + '</div></div>';
+    }
+    h += '</div>';
+  });
+  return h + '</section>';
 }
 
 /* ---------- disegno ---------- */
