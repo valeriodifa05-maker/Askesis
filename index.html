@@ -87,6 +87,11 @@ body.home #tabs{display:none}body.home #view{padding-bottom:calc(env(safe-area-i
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line2);background:transparent;color:var(--text);font-size:13px;cursor:pointer}
 .flabel{font-size:13px;color:var(--muted)}
 .card.plan{border-color:#3C4A22}
+.swipe{position:relative;overflow:hidden;border-radius:16px}.card .swipe{border-radius:12px}
+.sw-del{position:absolute;top:0;bottom:0;right:0;width:88px;border:none;background:#C2412D;color:#fff;font-weight:700;font-size:14px;cursor:pointer;padding:0}
+.sw-front{position:relative;z-index:1;background:var(--bg);transition:transform .2s ease;touch-action:pan-y}.card .sw-front{background:var(--card)}
+.toast button{min-height:36px;padding:0 12px;border-radius:10px;border:none;background:var(--acc);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.exgroup{display:flex;flex-direction:column;gap:8px}.chip[disabled]{opacity:.45}
 .tick{display:inline-flex;width:22px;height:22px;flex-shrink:0;align-items:center;justify-content:center;border-radius:11px;border:1.5px solid var(--dash);color:transparent}.tick.on{background:var(--acc);border-color:var(--acc);color:var(--ink)}
 #tabs .in{display:flex;justify-content:space-around;width:100%;max-width:640px}
 .tab{width:84px;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:4px;border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:500;cursor:pointer;padding:0}
@@ -113,7 +118,7 @@ body.home #tabs{display:none}body.home #view{padding-bottom:calc(env(safe-area-i
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 5;
+const APP_VERSION = 6;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -153,6 +158,7 @@ function rel(k) {
 }
 const nowTime = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 function toast(msg) {
+  document.querySelectorAll('.toast').forEach(x => x.remove());
   const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
 }
@@ -172,6 +178,7 @@ const P = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'
 };
+const LOGO = '<svg width="28" height="28" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M282 780 L512 268 L742 780" fill="none" stroke="#CFF26B" stroke-width="84" stroke-linecap="round" stroke-linejoin="round"/><path d="M200 604 H824" stroke="#F3F3F1" stroke-width="44" stroke-linecap="round"/><rect x="176" y="524" width="62" height="160" rx="18" fill="#F3F3F1"/><rect x="786" y="524" width="62" height="160" rx="18" fill="#F3F3F1"/></svg>';
 const svg = (p, w = 20, sw = 1.8) => '<svg width="' + w + '" height="' + w + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[p] + '</svg>';
 
 /* ---------- stato dell'interfaccia ---------- */
@@ -186,8 +193,9 @@ function backupDue() {
   return (parse(today()) - parse(db.lastBackup)) / 864e5 > 14;
 }
 function head(title, eyebrow) {
-  return '<header class="head2"><div class="row"><button class="icon-btn" data-a="menu" aria-label="Apri il menu">' + svg('menu') + '</button>' +
-    '<button class="icon-btn' + (backupDue() ? ' due' : '') + '" data-a="settings" aria-label="Dati e backup' + (backupDue() ? ', backup consigliato' : '') + '">' + svg('gear') + '</button></div>' +
+  const due = backupDue();
+  return '<header class="head2"><div class="row"><button class="icon-btn' + (due ? ' due' : '') + '" data-a="menu" aria-label="Apri il menu' + (due ? ', backup consigliato' : '') + '">' + svg('menu') + '</button>' +
+    (ui.tab !== 'home' ? '<button class="icon-btn" data-a="goHome" aria-label="Torna alla Home">' + LOGO + '</button>' : '') + '</div>' +
     '<div class="col" style="gap:4px"><div class="eyebrow">' + esc(eyebrow) + '</div><h1>' + esc(title) + '</h1></div></header>';
 }
 const sameName = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
@@ -202,7 +210,16 @@ function dayNav() {
 }
 
 /* ---------- allenamento ---------- */
-const fmtSet = s => s.r + ' rip' + (s.kg !== '' && s.kg != null ? ' × ' + String(s.kg).replace('.', ',') + ' kg' : '');
+const EX_CAT = [
+  ['Tirata', [['Pull Up (Trazioni)'], ['Trazioni con Elastico'], ['Chin Up'], ['Australian Pull Up']]],
+  ['Spinta', [['Handstand Push Up'], ['Pike Push Up'], ['Dips'], ['Push Up normali'], ['Push Up declinati'], ['Diamond Push Up']]],
+  ['Core e gambe', [['Dragon Flag'], ['Knee Raises'], ['L-Sit', 's'], ['Toes to Bar'], ['Barchetta', 's'], ['Squat Jump'], ['Wall Sit', 's'], ['Calf Raises']]],
+  ['Mobilità', [['Stretching generale', 'min'], ['Stretching full-body', 'min']]]
+];
+const catUnit = n => { for (const [, l] of EX_CAT) for (const [x, u] of l) if (sameName(x, n)) return u || 'rip'; return null; };
+const exUnit = e => e.unit || catUnit(e.name) || 'rip';
+const UNIT_L = { rip: 'rip', s: 's', min: 'min' };
+const fmtSet = (s, u) => u && u !== 'rip' ? s.r + ' ' + UNIT_L[u] : s.r + ' rip' + (s.kg !== '' && s.kg != null ? ' × ' + String(s.kg).replace('.', ',') + ' kg' : '');
 function lastTime(name, before) {
   const n = name.trim().toLowerCase();
   const ks = Object.keys(db.workouts).filter(k => k < before).sort().reverse();
@@ -232,15 +249,14 @@ function vTraining() {
   if (!ex.length) h += '<div class="empty">Nessun esercizio registrato ' + (ui.day === today() ? 'oggi' : 'in questo giorno') + '.</div>';
   for (const e of ex) {
     const open = ui.open === e.id;
-    const sum = e.sets.length ? e.sets.length + ' serie · ' + e.sets.map(s => s.r).join(' / ') + ' rip' : 'Nessuna serie ancora';
+    const un = exUnit(e), sum = e.sets.length ? e.sets.length + ' serie · ' + e.sets.map(s => s.r).join(' / ') + ' ' + UNIT_L[un] : 'Nessuna serie ancora';
     h += '<section class="card"><button class="row plain" data-a="toggleEx" data-id="' + e.id + '" aria-expanded="' + open + '">' +
       '<span class="col"><span class="h2">' + esc(e.name) + '</span><span class="muted">' + sum + '</span></span>' + svg(open ? 'down' : 'right', 18, 2) + '</button>';
     if (open) {
       const last = lastTime(e.name, ui.day);
-      h += '<div class="anim">Spazio per l\'animazione</div>';
-      if (last) h += '<div class="muted">Ultima volta, ' + shortDate(last.k) + ': ' + last.sets.map(fmtSet).join(' · ') + '</div>';
+      if (last) h += '<div class="muted">Ultima volta, ' + shortDate(last.k) + ': ' + last.sets.map(x => fmtSet(x, un)).join(' · ') + '</div>';
       if (e.sets.length) h += '<div class="col" style="gap:6px">' + e.sets.map((s, i) =>
-        '<button class="setrow" data-a="editSet" data-id="' + e.id + '" data-i="' + i + '"><span style="color:var(--muted)">Serie ' + (i + 1) + '</span><span style="font-weight:600">' + fmtSet(s) + '</span></button>').join('') + '</div>';
+        '<button class="setrow" data-a="editSet" data-id="' + e.id + '" data-i="' + i + '"><span style="color:var(--muted)">Serie ' + (i + 1) + '</span><span style="font-weight:600">' + fmtSet(s, un) + '</span></button>').join('') + '</div>';
       h += '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" data-a="addSet" data-id="' + e.id + '">' + svg('plus', 16, 2.2) + 'Serie</button>' +
         '<button class="pill outline" data-a="editEx" data-id="' + e.id + '">Rinomina o elimina</button></div>';
     }
@@ -249,14 +265,16 @@ function vTraining() {
   return h + '<button class="dashed" data-a="addEx">' + svg('plus', 18, 2) + 'Aggiungi esercizio</button>';
 }
 function findEx(id) { const w = db.workouts[ui.day]; return { w, e: w && w.exercises.find(x => x.id === id) }; }
-function setFields(s) {
+function setFields(s, u) {
+  if (u && u !== 'rip') return [{ n: 'r', l: u === 's' ? 'Durata in secondi' : 'Durata in minuti', t: 'number', im: 'numeric', v: s.r == null ? '' : s.r }];
   return [
     { n: 'r', l: 'Ripetizioni', t: 'number', im: 'numeric', v: s.r == null ? '' : s.r },
     { n: 'kg', l: 'Carico in kg (facoltativo)', im: 'decimal', v: s.kg == null ? '' : String(s.kg).replace('.', ','), ph: 'Corpo libero' }
   ];
 }
-function readSet(v) {
+function readSet(v, u) {
   const r = parseInt(v.r, 10); if (!(r > 0)) return null;
+  if (u && u !== 'rip') return { r, kg: '' };
   const raw = (v.kg || '').trim().replace(',', '.');
   if (raw === '') return { r, kg: '' };
   const kg = parseFloat(raw); if (isNaN(kg) || kg < 0) return null;
@@ -308,8 +326,8 @@ function vFood() {
     h += list.length ? list.map((x, i) => {
       const t = x.items && x.items.length ? sumItems(x.items) : null;
       const what = x.items && x.items.length ? x.items.map(it => esc(it.name.split(',')[0]) + ' ' + it.g + ' g').join(' · ') : esc(x.text);
-      return '<button class="meal" data-a="editMeal" data-m="' + id + '" data-i="' + i + '">' + (x.time ? '<span class="muted" style="width:44px;flex-shrink:0">' + esc(x.time) + '</span>' : '') +
-        '<span class="col" style="gap:3px"><span>' + what + '</span>' + (t ? '<span class="muted">' + macroLine(t) + '</span>' : '') + '</span></button>';
+      return swipeWrap('<button class="meal" data-a="editMeal" data-m="' + id + '" data-i="' + i + '">' + (x.time ? '<span class="muted" style="width:44px;flex-shrink:0">' + esc(x.time) + '</span>' : '') +
+        '<span class="col" style="gap:3px"><span>' + what + '</span>' + (t ? '<span class="muted">' + macroLine(t) + '</span>' : '') + '</span></button>', 'data-kind="meal" data-m="' + id + '" data-i="' + i + '"');
     }).join('') : '<div class="muted">Niente registrato</div>';
     h += '</section>';
   }
@@ -477,7 +495,7 @@ function vStudy() {
     return '<div class="col" style="gap:8px"><div class="row"><span class="h2">' + esc(s.name) + '</span><span class="muted">' + dn + ' di ' + tg + ' pagine</span></div>' +
       '<div class="bar" role="progressbar" aria-label="Pagine di oggi, ' + esc(s.name) + '" aria-valuenow="' + q + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + q + '%"></i></div>' +
       '<div class="row"><span class="muted">' + (tg && dn >= tg ? 'Obiettivo di oggi raggiunto' : 'Mancano ' + Math.max(0, tg - dn) + ' pagine') + (e.time ? ' · ' + esc(e.time) : '') + '</span>' +
-      '<button class="pill outline" data-a="addPages" data-id="' + s.id + '">' + svg('plus', 16, 2.2) + 'Pagine</button></div></div>';
+      '<button class="pill outline" data-a="addPages" data-id="' + s.id + '" data-plan="' + e.id + '">' + svg('plus', 16, 2.2) + 'Pagine</button></div></div>';
   }).join('') + '</section>';
   if (!n) h += '<div class="empty">Aggiungi una materia con il numero totale di pagine. La percentuale di completamento si calcola da sola.</div>';
   for (const s of db.subjects) {
@@ -524,9 +542,9 @@ function vCal() {
     let sub = '', tag = '';
     if (e.type === 'allenamento') { sub = (e.exercises || []).length ? (e.exercises || []).length + ' esercizi: ' + esc(e.exercises.join(', ')) : ''; tag = 'Allenamento in programma'; }
     else if (e.type === 'studio') { sub = (e.pages || 0) + ' pagine'; tag = 'Studio in programma'; }
-    items.push('<button class="event" data-a="editEvent" data-k="' + k + '" data-id="' + e.id + '"><span class="time"' + (!e.time && e.type && e.type !== 'impegno' ? ' style="color:var(--acc)"' : '') + '>' +
+    items.push(swipeWrap('<button class="event" data-a="editEvent" data-k="' + k + '" data-id="' + e.id + '"><span class="time"' + (!e.time && e.type && e.type !== 'impegno' ? ' style="color:var(--acc)"' : '') + '>' +
       (e.time ? esc(e.time) : e.type === 'allenamento' ? svg('train', 22) : e.type === 'studio' ? svg('study', 22) : '—') + '</span><span class="col" style="gap:4px"><span style="font-size:15px;font-weight:500">' + esc(e.title) + '</span>' +
-      (sub ? '<span class="muted">' + sub + '</span>' : '') + (e.note ? '<span class="muted">' + esc(e.note) + '</span>' : '') + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</span></button>');
+      (sub ? '<span class="muted">' + sub + '</span>' : '') + (e.note ? '<span class="muted">' + esc(e.note) + '</span>' : '') + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</span></button>', 'data-kind="event" data-k="' + k + '" data-id="' + e.id + '"'));
   });
   h += '<div class="row"><span class="h2">' + calLabel(k) + '</span><button class="pill" data-a="addEvent">' + svg('plus', 16, 2.2) + 'Impegno</button></div>';
   return h + (items.length ? '<div class="col" style="gap:8px">' + items.join('') + '</div>' : '<div class="empty">Nessun impegno per questo giorno</div>');
@@ -557,9 +575,11 @@ function renderEvent() {
     body += '<div class="field"><label for="e_title">' + (ES.type === 'allenamento' ? 'Nome della sessione' : 'Che cosa') + '</label><input id="e_title" value="' + esc(ES.title) + '" autocomplete="off" placeholder="' + (ES.type === 'allenamento' ? 'Es. Trazioni e spinta' : 'Es. Dentista') + '"></div>';
     if (ES.type === 'allenamento') {
       const have = ES.exercises.split('\n').map(x => x.trim().toLowerCase());
-      const known = exNames().filter(n => !have.includes(n.toLowerCase()));
-      body += '<div class="field"><label for="e_ex">Esercizi, uno per riga</label><textarea id="e_ex" rows="4" placeholder="Trazioni&#10;Piegamenti&#10;Dip alle parallele">' + esc(ES.exercises) + '</textarea>' +
-        (known.length ? '<span class="flabel">Già usati, tocca per aggiungere:</span><div class="chips">' + known.slice(0, 16).map(n => '<button type="button" class="chip" data-e="chip" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' : '') + '</div>';
+      const chip = n => '<button type="button" class="chip" data-e="chip" data-v="' + esc(n) + '"' + (have.includes(n.toLowerCase()) ? ' disabled' : '') + '>' + esc(n) + '</button>';
+      const mine = exNames().filter(n => !catUnit(n));
+      body += '<div class="field"><label for="e_ex">Esercizi, uno per riga</label><textarea id="e_ex" rows="4" placeholder="Pull Up (Trazioni)&#10;Chin Up">' + esc(ES.exercises) + '</textarea>' +
+        '<span class="flabel">Tocca per aggiungere:</span>' + EX_CAT.map(([g, l]) => '<div class="exgroup"><span class="flabel">' + g + '</span><div class="chips">' + l.map(([n]) => chip(n)).join('') + '</div></div>').join('') +
+        (mine.length ? '<div class="exgroup"><span class="flabel">Altri tuoi</span><div class="chips">' + mine.map(chip).join('') + '</div></div>' : '') + '</div>';
     }
   }
   body += '<div class="field"><label for="e_time">Ora (facoltativa)</label><input id="e_time" type="time" value="' + esc(ES.time) + '"></div>' +
@@ -583,7 +603,7 @@ function eventClick(ev) {
   if (c === 'close') { ES = null; closeSheet(); }
   else if (c === 'type') { ES.type = b.dataset.v; renderEvent(); }
   else if (c === 'subj') { ES.subjectId = b.dataset.v; renderEvent(); }
-  else if (c === 'chip') { ES.exercises = ES.exercises.replace(/\s+$/, '') + (ES.exercises.trim() ? '\n' : '') + b.dataset.v; renderEvent(); }
+  else if (c === 'chip') { if (b.disabled) return; ES.exercises = ES.exercises.replace(/\s+$/, '') + (ES.exercises.trim() ? '\n' : '') + b.dataset.v; renderEvent(); }
   else if (c === 'delete') {
     if (!confirm('Eliminare questo impegno?')) return;
     db.events[ES.k] = (db.events[ES.k] || []).filter(x => x.id !== ES.id); if (!db.events[ES.k].length) delete db.events[ES.k];
@@ -614,7 +634,7 @@ function openSheet(o) {
     const id = 'f_' + f.n; let input;
     if (f.t === 'textarea') input = '<textarea id="' + id + '" name="' + f.n + '" rows="3" placeholder="' + esc(f.ph || '') + '">' + esc(f.v) + '</textarea>';
     else input = '<input id="' + id + '" name="' + f.n + '" type="' + (f.t || 'text') + '"' + (f.im ? ' inputmode="' + f.im + '"' : '') + (f.list && f.list.length ? ' list="' + id + '_l"' : '') +
-      ' value="' + esc(f.v) + '" placeholder="' + esc(f.ph || '') + '"' + (f.t === 'number' ? ' min="0" step="1"' : '') + ' autocomplete="off">' +
+      ' value="' + esc(f.v) + '" placeholder="' + esc(f.ph || '') + '"' + (f.t === 'number' ? ' min="' + (f.min != null ? f.min : 0) + '"' + (f.max != null ? ' max="' + f.max + '"' : '') + ' step="1"' : '') + ' autocomplete="off">' +
       (f.list && f.list.length ? '<datalist id="' + id + '_l">' + f.list.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>' : '');
     return '<div class="field"><label for="' + id + '">' + esc(f.l) + '</label>' + input + (f.hint ? '<span class="muted">' + esc(f.hint) + '</span>' : '') + '</div>';
   }).join('');
@@ -628,7 +648,9 @@ function openSheet(o) {
   form.addEventListener('submit', e => {
     e.preventDefault();
     const v = Object.fromEntries(new FormData(form));
-    if (o.submit && o.submit(v) === false) { toast('Controlla i campi.'); return; }
+    const res = o.submit ? o.submit(v) : true;
+    if (res === false) { toast('Controlla i campi.'); return; }
+    if (res === 'keep') return;
     closeSheet(); save(); render();
   });
   const del = form.querySelector('[data-del]');
@@ -690,10 +712,11 @@ const A = {
   goCal: () => { ui.calSel = today(); const p = parse(ui.calSel); ui.calY = p.getFullYear(); ui.calM = p.getMonth(); A.tab({ t: 'calendario' }); },
   goTrainToday: () => { ui.day = today(); ui.open = null; A.tab({ t: 'allenamento' }); },
   goFood: () => { ui.day = today(); A.tab({ t: 'nutrizione' }); },
+  goHome: () => A.tab({ t: 'home' }),
   prepPlan: d => {
     const p = (db.events[ui.day] || []).find(e => e.id === d.id); if (!p) return;
     const w = db.workouts[ui.day] = db.workouts[ui.day] || { exercises: [] }; let first = null;
-    (p.exercises || []).forEach(n => { if (!w.exercises.some(x => sameName(x.name, n))) { const e = { id: uid(), name: n, sets: [] }; w.exercises.push(e); first = first || e.id; } });
+    (p.exercises || []).forEach(n => { if (!w.exercises.some(x => sameName(x.name, n))) { const e = { id: uid(), name: n, sets: [] }; const u = catUnit(n); if (u && u !== 'rip') e.unit = u; w.exercises.push(e); first = first || e.id; } });
     ui.open = first; save(); render();
   },
   settings: () => settings(),
@@ -701,10 +724,20 @@ const A = {
   dayNext: () => { ui.day = shift(ui.day, 1); ui.open = null; render(); },
   dayToday: () => { ui.day = today(); ui.open = null; render(); },
   toggleEx: d => { ui.open = ui.open === d.id ? null : d.id; render(); },
-  addEx: () => openSheet({
-    title: 'Nuovo esercizio', fields: [{ n: 'name', l: 'Nome dell\'esercizio', ph: 'Trazioni, squat, panca…', list: exNames() }], ok: 'Aggiungi',
-    submit: v => { const n = (v.name || '').trim(); if (!n) return false; const w = db.workouts[ui.day] = db.workouts[ui.day] || { exercises: [] }; const e = { id: uid(), name: n, sets: [] }; w.exercises.push(e); ui.open = e.id; }
-  }),
+  addEx: () => {
+    const cur = (db.workouts[ui.day] || { exercises: [] }).exercises;
+    const add = n => { const w = db.workouts[ui.day] = db.workouts[ui.day] || { exercises: [] }; const e = { id: uid(), name: n, sets: [] }; const u = catUnit(n); if (u && u !== 'rip') e.unit = u; w.exercises.push(e); ui.open = e.id; };
+    const groups = EX_CAT.map(([g, l]) => '<div class="exgroup"><span class="flabel">' + g + '</span><div class="chips">' +
+      l.map(([n]) => '<button type="button" class="chip" data-x="' + esc(n) + '"' + (cur.some(x => sameName(x.name, n)) ? ' disabled' : '') + '>' + esc(n) + '</button>').join('') + '</div></div>').join('');
+    const mine = exNames().filter(n => !catUnit(n));
+    openSheet({
+      title: 'Nuovo esercizio', focus: false,
+      html: groups + (mine.length ? '<div class="exgroup"><span class="flabel">Altri tuoi</span><div class="chips">' + mine.map(n => '<button type="button" class="chip" data-x="' + esc(n) + '"' + (cur.some(x => sameName(x.name, n)) ? ' disabled' : '') + '>' + esc(n) + '</button>').join('') + '</div></div>' : ''),
+      fields: [{ n: 'name', l: 'Oppure scrivi il nome', ph: 'Es. Muscle Up' }], ok: 'Aggiungi',
+      submit: v => { const n = (v.name || '').trim(); if (!n) return false; add(n); },
+      mount(f) { f.addEventListener('click', e => { const c = e.target.closest('[data-x]'); if (!c || c.disabled) return; add(c.dataset.x); save(); closeSheet(); render(); }); }
+    });
+  },
   editEx: d => {
     const { w, e } = findEx(d.id); if (!e) return;
     openSheet({
@@ -717,11 +750,13 @@ const A = {
   addSet: d => {
     const { e } = findEx(d.id); if (!e) return;
     const prev = e.sets[e.sets.length - 1] || ((lastTime(e.name, ui.day) || { sets: [] }).sets[0]) || {};
-    openSheet({ title: e.name + ' · serie ' + (e.sets.length + 1), fields: setFields(prev), ok: 'Aggiungi serie', submit: v => { const s = readSet(v); if (!s) return false; e.sets.push(s); } });
+    const u = exUnit(e);
+    openSheet({ title: e.name + ' · serie ' + (e.sets.length + 1), fields: setFields(prev, u), ok: 'Aggiungi serie', submit: v => { const s = readSet(v, u); if (!s) return false; e.sets.push(s); } });
   },
   editSet: d => {
     const { e } = findEx(d.id); if (!e) return; const i = +d.i;
-    openSheet({ title: e.name + ' · serie ' + (i + 1), fields: setFields(e.sets[i]), ok: 'Salva', submit: v => { const s = readSet(v); if (!s) return false; e.sets[i] = s; }, del: () => e.sets.splice(i, 1), delConfirm: 'Eliminare questa serie?' });
+    const u = exUnit(e);
+    openSheet({ title: e.name + ' · serie ' + (i + 1), fields: setFields(e.sets[i], u), ok: 'Salva', submit: v => { const s = readSet(v, u); if (!s) return false; e.sets[i] = s; }, del: () => e.sets.splice(i, 1), delConfirm: 'Eliminare questa serie?' });
   },
   water: d => { const m = mealsW(ui.day), i = +d.i, cur = Math.min(m.water || 0, 4); m.water = i === cur ? i - 1 : i; save(); render(); },
   addMeal: d => mealSheet(d.m, null),
@@ -738,29 +773,51 @@ const A = {
   }),
   editSubj: d => {
     const s = db.subjects.find(x => x.id === d.id); if (!s) return;
+    const td = today(), doneToday = (db.studyLog[td] || {})[s.id] || 0;
     openSheet({
       title: 'Modifica materia',
-      fields: [{ n: 'name', l: 'Materia o libro', v: s.name }, { n: 'total', l: 'Pagine totali', t: 'number', im: 'numeric', v: s.total }, { n: 'read', l: 'Pagine studiate', t: 'number', im: 'numeric', v: s.read }],
+      fields: [{ n: 'name', l: 'Materia o libro', v: s.name }, { n: 'total', l: 'Pagine totali', t: 'number', im: 'numeric', min: 1, v: s.total },
+        { n: 'read', l: 'Pagina a cui sei arrivato', t: 'number', im: 'numeric', v: s.read, hint: 'Correggerla qui non cambia il conteggio di oggi.' },
+        { n: 'today', l: 'Pagine contate oggi', t: 'number', im: 'numeric', v: doneToday, hint: 'Per correggere un errore nel conteggio di oggi.' }],
       ok: 'Salva',
       submit: v => {
-        const name = (v.name || '').trim(), total = parseInt(v.total, 10), read = parseInt(v.read, 10);
-        if (!name || !(total > 0) || !(read >= 0)) return false;
-        const nr = Math.min(read, total); if (nr !== s.read) { logStudy(s.id, nr - s.read); s.updated = today(); }
-        s.name = name; s.total = total; s.read = nr;
+        const name = (v.name || '').trim(), total = parseInt(v.total, 10), read = parseInt(v.read, 10), tdn = parseInt(v.today, 10);
+        if (!name || !(total > 0) || !(read >= 0) || !(tdn >= 0)) return false;
+        if (read > total) { toast('La pagina non può superare il totale (' + total + ').'); return 'keep'; }
+        if (tdn > read) { toast('Le pagine di oggi non possono essere più della pagina a cui sei arrivato.'); return 'keep'; }
+        if (read !== s.read) s.updated = td;
+        s.name = name; s.total = total; s.read = read;
+        if (tdn !== doneToday) {
+          const L = db.studyLog[td] = db.studyLog[td] || {};
+          if (tdn > 0) L[s.id] = tdn; else { delete L[s.id]; if (!Object.keys(L).length) delete db.studyLog[td]; }
+        }
       },
       del: () => { db.subjects = db.subjects.filter(x => x !== s); }, delConfirm: 'Eliminare "' + s.name + '"?'
     });
   },
   addPages: d => {
     const s = db.subjects.find(x => x.id === d.id); if (!s) return;
+    const td = today(), doneToday = (db.studyLog[td] || {})[s.id] || 0;
+    // se oggi questa materia è in programma, il massimo è quello che manca all'obiettivo del giorno
+    const plans = plannedFor(td, 'studio').filter(e => e.subjectId === s.id);
+    const target = plans.reduce((t, e) => t + (e.pages || 0), 0);
+    const left = s.total - s.read;
+    if (left <= 0) { toast('Hai già completato questa materia.'); return; }
+    const maxN = plans.length ? Math.min(left, Math.max(0, target - doneToday)) : left;
+    if (maxN <= 0) { toast('Hai già fatto le ' + target + ' pagine previste per oggi.'); return; }
+    const lo = s.read + 1, hi = s.read + maxN;
     openSheet({
       title: s.name,
-      fields: [{ n: 'n', l: 'Pagine lette adesso', t: 'number', im: 'numeric' }, { n: 'at', l: 'Oppure: sono arrivato a pagina', t: 'number', im: 'numeric', hint: 'Ora sei a ' + s.read + ' di ' + s.total + '.' }],
+      fields: [{ n: 'n', l: 'Pagine lette adesso (da 1 a ' + maxN + ')', t: 'number', im: 'numeric', min: 1, max: maxN },
+        { n: 'at', l: 'Oppure: sono arrivato a pagina (da ' + lo + ' a ' + hi + ')', t: 'number', im: 'numeric', min: lo, max: hi,
+          hint: 'Ora sei a pagina ' + s.read + ' di ' + s.total + '.' + (plans.length ? ' Oggi: ' + doneToday + ' di ' + target + ' pagine previste.' : '') }],
       ok: 'Aggiorna',
       submit: v => {
-        const n = parseInt(v.n, 10), at = parseInt(v.at, 10);
-        let nr; if (at >= 0) nr = at; else if (n > 0) nr = s.read + n; else return false;
-        nr = Math.max(0, Math.min(nr, s.total)); logStudy(s.id, nr - s.read); s.read = nr; s.updated = today();
+        const n = parseInt(v.n, 10), at = parseInt(v.at, 10); let add;
+        if (!isNaN(at)) { if (at < lo || at > hi) { toast('La pagina deve essere tra ' + lo + ' e ' + hi + '.'); return 'keep'; } add = at - s.read; }
+        else if (!isNaN(n)) { if (n < 1 || n > maxN) { toast('Puoi segnare da 1 a ' + maxN + ' pagine.'); return 'keep'; } add = n; }
+        else return false;
+        logStudy(s.id, add); s.read += add; s.updated = td;
       }
     });
   },
@@ -821,7 +878,7 @@ function openMenu() {
   r.innerHTML = '<div class="dscrim"><nav class="drawer" aria-label="Menu"><div class="row" style="margin-bottom:10px"><span class="dlogo">Askesis</span>' +
     '<button class="icon-btn bare" data-m="close" aria-label="Chiudi il menu">' + svg('x', 18, 2) + '</button></div>' +
     items.map(([id, l, ic]) => '<button class="ditem' + (ui.tab === id ? ' on' : '') + '" data-m="go" data-t="' + id + '"' + (ui.tab === id ? ' aria-current="page"' : '') + '>' + svg(ic, 22) + '<span>' + l + '</span></button>').join('') +
-    '<div style="flex:1"></div><button class="ditem" data-m="settings">' + svg('gear', 22) + '<span>Dati e backup</span></button></nav></div>';
+    '<div style="flex:1"></div><button class="ditem" data-m="settings">' + svg('gear', 22) + '<span class="col" style="gap:1px"><span>Dati e backup</span>' + (backupDue() ? '<span class="muted" style="color:var(--acc)">Backup consigliato</span>' : '') + '</span></button></nav></div>';
   const sc = r.querySelector('.dscrim');
   void sc.offsetWidth; sc.classList.add('open');
   sc.addEventListener('click', e => {
@@ -848,6 +905,62 @@ document.addEventListener('touchend', e => {
   else if (open && dx < -60 && dy < 50) closeMenu();
   swipe = null;
 }, { passive: true });
+
+/* ---------- trascina verso sinistra per eliminare ---------- */
+function swipeWrap(inner, attrs) {
+  return '<div class="swipe" ' + attrs + '><button type="button" class="sw-del" data-sw="del" tabindex="-1">Elimina</button><div class="sw-front">' + inner + '</div></div>';
+}
+function closeSwipes(except) {
+  document.querySelectorAll('.swipe.open').forEach(w => { if (w !== except) { w.classList.remove('open'); w.querySelector('.sw-front').style.transform = ''; } });
+}
+let sw = null, swBlock = 0;
+document.addEventListener('touchstart', e => {
+  const f = e.target.closest('.sw-front');
+  if (!f) { if (!e.target.closest('.sw-del')) closeSwipes(); return; }
+  const t = e.touches[0];
+  sw = { f, x: t.clientX, y: t.clientY, base: f.parentNode.classList.contains('open') ? -88 : 0, dir: null };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!sw) return; const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (!sw.dir && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) { sw.dir = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v'; if (sw.dir === 'h') sw.f.style.transition = 'none'; }
+  if (sw.dir === 'h') sw.f.style.transform = 'translateX(' + Math.min(0, Math.max(-140, sw.base + dx)) + 'px)';
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!sw) return; const st = sw; sw = null;
+  if (st.dir !== 'h') return;
+  const dx = e.changedTouches[0].clientX - st.x, open = st.base + dx < -44, w = st.f.parentNode;
+  st.f.style.transition = ''; closeSwipes(w); w.classList.toggle('open', open);
+  st.f.style.transform = open ? 'translateX(-88px)' : '';
+  swBlock = Date.now();
+}, { passive: true });
+document.addEventListener('click', e => {
+  if (Date.now() - swBlock < 400) { e.stopPropagation(); e.preventDefault(); return; }
+  const del = e.target.closest('[data-sw="del"]');
+  if (del) { e.stopPropagation(); swipeDelete(del.parentNode); return; }
+  if (e.target.closest('.swipe.open .sw-front')) { e.stopPropagation(); e.preventDefault(); closeSwipes(); }
+}, true);
+function swipeDelete(w) {
+  const d = w.dataset;
+  if (d.kind === 'event') {
+    const list = db.events[d.k] || [], i = list.findIndex(x => x.id === d.id); if (i < 0) return;
+    const item = list.splice(i, 1)[0]; if (!list.length) delete db.events[d.k];
+    save(); render();
+    undoToast('Impegno eliminato', () => { const l = db.events[d.k] = db.events[d.k] || []; l.splice(Math.min(i, l.length), 0, item); });
+  } else if (d.kind === 'meal') {
+    const day = ui.day, list = mealsW(day)[d.m], i = +d.i; if (!list || !list[i]) return;
+    const item = list.splice(i, 1)[0];
+    save(); render();
+    undoToast('Voce eliminata', () => { const l = mealsW(day)[d.m]; l.splice(Math.min(i, l.length), 0, item); });
+  }
+}
+function undoToast(msg, undo) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
+  t.style.display = 'flex'; t.style.alignItems = 'center'; t.style.gap = '14px';
+  t.innerHTML = '<span>' + esc(msg) + '</span><button type="button">Annulla</button>';
+  t.querySelector('button').addEventListener('click', () => { undo(); save(); render(); t.remove(); });
+  document.body.appendChild(t); setTimeout(() => t.remove(), 5000);
+}
 
 /* ---------- disegno ---------- */
 const TABS = [['allenamento', 'Allenamento', 'train', vTraining], ['nutrizione', 'Nutrizione', 'food', vFood], ['studio', 'Studio', 'study', vStudy], ['calendario', 'Calendario', 'cal', vCal]];
