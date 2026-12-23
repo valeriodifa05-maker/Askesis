@@ -102,6 +102,7 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 .card.plan{border-color:#3C4A22}
 .swipe{position:relative;overflow:hidden;border-radius:16px}.card .swipe{border-radius:12px}.swipe[data-kind="ex"],.swipe[data-kind="subj"],.swipe[data-kind="part"]{border-radius:18px}
 section.tap{cursor:pointer}
+.pnum{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;border:1.5px solid var(--acc);color:var(--acc);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;flex-shrink:0}
 .fabedit{position:fixed;left:16px;bottom:calc(max(4px, env(safe-area-inset-bottom) - 16px) + 72px);z-index:11;width:56px;height:56px;border-radius:28px;border:1px solid var(--line2);background:#1F2226;color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .sw-del{position:absolute;top:0;bottom:0;right:0;width:88px;border:none;background:#C2412D;color:#fff;font-weight:700;font-size:14px;cursor:pointer;padding:0}
 .sw-front{position:relative;z-index:1;background:var(--bg);transition:transform .2s ease;touch-action:pan-y}.card .sw-front{background:var(--card)}
@@ -154,7 +155,7 @@ section.tap{cursor:pointer}
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 22;
+const APP_VERSION = 23;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -183,6 +184,8 @@ const today = () => key(new Date());
 const parse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 const shift = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return key(d); };
 const longDate = k => { const d = parse(k); return WEEKDAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; };
+const elid = k => /^(8|11)\b/.test(shortDate(k));
+const alD = k => (elid(k) ? 'all\'' : 'al ') + shortDate(k), ilD = k => (elid(k) ? 'l\'' : 'il ') + shortDate(k);
 const shortDate = k => { const d = parse(k); return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3); };
 function dayTitle(k) {
   const t = today();
@@ -571,7 +574,7 @@ function dueLine(s) {
   if (d.done) return '';
   if (d.late) return '<div class="muted" style="color:#FF9C8F">La data di fine (' + shortDate(s.due) + ') è passata: mancano ' + fmtK(d.left) + ' pagine. Spostala da Modifica.</div>';
   if (d.nodays) return '<div class="muted" style="color:#FF9C8F">Fino al ' + shortDate(s.due) + ' hai segnato solo giorni senza studio: non resta nessun giorno per le ' + fmtK(d.left) + ' pagine che mancano.</div>';
-  return '<div class="muted" style="line-height:1.45">Per finire entro il ' + shortDate(s.due) + ': <b style="color:var(--text)">' + d.per + pl(d.per, ' pagina', ' pagine') + ' al giorno</b> per ' + d.days + pl(d.days, ' giorno', ' giorni') + ' di studio' +
+  return '<div class="muted" style="line-height:1.45">Per finire entro ' + ilD(s.due) + ': <b style="color:var(--text)">' + d.per + pl(d.per, ' pagina', ' pagine') + ' al giorno</b> per ' + d.days + pl(d.days, ' giorno', ' giorni') + ' di studio' +
     (d.skipToday ? ', da domani' : ', oggi compreso') + (d.skipped ? ' (' + d.skipped + pl(d.skipped, ' giorno saltato', ' giorni saltati') + ')' : '') + '.</div>';
 }
 const isDone = s => s.total > 0 && s.read >= s.total;
@@ -589,7 +592,7 @@ function subjCard(s, inDetail) {
 /* ritmo della materia: quello che serve per la sua data di fine, altrimenti la media delle ultime due settimane */
 function subjPace(s) {
   const d = dueInfo(s);
-  if (d && d.per) return { per: d.per, studyDays: true, why: 'quelle che servono per finire ' + s.name + ' entro il ' + shortDate(s.due) };
+  if (d && d.per) return { per: d.per, studyDays: true, why: 'quelle che servono per finire ' + s.name + ' entro ' + ilD(s.due) };
   const t = today(), p = dayRange(shift(t, -13), t).reduce((x, k) => x + ((db.studyLog[k] || {})[s.id] || 0), 0) / 14;
   return p > 0 ? { per: p, studyDays: false, why: 'la tua media delle ultime due settimane' } : null;
 }
@@ -600,20 +603,23 @@ function finishDay(left, per, studyDays) {
   while (rest > 0 && guard++ < 3650) { if (!sk.has(k)) { rest -= per; n++; } if (rest > 0) k = shift(k, 1); }
   return { k, n };
 }
-function partCard(s, pt) {
+/* le parti si studiano in ordine: ogni parte comincia quando finiscono quelle prima */
+function partCard(s, pt, idx, before) {
   const pct = pt.total ? Math.min(100, Math.round(pt.read / pt.total * 100)) : 0, left = Math.max(0, pt.total - pt.read), P = subjPace(s);
   let info = '';
   if (!left) info = '<div class="muted">Parte completata.</div>';
+  else if (!P) info = '<div class="muted">Dai una data di fine alla materia, o studia qualche giorno, e ti dico quando finisci questa parte.</div>';
   else {
-    if (P) { const f = finishDay(left, P.per, P.studyDays); info += '<div class="muted" style="line-height:1.45">A ' + fmt1(P.per) + pl(Math.round(P.per), ' pagina', ' pagine') + ' al giorno, ' + esc(P.why) + ', se la cominci oggi la finisci in ' + f.n + pl(f.n, ' giorno', ' giorni') + (P.studyDays ? ' di studio' : '') + ', intorno al ' + shortDate(f.k) + '.</div>'; }
-    else info += '<div class="muted">Dai una data di fine alla materia, o studia qualche giorno, e ti dico quando finisci questa parte.</div>';
+    const end = finishDay(before + left, P.per, P.studyDays), rate = fmt1(P.per) + pl(Math.round(P.per), ' pagina', ' pagine') + ' al giorno';
+    if (!before) info += '<div class="muted" style="line-height:1.45">A ' + rate + ', ' + esc(P.why) + ', la finisci in ' + end.n + pl(end.n, ' giorno', ' giorni') + (P.studyDays ? ' di studio' : '') + ', intorno ' + alD(end.k) + '.</div>';
+    else { const start = finishDay(before + 1, P.per, P.studyDays); info += '<div class="muted" style="line-height:1.45">Seguendo l\'ordine, dopo le ' + fmtK(before) + ' pagine delle parti prima, a ' + rate + ' la cominci intorno ' + alD(start.k) + ' e la finisci intorno ' + alD(end.k) + '.</div>'; }
     if (pt.due) {
-      const pd = dueInfo({ id: '_', total: pt.total, read: pt.read, due: pt.due });
-      if (pd && pd.late) info += '<div class="muted" style="color:#FF9C8F">La sua data di fine (' + shortDate(pt.due) + ') è passata.</div>';
-      else if (pd && pd.per) info += '<div class="muted" style="line-height:1.45">Per finirla entro il ' + shortDate(pt.due) + ': <b style="color:var(--text)">' + pd.per + pl(pd.per, ' pagina', ' pagine') + ' al giorno</b> per ' + pd.days + pl(pd.days, ' giorno', ' giorni') + ' di studio' + (P && pd.per > P.per ? ', più del ritmo della materia' : '') + '.</div>';
+      if (pt.due < today()) info += '<div class="muted" style="color:#FF9C8F">La sua data di fine (' + shortDate(pt.due) + ') è passata.</div>';
+      else if (end.k > pt.due) info += '<div class="muted" style="color:#FF9C8F;line-height:1.45">Così la finisci dopo la sua data di fine, ' + ilD(pt.due) + ': per starci dovresti andare più veloce o cambiare l\'ordine.</div>';
+      else info += '<div class="muted">Sei dentro la sua data di fine, ' + ilD(pt.due) + '.</div>';
     }
   }
-  return swipeWrap('<section class="card tap" data-a="editPart" data-id="' + s.id + '" data-p="' + pt.id + '" role="button" tabindex="0" aria-label="Modifica ' + esc(pt.name) + '"><div class="row" style="align-items:flex-start"><div class="col"><span class="h2">' + esc(pt.name) + '</span><span class="muted">' + pt.read + ' di ' + pt.total + ' pagine</span></div><div class="big" style="font-size:24px">' + pct + '%</div></div>' +
+  return swipeWrap('<section class="card tap" data-a="editPart" data-id="' + s.id + '" data-p="' + pt.id + '" role="button" tabindex="0" aria-label="Parte ' + (idx + 1) + ', ' + esc(pt.name) + ', modifica"><div class="row" style="align-items:flex-start"><div style="display:flex;gap:12px;align-items:flex-start;min-width:0"><span class="pnum" aria-hidden="true">' + (idx + 1) + '</span><div class="col"><span class="h2">' + esc(pt.name) + '</span><span class="muted">' + pt.read + ' di ' + pt.total + ' pagine</span></div></div><div class="big" style="font-size:24px">' + pct + '%</div></div>' +
     '<div class="bar" role="progressbar" aria-label="Avanzamento ' + esc(pt.name) + '" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>' + info +
     (left && !isDone(s) ? '<div class="row"><span></span><button class="pill outline" data-a="addPartPages" data-id="' + s.id + '" data-p="' + pt.id + '">' + svg('plus', 16, 2.2) + 'Pagine</button></div>' : '') + '</section>', 'data-kind="part" data-id="' + s.id + '" data-p="' + pt.id + '"');
 }
@@ -621,17 +627,19 @@ function vSubj(s) {
   const parts = s.parts || [], sum = parts.reduce((a, x) => a + x.total, 0);
   let h = head(s.name, 'Studio · materia') + '<button class="pill outline" data-a="closeSubj" style="align-self:flex-start">' + svg('left', 16, 2.2) + (isDone(s) ? 'Completate' : 'Materie') + '</button>' + subjCard(s, true);
   const P = subjPace(s);
-  if (P && !isDone(s)) { const f = finishDay(Math.max(0, s.total - s.read), P.per, P.studyDays); h += '<div class="muted" style="line-height:1.45">Tutta la materia: a ' + fmt1(P.per) + ' pagine al giorno la finisci intorno al ' + shortDate(f.k) + '.</div>'; }
+  if (P && !isDone(s)) { const f = finishDay(Math.max(0, s.total - s.read), P.per, P.studyDays); h += '<div class="muted" style="line-height:1.45">Tutta la materia: a ' + fmt1(P.per) + ' pagine al giorno la finisci intorno ' + alD(f.k) + '.</div>'; }
   h += '<div class="row"><span class="h2">Parti</span><span class="muted">' + (parts.length ? fmtK(sum) + ' di ' + fmtK(s.total) + ' pagine divise' : '') + '</span></div>';
   if (!parts.length) h += '<div class="empty">Nessuna parte. Per aggiungerne, tocca il pennino in basso a sinistra.</div>';
-  h += parts.map(pt => partCard(s, pt)).join('');
+  let before = 0;
+  h += parts.map((pt, i) => { const c = partCard(s, pt, i, before); before += Math.max(0, pt.total - pt.read); return c; }).join('');
   return h + '<div style="height:72px"></div><button class="fabedit" data-a="editSubj" data-id="' + s.id + '" aria-label="Modifica ' + esc(s.name) + ' e le sue parti">' + svg('edit', 24, 2) + '</button>';
 }
 function partSheet(s, pt) {
   const others = (s.parts || []).filter(x => x !== pt).reduce((a, x) => a + x.total, 0), room = s.total - others;
   openSheet({
     title: pt ? 'Modifica parte' : 'Nuova parte · ' + s.name,
-    fields: [{ n: 'name', l: 'Nome della parte', v: pt ? pt.name : '', ph: 'Es. un capitolo o un argomento' },
+    fields: [{ n: 'pos', l: 'Numero della parte (da 1 a ' + ((s.parts || []).length + (pt ? 0 : 1)) + ')', t: 'number', im: 'numeric', min: 1, max: (s.parts || []).length + (pt ? 0 : 1), v: pt ? s.parts.indexOf(pt) + 1 : (s.parts || []).length + 1, hint: 'L\'ordine in cui la studi: le parti dopo si spostano da sole.' },
+      { n: 'name', l: 'Nome della parte', v: pt ? pt.name : '', ph: 'Es. un capitolo o un argomento' },
       { n: 'total', l: 'Pagine (al massimo ' + room + ')', t: 'number', im: 'numeric', min: 1, max: room, v: pt ? pt.total : '' },
       { n: 'read', l: 'Pagine già studiate di questa parte', t: 'number', im: 'numeric', v: pt ? pt.read : 0, hint: pt ? 'Correggerle qui non cambia le pagine della materia.' : 'Le conto già dentro le pagine studiate della materia.' },
       { n: 'due', l: 'Data di fine della parte (facoltativa)', t: 'date', v: pt && pt.due ? pt.due : '' }],
@@ -642,8 +650,11 @@ function partSheet(s, pt) {
       if (total > room) { toast('Le parti insieme non possono superare le ' + s.total + ' pagine della materia: qui ne restano ' + room + '.'); return 'keep'; }
       if (read > total) { toast('Le pagine studiate non possono superare quelle della parte.'); return 'keep'; }
       if (v.due && v.due < today() && (!pt || v.due !== pt.due)) { toast('La data di fine non può essere già passata.'); return 'keep'; }
-      if (pt) Object.assign(pt, { name, total, read, due: v.due || null });
-      else (s.parts = s.parts || []).push({ id: uid(), name, total, read, due: v.due || null });
+      const list = s.parts = s.parts || [], n = list.length + (pt ? 0 : 1), pos = Math.min(n, Math.max(1, parseInt(v.pos, 10) || n));
+      let item = pt;
+      if (pt) { Object.assign(pt, { name, total, read, due: v.due || null }); list.splice(list.indexOf(pt), 1); }
+      else item = { id: uid(), name, total, read, due: v.due || null };
+      list.splice(pos - 1, 0, item);
     },
     del: pt ? () => { s.parts = s.parts.filter(x => x !== pt); } : null, delConfirm: pt ? 'Eliminare la parte "' + pt.name + '"? Le pagine della materia restano come sono.' : ''
   });
@@ -674,7 +685,7 @@ function vStudy() {
     if (dues.length) h += '<section class="card"><span class="eyebrow" style="color:var(--acc)">Per rispettare le date di fine</span>' + dues.map(s => {
       const d = dueInfo(s); if (!d || d.late || d.done || d.nodays) return '';
       const target = isT ? d.todayLeft : d.per;
-      return '<div class="row"><span class="col" style="gap:2px"><span class="h2">' + esc(s.name) + '</span><span class="muted">' + (isT ? (target ? 'Oggi ne servono ancora ' + target : 'Per oggi sei in pari') : d.per + pl(d.per, ' pagina', ' pagine') + ' al giorno') + ' · fine il ' + shortDate(s.due) + '</span></span>' +
+      return '<div class="row"><span class="col" style="gap:2px"><span class="h2">' + esc(s.name) + '</span><span class="muted">' + (isT ? (target ? 'Oggi ne servono ancora ' + target : 'Per oggi sei in pari') : d.per + pl(d.per, ' pagina', ' pagine') + ' al giorno') + ' · fine ' + ilD(s.due) + '</span></span>' +
         (isT ? '<button class="pill outline" data-a="addPages" data-id="' + s.id + '">' + svg('plus', 16, 2.2) + 'Pagine</button>' : '') + '</div>';
     }).join('<div style="height:1px;background:var(--line)"></div>') + '</section>';
     if (past) { const done = Object.entries(L).filter(([, p]) => p > 0); if (done.length) h += '<section class="card"><span class="eyebrow">Studiato</span>' + done.map(([id, p]) => { const s = db.subjects.find(x => x.id === id); return '<div class="row"><span>' + esc(s ? s.name : 'Materia eliminata') + '</span><span class="muted">' + p + pl(p, ' pagina', ' pagine') + '</span></div>'; }).join('') + '</section>'; }
@@ -1028,7 +1039,7 @@ const A = {
     const s = db.subjects.find(x => x.id === d.id); if (!s) return;
     const td = today(), doneToday = (db.studyLog[td] || {})[s.id] || 0; let form = null;
     openSheet({
-      title: 'Modifica materia', after: partsBlock(s.parts), mount(f) { form = f; mountParts(f); },
+      title: 'Modifica materia', after: partsBlock(s.parts), mount(f) { form = f; mountParts(f, (s.parts || []).length); },
       fields: [{ n: 'name', l: 'Materia o libro', v: s.name }, { n: 'total', l: 'Pagine totali', t: 'number', im: 'numeric', min: 1, v: s.total },
         { n: 'read', l: 'Pagina a cui sei arrivato', t: 'number', im: 'numeric', v: s.read, hint: 'Correggerla qui non cambia il conteggio di oggi.' },
         { n: 'today', l: 'Pagine contate oggi', t: 'number', im: 'numeric', v: doneToday, hint: 'Per correggere un errore nel conteggio di oggi.' },
@@ -1697,17 +1708,18 @@ function vSum() {
 }
 
 /* ---------- righe per aggiungere parti in un foglio ---------- */
-const partRow = () => '<div class="card prow" style="padding:12px;gap:10px"><div class="row"><span class="flabel">Nuova parte</span><button type="button" class="icon-btn bare" data-prm aria-label="Togli questa parte">' + svg('x', 16, 2) + '</button></div>' +
+const partRow = () => '<div class="card prow" style="padding:12px;gap:10px"><div class="row"><span class="flabel" style="display:flex;align-items:center;gap:8px"><span class="pnum pn-lab" style="min-width:26px;height:26px;font-size:13px"></span>Nuova parte</span><button type="button" class="icon-btn bare" data-prm aria-label="Togli questa parte">' + svg('x', 16, 2) + '</button></div>' +
   '<div class="field"><input name="pn" placeholder="Nome, es. un capitolo" autocomplete="off" aria-label="Nome della parte"></div>' +
   '<div class="glasses" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="field"><label>Pagine</label><input name="pt" type="number" inputmode="numeric" min="1" aria-label="Pagine della parte"></div>' +
   '<div class="field"><label>Fine (facoltativa)</label><input name="pd" type="date" aria-label="Data di fine della parte"></div></div></div>';
 const partsBlock = (existing) => '<div class="field"><span class="flabel">Parti (facoltative)</span>' +
-  (existing && existing.length ? '<span class="muted">Già presenti: ' + existing.map(x => esc(x.name) + ' (' + x.total + ' pag.)').join(', ') + '. Per modificarle, tocca la parte nella schermata della materia.</span>'
+  (existing && existing.length ? '<span class="muted">Già presenti: ' + existing.map((x, i) => (i + 1) + '. ' + esc(x.name) + ' (' + x.total + ' pag.)').join(', ') + '. Quelle nuove vengono dopo. Per cambiare l\'ordine, tocca la parte nella schermata della materia.</span>'
     : '<span class="muted">Per dividere la materia, per esempio per capitoli.</span>') + '</div>' +
   '<div class="prows col" style="gap:10px"></div><button type="button" class="dashed" data-padd>' + svg('plus', 18, 2) + 'Aggiungi una parte</button>';
-function mountParts(f) {
-  f.querySelector('[data-padd]').addEventListener('click', () => { const box = f.querySelector('.prows'); box.insertAdjacentHTML('beforeend', partRow()); box.lastElementChild.querySelector('input').focus(); });
-  f.querySelector('.prows').addEventListener('click', e => { const b = e.target.closest('[data-prm]'); if (b) b.closest('.prow').remove(); });
+function mountParts(f, base) {
+  const box = f.querySelector('.prows'), num = () => box.querySelectorAll('.pn-lab').forEach((x, i) => { x.textContent = (base || 0) + i + 1; });
+  f.querySelector('[data-padd]').addEventListener('click', () => { box.insertAdjacentHTML('beforeend', partRow()); num(); box.lastElementChild.querySelector('input').focus(); });
+  box.addEventListener('click', e => { const b = e.target.closest('[data-prm]'); if (b) { b.closest('.prow').remove(); num(); } });
 }
 /* legge le parti nuove; restituisce l'elenco, o un messaggio se qualcosa non va */
 function readParts(f) {
