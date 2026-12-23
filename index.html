@@ -83,6 +83,7 @@ h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.02em}
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
+const APP_VERSION = 2;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; return d;
@@ -374,7 +375,7 @@ function settings() {
   openSheet({
     title: 'Dati e backup', focus: false,
     html: '<p class="muted" style="margin:0;font-size:14px;line-height:1.5">I dati restano solo su questo dispositivo, dentro l\'app, e non vengono inviati da nessuna parte. Se elimini l\'app dalla schermata Home o cancelli i dati di Safari, si perdono: per questo conviene esportare un backup ogni tanto e conservarlo in File.</p>' +
-      '<div class="muted">Ultimo backup: ' + (db.lastBackup ? rel(db.lastBackup) : 'mai') + '</div>' +
+      '<div class="muted">Ultimo backup: ' + (db.lastBackup ? rel(db.lastBackup) : 'mai') + ' · versione ' + APP_VERSION + '</div>' +
       '<button type="button" class="pill wide" id="exp">Esporta backup</button>' +
       '<label class="pill outline wide" style="cursor:pointer">Importa backup<input type="file" id="imp" accept="application/json,.json" hidden></label>' +
       '<button type="button" class="pill danger wide" id="wipe">Cancella tutti i dati</button>',
