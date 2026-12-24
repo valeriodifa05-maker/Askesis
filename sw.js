@@ -1,6 +1,6 @@
 // Askesis: tiene in cache i file dell'app perché funzioni anche offline.
 // I dati personali NON passano di qui: restano nel browser del dispositivo.
-const CACHE = 'askesis-v29'; // cambiare a ogni nuova versione dell'app
+const CACHE = 'askesis-v30'; // cambiare a ogni nuova versione dell'app
 const ASSETS = ['./', './index.html', './foods.js', './brands.js', './nutri.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

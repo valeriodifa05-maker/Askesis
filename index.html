@@ -130,6 +130,33 @@ section.tap{cursor:pointer}
 .wday{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--text);cursor:pointer;min-height:64px}
 .wday b{min-width:92px;font-size:16px}.wday .col{flex:1;min-width:0}
 .gbar{height:8px;border-radius:4px;background:#2A2D33;overflow:hidden}.gbar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.intro{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 80% at 50% 38%,#1B1E22 0%,#0B0C0E 62%,#070809 100%);overflow:hidden;cursor:pointer;transition:opacity .3s ease}
+.intro.out{opacity:0}.intro .ascsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.iskip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);text-align:center;font-size:13px;color:var(--muted);z-index:2;animation:rpulse 2s ease-in-out infinite}
+.rwrap.rfull .rarc{filter:drop-shadow(0 0 12px var(--g)) drop-shadow(0 0 24px var(--g))}
+.cele{position:fixed;inset:0;z-index:70;pointer-events:none;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}.cele.out{opacity:0}
+.cele canvas{z-index:1}
+.celecard{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 26px;border-radius:22px;background:rgba(15,16,18,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #3C4A22;animation:celein .6s cubic-bezier(.2,1.4,.4,1) .15s both;text-align:center;max-width:86vw}
+.celecard b{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--acc);text-shadow:0 0 18px rgba(207,242,107,.55)}.celecard span{font-size:15px;color:var(--text);line-height:1.4}
+@keyframes celein{from{transform:scale(.6) translateY(20px);opacity:0}}
+.stbtn{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:20px;border:0;cursor:pointer;text-align:left;color:#0B1430;background:linear-gradient(135deg,#7FA8FF 0%,#A493FF 60%,#CFF26B 150%);box-shadow:0 8px 24px rgba(127,168,255,.22);font:inherit}
+.stbtn b{font-size:17px;font-weight:700}.stbtn span{font-size:13px;opacity:.85}
+.stbtn .sti{width:42px;height:42px;border-radius:21px;background:rgba(255,255,255,.38);display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:1}
+.stbtn.on{animation:stglow 2.4s ease-in-out infinite}.stbtn.brk{background:linear-gradient(135deg,#CFF26B,#8EE0A8);color:#12140A}
+@keyframes stglow{50%{box-shadow:0 8px 34px rgba(127,168,255,.6)}}
+.stscreen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:18px;padding:calc(env(safe-area-inset-top) + 16px) 22px calc(env(safe-area-inset-bottom) + 22px);background:radial-gradient(110% 70% at 50% 35%,#18203A 0%,#0C0E14 65%,#08090C 100%);transition:background .6s}
+.stscreen.brk{background:radial-gradient(110% 70% at 50% 35%,#1E2614 0%,#0C0E0A 65%,#08090A 100%)}
+.stscreen.flash{animation:flash .5s ease-in-out 4}
+.stdial{position:relative;width:min(300px,78vw);aspect-ratio:1}.stdial svg{position:absolute;inset:0;width:100%;height:100%}
+#st_arc{transition:stroke-dashoffset .3s linear;filter:drop-shadow(0 0 10px rgba(127,168,255,.6))}.stscreen.brk #st_arc{filter:drop-shadow(0 0 10px rgba(207,242,107,.6))}
+.stmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.stmid b{font-size:64px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stadj{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.stadj button{min-height:50px;border-radius:14px;border:1px solid var(--line2);background:#1A1C20;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.stadj button:active{background:#262A31}
+.stmain{display:flex;flex-direction:column;gap:10px;width:100%}
+@media (prefers-reduced-motion:reduce){.celecard,.stbtn.on,.iskip{animation:none}}
+.target{display:flex;gap:8px;align-items:flex-start;color:var(--acc);font-weight:600;font-size:14px;line-height:1.4;margin-top:2px}.target svg{flex-shrink:0;margin-top:2px}
 .pnum{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;border:1.5px solid var(--acc);color:var(--acc);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;flex-shrink:0}
 .fabedit{position:fixed;left:16px;bottom:calc(max(4px, env(safe-area-inset-bottom) - 16px) + 72px);z-index:11;width:56px;height:56px;border-radius:28px;border:1px solid var(--line2);background:#1F2226;color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .sw-del{position:absolute;top:0;bottom:0;right:0;width:88px;border:none;background:#C2412D;color:#fff;font-weight:700;font-size:14px;cursor:pointer;padding:0}
@@ -179,13 +206,16 @@ section.tap{cursor:pointer}
 <div id="timer-root"></div>
 <button id="ringfab" data-a="ringsOpen" aria-label="I cerchi di oggi"></button>
 <div id="rings-root"></div>
+<div id="intro-root"></div>
+<div id="stimer-root"></div>
+<div id="fx-root"></div>
 <script src="foods.js"></script>
 <script src="nutri.js"></script>
 <script>
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 29;
+const APP_VERSION = 30;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -236,6 +266,11 @@ function toast(msg) {
 const P = {
   train: '<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>',
   food: '<path d="M12 7.5c-1.6-1.5-5.2-1.5-6.3 1.7-1.2 3.3.7 8.3 3.3 9.8 1.2.7 2 .2 3-.2 1 .4 1.8.9 3 .2 2.6-1.5 4.5-6.5 3.3-9.8-1.1-3.2-4.7-3.2-6.3-1.7z"/><path d="M12 7.5c0-2 1-3.5 3-4.5"/>',
+  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/>',
+  play: '<path d="M8 5.5v13l10-6.5z" fill="currentColor"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
   study: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -717,7 +752,8 @@ function dueLine(s) {
   if (d.badstart) return '<div class="muted" style="color:#FF9C8F">La data di inizio (' + shortDate(s.start) + ') viene dopo quella di fine (' + shortDate(s.due) + '). Correggile da Modifica.</div>';
   if (d.nodays) return '<div class="muted" style="color:#FF9C8F">Fino al ' + shortDate(s.due) + ' hai segnato solo giorni senza studio: non resta nessun giorno per le ' + fmtK(d.left) + ' pagine che mancano.</div>';
   return '<div class="muted" style="line-height:1.45">' + (d.started ? 'Per finire entro ' + ilD(s.due) : (elid(d.from) ? 'Dall\'' : 'Dal ') + shortDate(d.from) + ' fino ' + alD(s.due)) + ': <b style="color:var(--text)">' + d.per + pl(d.per, ' pagina', ' pagine') + ' al giorno</b> per ' + d.days + pl(d.days, ' giorno', ' giorni') + ' di studio' +
-    (!d.started ? '' : d.skipToday ? ', da domani' : ', oggi compreso') + (d.skipped ? ' (' + d.skipped + pl(d.skipped, ' giorno saltato', ' giorni saltati') + ')' : '') + '.</div>';
+    (!d.started ? '' : d.skipToday ? ', da domani' : ', oggi compreso') + (d.skipped ? ' (' + d.skipped + pl(d.skipped, ' giorno saltato', ' giorni saltati') + ')' : '') + '.</div>' +
+    (d.started && d.todayLeft ? '<div class="target">' + svg('flag', 16, 2) + '<span>Oggi: ' + esc(dayTarget(s, today())) + '</span></div>' : '');
 }
 const isDone = s => s.total > 0 && s.read >= s.total;
 /* parte di una materia scelta in un impegno di studio, se c'è */
@@ -748,17 +784,78 @@ function finishDay(left, per, studyDays, from) {
   while (rest > 0 && guard++ < 3650) { if (!sk.has(k)) { rest -= per; n++; } if (rest > 0) k = shift(k, 1); }
   return { k, n };
 }
-/* le parti si studiano in ordine: ogni parte comincia quando finiscono quelle prima */
-function partCard(s, pt, idx, before, from) {
+/* Simulazione dello studio giorno per giorno: ogni giorno la stessa quota di pagine.
+   Le parti si studiano in ordine e, quando una finisce, le pagine che avanzano passano subito alla successiva, nello stesso giorno. */
+function studySegs(s) {
+  const parts = s.parts || [], segs = []; let off = 0, readIn = 0;
+  parts.forEach((pt, i) => { const left = Math.max(0, pt.total - pt.read); if (left) segs.push({ pt, i, off, pos: pt.read, total: pt.total, left, start: pt.start || null }); off += pt.total; readIn += Math.min(pt.read, pt.total); });
+  const partsLeft = segs.reduce((a, x) => a + x.left, 0), restTotal = Math.max(0, s.total - off), restLeft = Math.min(restTotal, Math.max(0, (s.total - s.read) - partsLeft));
+  if (restLeft) segs.push({ pt: null, i: -1, off, pos: restTotal - restLeft, total: restTotal, left: restLeft, start: null });
+  segs.forEach(g => (g.pos0 = g.pos));
+  return segs;
+}
+/* distribuisce q pagine a partire dal segmento si; restituisce i tratti del giorno */
+function studyTake(segs, si, q, k) {
+  const list = [];
+  while (q > 0 && si < segs.length) {
+    const g = segs[si];
+    if (k && g.start && g.start > k) break; // questa parte comincia più avanti
+    const n = Math.min(q, g.left);
+    list.push({ g, from: g.pos, to: g.pos + n, ends: n === g.left });
+    g.pos += n; g.left -= n; q -= n;
+    if (k) { if (!g.st) g.st = k; g.n = (g.n || 0) + 1; if (!g.left) g.end = k; }
+    if (!g.left) si++;
+  }
+  return { list, si };
+}
+function studySim(s) {
+  const P = subjPace(s); if (!P || isDone(s)) return null;
+  const td = today(), sk = skipSet(), doneToday = (db.studyLog[td] || {})[s.id] || 0, segs = studySegs(s), days = {};
+  let k = P.from, si = 0, guard = 0;
+  while (si < segs.length && guard++ < 3660) {
+    if (!P.studyDays || !sk.has(k)) {
+      const r = studyTake(segs, si, k === td ? Math.max(0, P.per - doneToday) : P.per, k);
+      si = r.si; if (r.list.length) days[k] = r.list;
+    }
+    if (si < segs.length) k = shift(k, 1);
+  }
+  return { P, segs, days, end: si >= segs.length ? k : null };
+}
+/* "Arriva a pagina 47" · "Finisci Capitolo 1, poi Capitolo 2 fino a pagina 15" */
+function fmtTarget(s, list) {
+  if (!list || !list.length) return '';
+  const hasParts = (s.parts || []).length > 0, book = s.p0 > 0;
+  const t = list.map((x, j) => {
+    const name = x.g.pt ? x.g.pt.name : hasParts ? 'il resto della materia' : '';
+    const pre = j ? 'poi ' : '';
+    if (x.ends) return pre + 'finisci ' + (name || 'la materia');
+    const p = book ? s.p0 + x.g.off + x.to - 1 : x.to;
+    return pre + (name ? name + ' fino a pagina ' : 'arriva a pagina ') + p + (book && !name ? ' del libro' : '');
+  }).join(', ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+const dayTarget = (s, k) => { const sim = studySim(s); return sim ? fmtTarget(s, sim.days[k]) : ''; };
+/* per un impegno di studio: q pagine ancora da fare oggi, a partire dalla parte scelta */
+function quotaTarget(s, q, pt) {
+  if (!(q > 0)) return '';
+  const segs = studySegs(s); let si = pt ? segs.findIndex(g => g.pt === pt) : 0; if (si < 0) si = 0;
+  return fmtTarget(s, studyTake(segs, si, q, null).list);
+}
+function partChain(s) {
+  const sim = studySim(s); if (!sim) return [];
+  return sim.segs.filter(g => g.pt && g.st).map(g => ({ pt: g.pt, st: g.st, end: g.end || null, n: g.n || 0 }));
+}
+function partCard(s, pt, idx, before, ch) {
   const pct = pt.total ? Math.min(100, Math.round(pt.read / pt.total * 100)) : 0, left = Math.max(0, pt.total - pt.read), P = subjPace(s);
   let info = '';
   if (!left) info = '<div class="muted">Parte completata.</div>';
   else if (!P) info = '<div class="muted">Dai una data di fine alla materia, o studia qualche giorno, e ti dico quando finisci questa parte.</div>';
   else {
-    const st = from, end = finishDay(left, P.per, P.studyDays, st), rate = P.per + pl(P.per, ' pagina', ' pagine') + ' al giorno';
-    if (st === today()) info += '<div class="muted" style="line-height:1.45">A ' + rate + ', ' + esc(P.why) + ', la finisci in ' + end.n + pl(end.n, ' giorno', ' giorni') + (P.studyDays ? ' di studio' : '') + ', intorno ' + alD(end.k) + '.</div>';
+    const st = ch ? ch.st : null, end = ch && ch.end ? { k: ch.end, n: ch.n } : null, rate = P.per + pl(P.per, ' pagina', ' pagine') + ' al giorno';
+    if (!st || !end) info += '<div class="muted">Con questo ritmo non riesco a stimare quando la finisci.</div>';
+    else if (st === today()) info += '<div class="muted" style="line-height:1.45">A ' + rate + ', ' + esc(P.why) + ', la finisci in ' + end.n + pl(end.n, ' giorno', ' giorni') + (P.studyDays ? ' di studio' : '') + ', intorno ' + alD(end.k) + '.</div>';
     else info += '<div class="muted" style="line-height:1.45">' + (before ? 'Seguendo l\'ordine, dopo le parti prima, a ' : 'A ') + rate + ' la cominci ' + ilD(st) + (pt.start && pt.start === st ? ', la sua data di inizio,' : '') + ' e la finisci intorno ' + alD(end.k) + '.</div>';
-    if (pt.due) {
+    if (pt.due && end) {
       if (pt.due < today()) info += '<div class="muted" style="color:#FF9C8F">La sua data di fine (' + shortDate(pt.due) + ') è passata.</div>';
       else if (end.k > pt.due) info += '<div class="muted" style="color:#FF9C8F;line-height:1.45">Così la finisci dopo la sua data di fine, ' + ilD(pt.due) + ': per starci dovresti andare più veloce o cambiare l\'ordine.</div>';
       else info += '<div class="muted">Sei dentro la sua data di fine, ' + ilD(pt.due) + '.</div>';
@@ -772,15 +869,13 @@ function vSubj(s) {
   const parts = s.parts || [], sum = parts.reduce((a, x) => a + x.total, 0);
   let h = head(s.name, 'Studio · materia') + '<button class="pill outline" data-a="closeSubj" style="align-self:flex-start">' + svg('left', 16, 2.2) + (isDone(s) ? 'Completate' : 'Materie') + '</button>' + subjCard(s, true);
   const P = subjPace(s);
-  if (P && !isDone(s)) { const f = finishDay(Math.max(0, s.total - s.read), P.per, P.studyDays, P.from); h += '<div class="muted" style="line-height:1.45">Tutta la materia: a ' + P.per + pl(P.per, ' pagina', ' pagine') + ' al giorno' + (P.from > today() ? (elid(P.from) ? ' dall\'' : ' dal ') + shortDate(P.from) : '') + ' la finisci intorno ' + alD(f.k) + '.</div>'; }
+  if (P && !isDone(s)) { const sm = studySim(s), f = { k: sm && sm.end ? sm.end : finishDay(Math.max(0, s.total - s.read), P.per, P.studyDays, P.from).k }; h += '<div class="muted" style="line-height:1.45">Tutta la materia: a ' + P.per + pl(P.per, ' pagina', ' pagine') + ' al giorno' + (P.from > today() ? (elid(P.from) ? ' dall\'' : ' dal ') + shortDate(P.from) : '') + ' la finisci intorno ' + alD(f.k) + '.</div>'; }
   h += '<div class="row"><span class="h2">Parti</span><span class="muted">' + (parts.length ? fmtK(sum) + ' di ' + fmtK(s.total) + ' pagine divise' : '') + '</span></div>';
   if (!parts.length) h += '<div class="empty">Nessuna parte. Per aggiungerne, tocca il pennino in basso a sinistra.</div>';
-  let before = 0, cur = P ? P.from : today();
+  let before = 0; const chain = partChain(s);
   h += parts.map((pt, i) => {
-    const left = Math.max(0, pt.total - pt.read), st = pt.start && pt.start > cur ? pt.start : cur;
-    const c = partCard(s, pt, i, before, st);
-    if (left && P) cur = shift(finishDay(left, P.per, P.studyDays, st).k, 1);
-    before += left; return c;
+    const c = partCard(s, pt, i, before, chain.find(x => x.pt === pt));
+    before += Math.max(0, pt.total - pt.read); return c;
   }).join('');
   return h + '<div style="height:72px"></div><button class="fabedit" data-a="editSubj" data-id="' + s.id + '" aria-label="Modifica ' + esc(s.name) + ' e le sue parti">' + svg('edit', 24, 2) + '</button>';
 }
@@ -817,6 +912,7 @@ function vStudy() {
   const td = today(), st = ui.studyTab;
   const open = ui.studySubj && db.subjects.find(x => x.id === ui.studySubj);
   if (open) return vSubj(open);
+  h += stButton();
   h += '<div class="seg" role="group" aria-label="Vista dello studio">' +
     [['oggi', 'In programma'], ['materie', 'Materie'], ['completate', 'Completate']].map(([v, l]) => '<button class="segb' + (st === v ? ' on' : '') + '" data-a="studyTab" data-v="' + v + '" aria-pressed="' + (st === v) + '">' + l + (v === 'completate' && fin.length ? ' (' + fin.length + ')' : '') + '</button>').join('') + '</div>';
   if (st === 'oggi') {
@@ -828,6 +924,7 @@ function vStudy() {
       const dn = L[s.id] || 0, tg = e.pages || 0, q = tg ? Math.min(100, Math.round(dn / tg * 100)) : 0;
       const ppt = planPart(e);
       return '<div class="col" style="gap:8px"><div class="row"><span class="h2">' + esc(planName(e)) + '</span><span class="muted">' + (k > td ? tg + ' pagine' : dn + ' di ' + tg + ' pagine') + '</span></div>' +
+        (isT && tg > dn && !isDone(s) ? '<div class="target">' + svg('flag', 16, 2) + '<span>' + esc(quotaTarget(s, tg - dn, ppt)) + '</span></div>' : '') +
         (k > td ? '' : '<div class="bar" role="progressbar" aria-label="Pagine, ' + esc(s.name) + '" aria-valuenow="' + q + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + q + '%"></i></div>') +
         '<div class="row"><span class="muted">' + (k > td ? 'Da fare' : tg && dn >= tg ? 'Obiettivo raggiunto' : past ? 'Ne mancavano ' + Math.max(0, tg - dn) : 'Mancano ' + Math.max(0, tg - dn) + ' pagine') + (e.time ? ' · ' + esc(timeRange(e)) : '') + '</span>' +
         (isT && !isDone(s) ? (ppt && ppt.read < ppt.total ? '<button class="pill outline" data-a="addPartPages" data-id="' + s.id + '" data-p="' + ppt.id + '">' : '<button class="pill outline" data-a="addPages" data-id="' + s.id + '" data-plan="' + e.id + '">') + svg('plus', 16, 2.2) + 'Pagine</button>' : '') + '</div></div>';
@@ -838,7 +935,8 @@ function vStudy() {
     if (dues.length) h += '<section class="card"><span class="eyebrow" style="color:var(--acc)">Per rispettare le date di fine</span>' + dues.map(s => {
       const d = dueInfo(s); if (!d || d.late || d.done || d.nodays) return '';
       const target = isT ? d.todayLeft : d.per;
-      return '<div class="row"><span class="col" style="gap:2px"><span class="h2">' + esc(s.name) + '</span><span class="muted">' + (isT ? (target ? 'Oggi ne servono ancora ' + target : 'Per oggi sei in pari') : d.per + pl(d.per, ' pagina', ' pagine') + ' al giorno') + ' · fine ' + ilD(s.due) + '</span></span>' +
+      const tgt = target ? dayTarget(s, k) : '';
+      return '<div class="row"><span class="col" style="gap:2px"><span class="h2">' + esc(s.name) + '</span><span class="muted">' + (isT ? (target ? 'Oggi ne servono ancora ' + target : 'Per oggi sei in pari') : d.per + pl(d.per, ' pagina', ' pagine') + ' al giorno') + ' · fine ' + ilD(s.due) + '</span>' + (tgt ? '<span class="target">' + svg('flag', 16, 2) + '<span>' + esc(tgt) + '</span></span>' : '') + '</span>' +
         (isT ? '<button class="pill outline" data-a="addPages" data-id="' + s.id + '">' + svg('plus', 16, 2.2) + 'Pagine</button>' : '') + '</div>';
     }).join('<div style="height:1px;background:var(--line)"></div>') + '</section>';
     if (past) { const done = Object.entries(L).filter(([, p]) => p > 0); if (done.length) h += '<section class="card"><span class="eyebrow">Studiato</span>' + done.map(([id, p]) => { const s = db.subjects.find(x => x.id === id); return '<div class="row"><span>' + esc(s ? s.name : 'Materia eliminata') + '</span><span class="muted">' + p + pl(p, ' pagina', ' pagine') + '</span></div>'; }).join('') + '</section>'; }
@@ -886,7 +984,7 @@ function vCal() {
     const parts = Object.entries(sl).map(([id, p]) => { const s = db.subjects.find(x => x.id === id); return s ? esc(s.name) + ', ' + p + ' pag.' : null; }).filter(Boolean);
     if (parts.length) items.push('<button class="event" data-a="goStudy"><span class="time" style="color:var(--acc)">' + svg('study', 22) + '</span><span class="col" style="gap:4px"><span style="font-size:15px;font-weight:500">' + parts.join(' · ') + '</span><span class="tag">Studio</span></span></button>');
   }
-  studyAuto(k).forEach(a => items.push('<button class="event" data-a="goStudy"><span class="time" style="color:var(--acc)">' + svg('study', 22) + '</span><span class="col" style="gap:4px"><span style="font-size:15px;font-weight:500">' + esc(autoName(a)) + '</span><span class="muted">' + a.per + pl(a.per, ' pagina', ' pagine') + ', per finire entro ' + ilD(a.s.due) + '</span><span class="tag">Studio in programma</span></span></button>'));
+  studyAuto(k).forEach(a => items.push('<button class="event" data-a="goStudy"><span class="time" style="color:var(--acc)">' + svg('study', 22) + '</span><span class="col" style="gap:4px"><span style="font-size:15px;font-weight:500">' + esc(autoName(a)) + '</span><span class="muted">' + a.per + pl(a.per, ' pagina', ' pagine') + ', per finire entro ' + ilD(a.s.due) + '</span>' + (a.target ? '<span style="font-size:14px">' + esc(a.target) + '</span>' : '') + '<span class="tag">Studio in programma</span></span></button>'));
   (db.events[k] || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || '')).forEach(e => {
     let sub = '', tag = '';
     if (e.type === 'allenamento') { sub = (e.exercises || []).length ? (e.exercises || []).length + ' esercizi: ' + esc(e.exercises.join(', ')) : ''; tag = 'Allenamento in programma'; }
@@ -1185,6 +1283,7 @@ const A = {
     openSheet({
       title: 'Nuova materia',
       fields: [{ n: 'name', l: 'Materia o libro' }, { n: 'total', l: 'Pagine totali', t: 'number', im: 'numeric' }, { n: 'read', l: 'Pagine già studiate', t: 'number', im: 'numeric', v: 0 },
+        { n: 'p0', l: 'Prima pagina nel libro (facoltativa)', t: 'number', im: 'numeric', min: 1, v: '', hint: 'Se la materia comincia, per esempio, a pagina 23 del libro, scrivi 23: l\'obiettivo del giorno userà i numeri del libro. Le parti si contano una dopo l\'altra.' },
         { n: 'start', l: 'Data di inizio (facoltativa)', t: 'date', v: '', hint: 'Se cominci più avanti: il calcolo parte da quel giorno.' },
         { n: 'due', l: 'Data di fine (facoltativa)', t: 'date', v: '', hint: 'Il giorno entro cui vuoi finire: ti calcolo le pagine al giorno, arrotondate per eccesso.' }],
       after: partsBlock(null), ok: 'Aggiungi',
@@ -1197,7 +1296,7 @@ const A = {
         const parts = readParts(form); if (typeof parts === 'string') { toast(parts); return 'keep'; }
         const sum = parts.reduce((a, x) => a + x.total, 0);
         if (sum > total) { toast('Le parti fanno ' + sum + ' pagine, più delle ' + total + ' della materia.'); return 'keep'; }
-        db.subjects.push({ id: uid(), name, total, read: Math.min(read, total), updated: read > 0 ? today() : null, start: v.start || null, due: v.due || null, parts });
+        db.subjects.push({ id: uid(), name, total, read: Math.min(read, total), updated: read > 0 ? today() : null, start: v.start || null, due: v.due || null, p0: parseInt(v.p0, 10) > 0 ? parseInt(v.p0, 10) : null, parts });
       }
     });
   },
@@ -1209,6 +1308,7 @@ const A = {
       fields: [{ n: 'name', l: 'Materia o libro', v: s.name }, { n: 'total', l: 'Pagine totali', t: 'number', im: 'numeric', min: 1, v: s.total },
         { n: 'read', l: 'Pagina a cui sei arrivato', t: 'number', im: 'numeric', v: s.read, hint: 'Correggerla qui non cambia il conteggio di oggi.' },
         { n: 'today', l: 'Pagine contate oggi', t: 'number', im: 'numeric', v: doneToday, hint: 'Per correggere un errore nel conteggio di oggi.' },
+        { n: 'p0', l: 'Prima pagina nel libro (facoltativa)', t: 'number', im: 'numeric', min: 1, v: s.p0 || '', hint: 'Se la materia comincia, per esempio, a pagina 23 del libro, scrivi 23: l\'obiettivo del giorno userà i numeri del libro. Le parti si contano una dopo l\'altra.' },
         { n: 'start', l: 'Data di inizio (facoltativa)', t: 'date', v: s.start || '' },
         { n: 'due', l: 'Data di fine (facoltativa)', t: 'date', v: s.due || '', hint: 'Lasciala vuota per non avere una scadenza.' }],
       ok: 'Salva',
@@ -1222,7 +1322,7 @@ const A = {
         if (v.due && v.due < td && v.due !== s.due) { toast('La data di fine non può essere già passata.'); return 'keep'; }
         if (v.start && v.due && v.start > v.due) { toast('La data di inizio deve venire prima di quella di fine.'); return 'keep'; }
         if (read !== s.read) s.updated = td;
-        s.name = name; s.total = total; s.read = read; s.start = v.start || null; s.due = v.due || null; if (np.length) s.parts = (s.parts || []).concat(np);
+        s.name = name; s.total = total; s.read = read; s.start = v.start || null; s.due = v.due || null; s.p0 = parseInt(v.p0, 10) > 0 ? parseInt(v.p0, 10) : null; if (np.length) s.parts = (s.parts || []).concat(np);
         if (tdn !== doneToday) {
           const L = db.studyLog[td] = db.studyLog[td] || {};
           if (tdn > 0) L[s.id] = tdn; else { delete L[s.id]; if (!Object.keys(L).length) delete db.studyLog[td]; }
@@ -1287,7 +1387,8 @@ const A = {
       html: EX_CAT.filter(c => c[0] !== 'Mobilità').map(([g, l]) => '<div class="exgroup"><span class="flabel">' + esc(g) + '</span><div class="chips">' + l.map(([n]) => '<button type="button" class="chip" data-ge="' + esc(n) + '"' + (have.some(x => sameName(x, n)) ? ' disabled' : '') + '>' + esc(n) + '</button>').join('') + '</div></div>').join(''),
       mount(f) { f.addEventListener('click', e => { const b = e.target.closest('[data-ge]'); if (b && !b.disabled) goalExSheet(null, b.dataset.ge); }); } });
   },
-  ringsOpen: () => ringsShow(false),
+  ringsOpen: () => introShow(false),
+  stOpen: () => stOpen(),
   skipDays: () => { const p = parse(today()); ui.skY = p.getFullYear(); ui.skM = p.getMonth(); skipSheet(); },
   addEvent: () => eventSheet(ui.calSel, null),
   editEvent: d => eventSheet(d.k, d.id)
@@ -2049,7 +2150,7 @@ document.getElementById('timer-root').addEventListener('click', e => {
     else if (c === 'pre') tSetDur(+b.dataset.v);
   }
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (TM.state === 'run') { tTick(); takeLock(); } } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (TM.state === 'run') { tTick(); takeLock(); } if (stDB().state === 'run') { stTick(); stStartTicker(); if (document.querySelector('.stscreen')) stWake(true); } } });
 
 /* ---------- esportazione per Comandi rapidi ---------- */
 const SC_FILE = 'askesis-programma.json', SC_DAYS = 30;
@@ -2067,7 +2168,7 @@ function dayDigest(k) {
     else if (e.type === 'studio') { parts.push('Studio: ' + planName(e) + ', ' + (e.pages || 0) + ' pagine' + at); }
     else parts.push(e.title + at);
   });
-  studyAuto(k).forEach(a => parts.push('Studio: ' + autoName(a) + ', ' + a.per + ' pagine'));
+  studyAuto(k).forEach(a => parts.push('Studio: ' + autoName(a) + ', ' + a.per + ' pagine' + (a.target ? '. ' + a.target : '')));
   return parts.join('\n');
 }
 function shortcutFile() {
@@ -2166,9 +2267,435 @@ function ringsShow(splash) {
     let doneAll = true;
     arcs.forEach((a, i) => { const x = Math.min(1, Math.max(0, (now - t0 - 250 - i * 180) / D)); if (x < 1) doneAll = false; a.setAttribute('stroke-dashoffset', String(+a.dataset.c * (1 - +a.dataset.f * ease(x)))); });
     cnts.forEach((el, i) => { const x = Math.min(1, Math.max(0, (now - t0 - 250 - (i ? (i - 1) * 180 : 0)) / D)); el.textContent = Math.round(+el.dataset.cnt * ease(x)) + '%'; });
-    if (!doneAll) requestAnimationFrame(step);
+    if (!doneAll) requestAnimationFrame(step); else ringsCelebrate(sc);
   };
   requestAnimationFrame(step);
+}
+
+/* ---------- effetti: particelle luminose condivise ---------- */
+const FX = {
+  sprites: {},
+  sprite(color) {
+    if (this.sprites[color]) return this.sprites[color];
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(.18, color); gr.addColorStop(.45, color + '55'); gr.addColorStop(1, color + '00');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return (this.sprites[color] = c);
+  },
+  canvas(el) {
+    const cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+    el.appendChild(cv);
+    const fit = () => { const r = el.getBoundingClientRect(); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); };
+    fit(); const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { cv, ctx, w: cv.width / dpr, h: cv.height / dpr };
+  },
+  // p: {x, y, vx, vy, g (gravità), drag, life, size, color, tw (scintilla)}
+  step(ps, ctx, dt) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = ps.length - 1; i >= 0; i--) {
+      const p = ps[i]; p.t = (p.t || 0) + dt;
+      if (p.t >= p.life) { ps.splice(i, 1); continue; }
+      const d = p.drag == null ? .985 : p.drag, k = Math.pow(d, dt * 60);
+      p.vx *= k; p.vy = p.vy * k + (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      const f = 1 - p.t / p.life, a = p.tw ? f * (.55 + .45 * Math.sin(p.t * 38 + p.x)) : f, s = p.size * (p.shrink === false ? 1 : .4 + .6 * f);
+      ctx.globalAlpha = Math.max(0, a);
+      ctx.drawImage(FX.sprite(p.color), p.x - s * 2, p.y - s * 2, s * 4, s * 4);
+      if (p.star && f > .3) { ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(p.x - s * 2.2, p.y); ctx.lineTo(p.x + s * 2.2, p.y); ctx.moveTo(p.x, p.y - s * 2.2); ctx.lineTo(p.x, p.y + s * 2.2); ctx.stroke(); }
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+};
+const fxReduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+/* ---------- l'asceta: entra in volo, traccia i cerchi, apre la schermata dei cerchi ----------
+   Figura originale di Askesis: tunica e cappuccio, la mano sinistra ferma al centro, la destra gira intorno. */
+const ASC = { T: 2000 };
+function introShow(splash) {
+  if (fxReduce()) return ringsShow(splash);
+  const root = document.getElementById('intro-root'); if (!root) return ringsShow(splash);
+  root.innerHTML = '<div class="intro" role="dialog" aria-label="Apertura di Askesis. Tocca per saltare"><canvas class="ibg"></canvas><svg class="ascsvg" aria-hidden="true"></svg><div class="iskip">Tocca per saltare</div></div>';
+  const box = root.firstChild; box.querySelector('.ibg').remove();
+  const BG = FX.canvas(box); box.insertBefore(BG.cv, box.querySelector('svg')); // dietro la figura: scie e linee di velocità
+  const S = FX.canvas(box), ctx = S.ctx, bctx = BG.ctx, W = S.w, H = S.h, sv = box.querySelector('svg');
+  sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  const A = '#CFF26B', TRIM = '<pattern id="trimP" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#151A14"/><path d="M4 0.8 L7.2 4 L4 7.2 L0.8 4 Z" fill="none" stroke="#CFF26B" stroke-width=".9" stroke-opacity=".85"/><circle cx="4" cy="4" r=".9" fill="#CFF26B"/></pattern>';
+  sv.innerHTML = '<defs>' + TRIM +
+    '<linearGradient id="capeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D2A2C"/><stop offset=".6" stop-color="#121A1C"/><stop offset="1" stop-color="#0A0F10"/></linearGradient>' +
+    '<linearGradient id="capeIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28353A"/><stop offset="1" stop-color="#162024"/></linearGradient>' +
+    '<linearGradient id="robeG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1E2429"/><stop offset=".35" stop-color="#353D46"/><stop offset=".62" stop-color="#2A3139"/><stop offset="1" stop-color="#14181C"/></linearGradient>' +
+    '<linearGradient id="innerG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5A626B"/><stop offset=".5" stop-color="#8A929A"/><stop offset="1" stop-color="#4C535B"/></linearGradient>' +
+    '<linearGradient id="mantG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3C4650"/><stop offset="1" stop-color="#1F252B"/></linearGradient>' +
+    '<linearGradient id="hoodG" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#4A5560"/><stop offset=".5" stop-color="#303841"/><stop offset="1" stop-color="#191D22"/></linearGradient>' +
+    '<radialGradient id="faceG" cx=".5" cy=".45" r=".65"><stop offset="0" stop-color="#050607"/><stop offset=".75" stop-color="#0B0D10"/><stop offset="1" stop-color="#1A1E23"/></radialGradient>' +
+    '<linearGradient id="sleeveG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A434C"/><stop offset="1" stop-color="#1B2026"/></linearGradient>' +
+    '<linearGradient id="skinG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAD9C2"/><stop offset="1" stop-color="#B9A389"/></linearGradient>' +
+    '<radialGradient id="emb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F4FFD0"/><stop offset=".5" stop-color="#CFF26B"/><stop offset="1" stop-color="#5E7A1E"/></radialGradient>' +
+    '<radialGradient id="floorG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#CFF26B" stop-opacity=".35"/><stop offset="1" stop-color="#CFF26B" stop-opacity="0"/></radialGradient>' +
+    '<filter id="aglow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+    '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter></defs>' +
+    '<ellipse id="floor" rx="120" ry="16" fill="url(#floorG)"/>' +
+    '<g id="asc">' +
+      '<path id="cape" fill="url(#capeG)" stroke="#CFF26B" stroke-opacity=".22" stroke-width="1.2"/><path id="capeL" fill="url(#capeIn)" opacity=".9"/>' +
+      '<path id="capeF1" fill="none" stroke="#06090A" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/><path id="capeF2" fill="none" stroke="#06090A" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<g id="armBk"></g>' +
+      '<path id="robe" fill="url(#robeG)" stroke="#CFF26B" stroke-opacity=".28" stroke-width="1.1"/>' +
+      '<path id="inner" fill="url(#innerG)"/><path id="band" fill="url(#trimP)" stroke="#CFF26B" stroke-opacity=".6" stroke-width=".8"/>' +
+      '<path id="rf1" fill="none" stroke="#0C0F12" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/><path id="rf2" fill="none" stroke="#0C0F12" stroke-opacity=".6" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path id="rh1" fill="none" stroke="#6B7580" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><path id="rh2" fill="none" stroke="#6B7580" stroke-opacity=".4" stroke-width="1" stroke-linecap="round"/>' +
+      '<path id="hem" fill="none" stroke="url(#trimP)" stroke-width="6"/>' +
+      '<path id="stoleL" fill="url(#trimP)" stroke="#CFF26B" stroke-opacity=".7" stroke-width=".8"/><path id="stoleR" fill="url(#trimP)" stroke="#CFF26B" stroke-opacity=".7" stroke-width=".8"/>' +
+      '<path id="sash" fill="#2A3324" stroke="#CFF26B" stroke-opacity=".7" stroke-width="1"/>' +
+      '<g filter="url(#aglow)"><circle id="embC" r="9" fill="url(#emb)"/><path id="embA" fill="none" stroke="#12140A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+      '<path id="mantle" fill="url(#mantG)" stroke="#CFF26B" stroke-opacity=".3" stroke-width="1.1"/><path id="mantT" fill="none" stroke="url(#trimP)" stroke-width="4.5"/>' +
+      '<path id="hood" fill="url(#hoodG)" stroke="#CFF26B" stroke-opacity=".4" stroke-width="1.3"/>' +
+      '<path id="hoodIn" fill="#14171B"/><path id="face" fill="url(#faceG)"/>' +
+      '<path id="hoodRim" fill="none" stroke="#CFF26B" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<path id="hoodSeam" fill="none" stroke="#14181C" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<g filter="url(#aglow)"><ellipse id="eyeL" rx="2.6" ry="1.3" fill="#E8FF9E"/><ellipse id="eyeR" rx="2.6" ry="1.3" fill="#E8FF9E"/></g>' +
+      '<path id="nose" fill="none" stroke="#3A424B" stroke-opacity=".7" stroke-width="1" stroke-linecap="round"/>' +
+      '<g id="armFr"></g>' +
+    '</g>';
+  const $ = id => sv.querySelector('#' + id), asc = $('asc');
+  const colors = RINGS.map(r => r[2]), ps = [], bps = [];
+  const sc = Math.min(W / 235, H / 540), cx = W / 2, cy = H * .43, Hc = { x: 2, y: -2 }, R = 58;
+  const finalR = Math.min(330, W * .82) / 2 - 15;
+  let t0 = null, last = null, raf = 0, ended = false, ringsAt = false, burst = false;
+  // stoffa: una molla segue il vento (l'opposto della velocità), così frena con l'inerzia
+  const cloth = { w: 0, v: 0 }, look = { x: 0, y: 0 };
+  let px = null, vel = 0;
+  const ease = x => 1 - Math.pow(1 - x, 3), clamp = x => Math.max(0, Math.min(1, x)), lerp = (a, b, x) => a + (b - a) * x;
+  const backOut = x => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const P = (x, y) => x.toFixed(1) + ' ' + y.toFixed(1);
+  // manica svasata con polsino ricamato
+  function sleeve(sx, sy, hx, hy, w0, w1) {
+    const dx = hx - sx, dy = hy - sy, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, ux = dx / L, uy = dy / L;
+    const mx = sx + dx * .5, my = sy + dy * .5 + 4, ex = hx - ux * 7, ey = hy - uy * 7;
+    const body = 'M' + P(sx + nx * w0, sy + ny * w0) + ' Q ' + P(mx + nx * (w0 + 4), my + ny * (w0 + 4)) + ' ' + P(ex + nx * w1, ey + ny * w1) +
+      ' L ' + P(ex + ux * 3 + nx * (w1 + 2), ey + uy * 3 + ny * (w1 + 2)) + ' L ' + P(ex + ux * 3 - nx * (w1 + 2), ey + uy * 3 - ny * (w1 + 2)) + ' L ' + P(ex - nx * w1, ey - ny * w1) +
+      ' Q ' + P(mx - nx * (w0 - 2), my - ny * (w0 - 2)) + ' ' + P(sx - nx * w0, sy - ny * w0) + ' Z';
+    const cuff = 'M' + P(ex + nx * (w1 + 1), ey + ny * (w1 + 1)) + ' L ' + P(ex - nx * (w1 + 1), ey - ny * (w1 + 1));
+    const fold = 'M' + P(sx + dx * .2 + nx * 2, sy + dy * .2 + ny * 2) + ' Q ' + P(mx + nx * 3, my + ny * 3) + ' ' + P(ex + nx * (w1 - 3), ey + ny * (w1 - 3));
+    return '<path d="' + body + '" fill="url(#sleeveG)" stroke="#CFF26B" stroke-opacity=".28" stroke-width="1"/><path d="' + fold + '" fill="none" stroke="#0E1114" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<path d="' + cuff + '" stroke="url(#trimP)" stroke-width="5" stroke-linecap="round"/>';
+  }
+  // mano con le dita: open = palmo aperto (sinistra al centro), point = indice e medio tesi (destra che disegna)
+  function hand(x, y, ang, pose, flip) {
+    const f = flip ? -1 : 1, rot = 'translate(' + P(x, y) + ') rotate(' + (ang * 180 / Math.PI).toFixed(1) + ') scale(1.3 ' + (1.3 * f) + ')';
+    const fingers = pose === 'point' ? [[-2.2, 9.5, 1.9], [.4, 10.5, 1.9], [2.6, 5, 1.7], [4.4, 4.2, 1.5]] : [[-3.2, 8.5, 1.8], [-1, 9.6, 1.9], [1.3, 9.2, 1.8], [3.5, 7.4, 1.6]];
+    let g = '<g transform="' + rot + '"><path d="M -4.6 -3 C -5.4 1.5 -4.6 5 -3.6 6.5 L 4.6 6.5 C 5.5 4 5.6 0 4.4 -3 Z" fill="url(#skinG)"/>';
+    fingers.forEach(([fx, len, w]) => { g += '<path d="M ' + P(fx, 5) + ' L ' + P(fx + (pose === 'open' ? fx * .12 : 0), 5 + len) + '" stroke="url(#skinG)" stroke-width="' + (w * 1.9) + '" stroke-linecap="round"/>'; });
+    g += '<path d="M -4.2 0 Q -9 2 -9.6 6.5" stroke="url(#skinG)" stroke-width="3.6" stroke-linecap="round" fill="none"/>';
+    g += '<path d="M -3 2.5 Q 0 3.5 3 2.5" stroke="#8E7A63" stroke-opacity=".6" stroke-width=".8" fill="none"/></g>';
+    return g;
+  }
+  const finish = () => {
+    if (ended) return; ended = true; cancelAnimationFrame(raf);
+    if (!ringsAt) ringsShow(splash);
+    box.classList.add('out'); setTimeout(() => { root.innerHTML = ''; }, 320);
+  };
+  box.addEventListener('click', () => { if (!ringsAt) { ringsAt = true; ringsShow(splash); } finish(); });
+  const glyph = (gx, gy, s, p, alpha, rot) => { // linee che si incrociano e formano la A di Askesis
+    if (alpha <= 0) return;
+    ctx.save(); ctx.translate(gx, gy); ctx.rotate(rot); ctx.strokeStyle = A; ctx.lineCap = 'round'; ctx.shadowColor = A; ctx.shadowBlur = 12;
+    const L = [[0, -1.35, -1.05, 1.05], [0, -1.35, 1.05, 1.05], [-1.45, .3, 1.45, .3], [-1.55, -.62, 1.55, 1.22], [1.55, -.62, -1.55, 1.22], [0, -1.8, 0, 1.65], [-1.2, -1.2, 1.2, -1.2]];
+    L.forEach((l, i) => {
+      const q = clamp(p * 1.7 - i * .11); if (q <= 0) return;
+      ctx.lineWidth = i < 3 ? 2.6 : 1.1; ctx.globalAlpha = alpha * (i < 3 ? 1 : .5);
+      ctx.beginPath(); ctx.moveTo(l[0] * s, l[1] * s); ctx.lineTo(lerp(l[0], l[2], q) * s, lerp(l[1], l[3], q) * s); ctx.stroke();
+    });
+    const q = clamp(p * 1.4 - .3); ctx.globalAlpha = alpha * .6; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, 1.6 * s, 0, Math.PI * 2 * q); ctx.stroke();
+    for (let i = 0; i < 36 * q; i++) { const a = i / 36 * Math.PI * 2, r1 = 1.66 * s, r2 = (i % 3 ? 1.76 : 1.9) * s; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); ctx.stroke(); }
+    for (let i = 0; i < 6 * q; i++) { const a = -Math.PI / 2 + i * Math.PI / 3, r = 2.12 * s; ctx.save(); ctx.translate(Math.cos(a) * r, Math.sin(a) * r); ctx.rotate(a + Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(-4.5, 3.5); ctx.lineTo(4.5, 3.5); ctx.closePath(); ctx.moveTo(-6, 6); ctx.lineTo(6, 6); ctx.stroke(); ctx.restore(); }
+    ctx.restore();
+  };
+  const frame = now => {
+    if (ended) return;
+    if (t0 == null) t0 = last = now;
+    const t = now - t0, dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now;
+    ctx.clearRect(0, 0, W, H); bctx.clearRect(0, 0, W, H);
+    // volo: arriva da destra, frena con un piccolo rimbalzo
+    const pf = clamp(t / 820), xb = backOut(pf);
+    let x = lerp(W + 190, cx, xb), y = cy - 60 * Math.sin(Math.PI * Math.min(1, pf * 1.05)) + Math.sin(t / 260) * 4 * clamp((t - 700) / 300);
+    vel = px == null ? 0 : (x - px) / dt; px = x;
+    // molla della stoffa
+    const target = clamp(-vel / 900) * 1.4 + Math.sin(t / 210) * .12;
+    cloth.v += ((target - cloth.w) * 120 - cloth.v * 11) * dt; cloth.w += cloth.v * dt;
+    const w = cloth.w, fl = Math.sin(t / 48) * (.25 + Math.min(1, Math.abs(w)) * .75), fl2 = Math.sin(t / 63 + 1.3);
+    let tilt = -18 * clamp(-vel / 1400) + (t > 820 ? 0 : 0) + w * 3, scale = sc * lerp(.86, 1, ease(pf)), op = 1;
+    if (t > 1620) { const q = ease(clamp((t - 1620) / 360)); y -= 30 * q; op = 1 - q; }
+    // il mantello dietro: lunghe code che si allungano col vento
+    const cw = w * 70, cy2 = 128 + fl * 3;
+    $('cape').setAttribute('d', 'M -34 -24 C -50 10 -58 60 ' + P(-62 + cw * .3, cy2 + 6) + ' C ' + P(-40 + cw * .6, cy2 + 14 + fl2 * 4) + ' ' + P(-6 + cw * .9, cy2 + 4) + ' ' + P(8 + cw, cy2 + 10 + fl * 6) +
+      ' C ' + P(30 + cw * 1.1, cy2 + 2 - fl2 * 5) + ' ' + P(54 + cw * 1.25, cy2 - 6 + fl * 5) + ' ' + P(70 + cw * 1.35, cy2 - 18 + fl2 * 6) + ' C ' + P(60 + cw * .8, 60) + ' 52 10 34 -24 C 14 -30 -14 -30 -34 -24 Z');
+    $('capeL').setAttribute('d', 'M ' + P(20 + cw * .5, 40) + ' C ' + P(40 + cw * .9, 80) + ' ' + P(55 + cw * 1.2, 100) + ' ' + P(70 + cw * 1.35, cy2 - 18 + fl2 * 6) + ' C ' + P(52 + cw * 1.2, cy2 - 4 + fl * 5) + ' ' + P(34 + cw, cy2) + ' ' + P(24 + cw * .9, cy2 - 4) + ' C ' + P(26 + cw * .7, 100) + ' ' + P(22 + cw * .5, 70) + ' ' + P(20 + cw * .5, 40) + ' Z');
+    $('capeF1').setAttribute('d', 'M -20 20 C ' + P(-24 + cw * .2, 70) + ' ' + P(-22 + cw * .5, 100) + ' ' + P(-18 + cw * .8, cy2 + 6));
+    $('capeF2').setAttribute('d', 'M 30 10 C ' + P(36 + cw * .6, 60) + ' ' + P(42 + cw * .9, 96) + ' ' + P(46 + cw * 1.1, cy2 - 2));
+    // tunica: si allarga in basso e ondeggia
+    const rw = w * 26, hy = 118 + fl * 2;
+    const hem = [[-48 + rw * .4, hy + 2], [-24 + rw * .6, hy + 7 + fl2 * 2], [0 + rw * .8, hy + 4], [24 + rw, hy + 8 - fl2 * 2], [50 + rw * 1.2, hy - 2 + fl * 3]];
+    $('robe').setAttribute('d', 'M -30 -26 C -36 10 -44 60 ' + P(hem[0][0], hem[0][1]) + ' Q ' + P(hem[1][0], hem[1][1] + 6) + ' ' + P(hem[2][0], hem[2][1]) + ' Q ' + P(hem[3][0], hem[3][1] + 6) + ' ' + P(hem[4][0], hem[4][1]) + ' C ' + P(44 + rw * .6, 60) + ' 36 10 30 -26 C 12 -32 -12 -32 -30 -26 Z');
+    $('hem').setAttribute('d', 'M ' + P(hem[0][0] + 1, hem[0][1] - 3) + ' Q ' + P(hem[1][0], hem[1][1] + 3) + ' ' + P(hem[2][0], hem[2][1] - 3) + ' Q ' + P(hem[3][0], hem[3][1] + 3) + ' ' + P(hem[4][0] - 1, hem[4][1] - 3));
+    $('inner').setAttribute('d', 'M -8 -10 C -12 30 ' + P(-14 + rw * .5, 80) + ' ' + P(-16 + rw * .7, hy + 4) + ' L ' + P(14 + rw * .9, hy + 5) + ' C ' + P(12 + rw * .6, 80) + ' 10 30 8 -10 Z');
+    $('band').setAttribute('d', 'M -3 26 C -4 60 ' + P(-4 + rw * .6, 90) + ' ' + P(-5 + rw * .75, hy + 3) + ' L ' + P(5 + rw * .85, hy + 3) + ' C ' + P(4 + rw * .6, 90) + ' 4 60 3 26 Z');
+    $('rf1').setAttribute('d', 'M -20 30 C -24 60 ' + P(-28 + rw * .5, 90) + ' ' + P(-32 + rw * .5, hy));
+    $('rf2').setAttribute('d', 'M 20 32 C 24 60 ' + P(28 + rw * .8, 92) + ' ' + P(34 + rw, hy - 2));
+    $('rh1').setAttribute('d', 'M -25 26 C -29 56 ' + P(-33 + rw * .4, 86) + ' ' + P(-37 + rw * .4, hy - 6));
+    $('rh2').setAttribute('d', 'M 16 36 C 19 64 ' + P(22 + rw * .7, 92) + ' ' + P(27 + rw * .9, hy - 6));
+    // stola: due strisce ricamate che scendono e svolazzano
+    const so = w * 18;
+    $('stoleL').setAttribute('d', 'M -16 -22 C -17 0 -16 22 -15 34 L ' + P(-17 + so * .6, 70 + fl * 2) + ' L ' + P(-13 + so * .7, 76 + fl * 2) + ' L ' + P(-7 + so * .7, 70 + fl * 2) + ' C -8 40 -8 0 -7 -22 Z');
+    $('stoleR').setAttribute('d', 'M 7 -22 C 8 0 8 22 8 34 L ' + P(7 + so, 72 - fl * 2) + ' L ' + P(12 + so * 1.05, 78 - fl * 2) + ' L ' + P(17 + so, 72 - fl * 2) + ' C 16 40 16 0 16 -22 Z');
+    $('sash').setAttribute('d', 'M -33 20 C -12 26 12 26 33 19 L 34 28 C 12 35 -12 35 -34 29 Z');
+    $('embC').setAttribute('cx', 0); $('embC').setAttribute('cy', 26);
+    $('embA').setAttribute('d', 'M 0 20.5 L -4.4 31 M 0 20.5 L 4.4 31 M -6 27.5 L 6 27.5');
+    // mantellina sulle spalle e cappuccio
+    const mw = w * 6;
+    $('mantle').setAttribute('d', 'M -40 -18 C -44 -2 ' + P(-40 + mw, 8) + ' ' + P(-30 + mw, 12) + ' C -14 18 14 18 ' + P(30 + mw, 12) + ' C ' + P(40 + mw, 8) + ' 44 -2 40 -18 C 26 -34 -26 -34 -40 -18 Z');
+    $('mantT').setAttribute('d', 'M ' + P(-38 + mw, 4) + ' C ' + P(-30 + mw, 13) + ' -14 17 0 17 C 14 17 ' + P(30 + mw, 13) + ' ' + P(38 + mw, 4));
+    // la testa segue la mano destra durante il gesto
+    const hdx = look.x * .08, hdy = look.y * .05;
+    $('hood').setAttribute('d', 'M ' + P(hdx, -100 + hdy) + ' C ' + P(12 + hdx, -96) + ' ' + P(32 + hdx, -76) + ' ' + P(34 + hdx * .6, -46) + ' C 36 -32 28 -22 0 -20 C -28 -22 -36 -32 ' + P(-34 + hdx * .6, -46) + ' C ' + P(-32 + hdx, -76) + ' ' + P(-12 + hdx, -96) + ' ' + P(hdx, -100 + hdy) + ' Z');
+    $('hoodIn').setAttribute('d', 'M ' + P(hdx, -84 + hdy) + ' C ' + P(16 + hdx, -80 + hdy) + ' ' + P(24 + hdx, -58 + hdy) + ' ' + P(22 + hdx, -40 + hdy) + ' C ' + P(16 + hdx, -30 + hdy) + ' ' + P(-16 + hdx, -30 + hdy) + ' ' + P(-22 + hdx, -40 + hdy) + ' C ' + P(-24 + hdx, -58 + hdy) + ' ' + P(-16 + hdx, -80 + hdy) + ' ' + P(hdx, -84 + hdy) + ' Z');
+    $('face').setAttribute('d', 'M ' + P(hdx, -78 + hdy) + ' C ' + P(13 + hdx, -74 + hdy) + ' ' + P(18 + hdx, -56 + hdy) + ' ' + P(16 + hdx, -42 + hdy) + ' C ' + P(10 + hdx, -34 + hdy) + ' ' + P(-10 + hdx, -34 + hdy) + ' ' + P(-16 + hdx, -42 + hdy) + ' C ' + P(-18 + hdx, -56 + hdy) + ' ' + P(-13 + hdx, -74 + hdy) + ' ' + P(hdx, -78 + hdy) + ' Z');
+    $('hoodRim').setAttribute('d', 'M ' + P(-22 + hdx, -40 + hdy) + ' C ' + P(-24 + hdx, -58 + hdy) + ' ' + P(-16 + hdx, -80 + hdy) + ' ' + P(hdx, -84 + hdy) + ' C ' + P(16 + hdx, -80 + hdy) + ' ' + P(24 + hdx, -58 + hdy) + ' ' + P(22 + hdx, -40 + hdy));
+    $('hoodSeam').setAttribute('d', 'M ' + P(hdx, -100 + hdy) + ' C ' + P(hdx * .6, -94) + ' ' + P(2 + hdx * .4, -90) + ' ' + P(1 + hdx * .5, -86 + hdy));
+    const blink = (t > 560 && t < 640) || (t > 1480 && t < 1540) ? .15 : 1, eyY = -56 + hdy + look.y * .03;
+    $('eyeL').setAttribute('cx', -6.5 + hdx * 1.4 + look.x * .02); $('eyeL').setAttribute('cy', eyY); $('eyeL').setAttribute('ry', 1.4 * blink);
+    $('eyeR').setAttribute('cx', 6.5 + hdx * 1.4 + look.x * .02); $('eyeR').setAttribute('cy', eyY); $('eyeR').setAttribute('ry', 1.4 * blink);
+    $('nose').setAttribute('d', 'M ' + P(1 + hdx * 1.5, -52 + hdy) + ' Q ' + P(3 + hdx * 1.5, -47 + hdy) + ' ' + P(hdx * 1.5, -45 + hdy));
+    // braccia: in volo indietro col vento, poi la sinistra al centro (palmo aperto) e la destra che gira intorno
+    const s0 = ease(clamp((t - 720) / 280)), g = clamp((t - 1000) / 580), angle = -Math.PI / 2 + Math.PI * 2 * (g * g * (3 - 2 * g));
+    const shL = { x: 26, y: -16 }, shR = { x: -26, y: -16 };
+    let hL = { x: lerp(40 + w * 14, Hc.x + 4, s0), y: lerp(40 + fl * 3, Hc.y + 2, s0) }, hR = { x: lerp(-34 + w * 24, Hc.x, s0), y: lerp(44 - fl * 3, Hc.y - R, s0) };
+    if (t > 1000) hR = { x: Hc.x + Math.cos(angle) * R, y: Hc.y + Math.sin(angle) * R };
+    if (t > 1600) { const q = ease(clamp((t - 1600) / 320)); hR = { x: lerp(hR.x, -60, q), y: lerp(hR.y, -10, q) }; hL = { x: lerp(hL.x, 60, q), y: lerp(hL.y, -10, q) }; }
+    look.x += ((hR.x - look.x) * 8) * dt; look.y += ((hR.y + 40 - look.y) * 8) * dt;
+    const aL = Math.atan2(hL.y - shL.y, hL.x - shL.x) - Math.PI / 2, aR = Math.atan2(hR.y - shR.y, hR.x - shR.x) - Math.PI / 2;
+    const armL = sleeve(shL.x, shL.y, hL.x, hL.y, 11, 10) + hand(hL.x, hL.y, s0 > .6 ? 0 : aL, 'open', true);
+    const armR = sleeve(shR.x, shR.y, hR.x, hR.y, 11.5, 10.5) + hand(hR.x, hR.y, t > 1000 ? angle + Math.PI : aR, 'point', false);
+    // durante il gesto la mano sinistra viene davanti, al centro; la destra le gira intorno, davanti o dietro secondo il lato
+    if (s0 > .3) { const front = t < 1000 || Math.sin(angle) > -.2; $('armBk').innerHTML = ''; $('armFr').innerHTML = front ? armL + armR : armR + armL; }
+    else { $('armBk').innerHTML = armL; $('armFr').innerHTML = armR; }
+    asc.setAttribute('transform', 'translate(' + P(x, y) + ') rotate(' + tilt.toFixed(2) + ') scale(' + scale.toFixed(3) + ')'); asc.setAttribute('opacity', op.toFixed(2));
+    const fl0 = $('floor'); fl0.setAttribute('cx', x); fl0.setAttribute('cy', y + 150 * scale); fl0.setAttribute('opacity', (clamp((t - 600) / 400) * op * (.8 + .2 * Math.sin(t / 180))).toFixed(2));
+    const toS = p => { const r = tilt * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return { x: x + (p.x * c - p.y * s) * scale, y: y + (p.x * s + p.y * c) * scale }; };
+    const HS = toS(Hc), RS = R * scale;
+    // linee di velocità e scia di brillantini (dietro la figura)
+    if (t < 900) {
+      const sp = clamp(-vel / 1800);
+      bctx.save(); bctx.lineCap = 'round';
+      for (let i = 0; i < 9; i++) { const yy = y + (i - 4) * 26 * scale + Math.sin(i * 7.3) * 10, xx = x + 60 * scale + (i % 3) * 30, len = (120 + (i % 4) * 60) * sp; const gr = bctx.createLinearGradient(xx, 0, xx + len, 0); gr.addColorStop(0, 'rgba(207,242,107,.45)'); gr.addColorStop(1, 'rgba(207,242,107,0)'); bctx.strokeStyle = gr; bctx.lineWidth = 1.4 + (i % 2); bctx.beginPath(); bctx.moveTo(xx, yy); bctx.lineTo(xx + len, yy); bctx.stroke(); }
+      bctx.restore();
+      for (let i = 0; i < 9; i++) { const b = toS({ x: rnd(20, 80) + w * 40, y: rnd(-70, 130) }); bps.push({ x: b.x, y: b.y, vx: rnd(30, 180), vy: rnd(-25, 25), drag: .95, life: rnd(.5, 1), size: rnd(1.2, 3.4), color: Math.random() < .65 ? A : '#FFFFFF', tw: true, star: Math.random() < .15 }); }
+    }
+    // brillantini che cadono dall'orlo mentre fluttua
+    if (t > 700 && t < 1700 && Math.random() < .7) { const b = toS({ x: rnd(-46, 50), y: 120 }); bps.push({ x: b.x, y: b.y, vx: rnd(-10, 10), vy: rnd(10, 40), drag: .97, life: rnd(.6, 1.1), size: rnd(.8, 2), color: A, tw: true }); }
+    FX.step(bps, bctx, dt);
+    // i segni e i cerchi, davanti
+    const gp = clamp((t - 960) / 440), ga = t < 1500 ? 1 : 1 - clamp((t - 1500) / 260);
+    if (t > 960) glyph(HS.x, HS.y, RS * .66, gp, ga, (t - 960) / 2400);
+    if (t > 1000) {
+      const ex = t > 1580 ? ease(clamp((t - 1580) / 420)) : 0, base = RS + 10, k = lerp(1, finalR / base, ex), cyy = lerp(HS.y, H * .42, ex), cxx = lerp(HS.x, cx, ex);
+      colors.forEach((col, i) => {
+        const pr = clamp(g * 1.06 - i * .07), rr = (base - i * 15 * scale) * k; if (pr <= 0 || rr <= 0) return;
+        ctx.save(); ctx.globalAlpha = 1 - ex * .9; ctx.strokeStyle = col; ctx.lineWidth = (7 + ex * 15) * (1 - i * .08); ctx.lineCap = 'round'; ctx.shadowColor = col; ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.arc(cxx, cyy, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pr); ctx.stroke(); ctx.restore();
+      });
+      if (g < 1) { const hs = toS(hR); for (let i = 0; i < 6; i++) ps.push({ x: hs.x, y: hs.y, vx: -Math.sin(angle) * rnd(60, 180) + rnd(-40, 40), vy: Math.cos(angle) * rnd(60, 180) + rnd(-40, 40), g: 60, life: rnd(.3, .75), size: rnd(1, 2.8), color: colors[i % 3], tw: true, star: i === 0 && Math.random() < .3 }); }
+      if (g > 0 && g < 1) { const hl = toS(hL); ps.push({ x: hl.x + rnd(-6, 6), y: hl.y + rnd(-6, 6), vx: rnd(-20, 20), vy: rnd(-40, -10), life: rnd(.3, .6), size: rnd(2, 4), color: A, tw: true }); }
+    }
+    if (t > 1580 && !burst) { burst = true; for (let i = 0; i < 110; i++) { const a = rnd(0, Math.PI * 2), v = rnd(80, 460); ps.push({ x: HS.x, y: HS.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: .93, g: 30, life: rnd(.5, 1.1), size: rnd(1.2, 3.4), color: i % 4 ? colors[i % 3] : '#FFFFFF', tw: true, star: i % 9 === 0 }); } }
+    // si dissolve in particelle
+    if (t > 1620 && op > .05) for (let i = 0; i < 10; i++) { const b = toS({ x: rnd(-45, 50), y: rnd(-100, 120) }); ps.push({ x: b.x, y: b.y, vx: rnd(-30, 30), vy: rnd(-90, -20), drag: .96, life: rnd(.4, .8), size: rnd(1, 2.4), color: Math.random() < .5 ? A : '#9AA4AE', tw: true }); }
+    FX.step(ps, ctx, dt);
+    if (t > 1720 && !ringsAt) { ringsAt = true; ringsShow(splash); }
+    if (t >= ASC.T) return finish();
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+}
+
+/* un cerchio completo gira per 3 secondi con le comete luminose */
+function ringsCelebrate(sc) {
+  const d = ringData(), full = d.map((r, i) => r.pct >= 1 ? i : -1).filter(i => i >= 0);
+  if (!full.length || fxReduce()) return;
+  const wrap = sc.querySelector('.rwrap'); if (!wrap) return;
+  const S = FX.canvas(wrap), ctx = S.ctx, W = S.w, ps = [], size = 340, k = W / size, c = W / 2, sw = 30, gap = 7;
+  const svgEl = wrap.querySelector('.rspin svg'); if (!svgEl) return;
+  // un tratto chiaro sopra ogni cerchio completo: è quello che si vede girare
+  const NS = 'http://www.w3.org/2000/svg', hl = full.map(i => {
+    const rad = size / 2 - sw / 2 - i * (sw + gap), C = 2 * Math.PI * rad, el = document.createElementNS(NS, 'circle');
+    el.setAttribute('cx', 170); el.setAttribute('cy', 170); el.setAttribute('r', rad); el.setAttribute('fill', 'none'); el.setAttribute('stroke', '#FFFFFF'); el.setAttribute('stroke-opacity', '.55');
+    el.setAttribute('stroke-width', sw * .45); el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-dasharray', (C * .16).toFixed(1) + ' ' + C.toFixed(1)); el.style.filter = 'drop-shadow(0 0 8px #fff)';
+    svgEl.appendChild(el); return { i, el, rad, C };
+  });
+  wrap.classList.add('rfull');
+  const T = 3000; let t0 = null, last = null;
+  const step = now => {
+    if (!sc.isConnected) return;
+    if (t0 == null) t0 = last = now;
+    const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now;
+    ctx.clearRect(0, 0, W, W);
+    const fade = t < T - 500 ? 1 : Math.max(0, (T - t) / 500), turns = t / 1000 * 1.25;
+    hl.forEach(({ i, el, rad, C }, j) => {
+      const a = turns * Math.PI * 2 * (j % 2 ? -1 : 1) + j;
+      el.setAttribute('transform', 'rotate(' + (a * 180 / Math.PI - 90) + ' 170 170)'); el.setAttribute('stroke-opacity', (.55 * fade).toFixed(2));
+      for (let n = 0; n < 2; n++) {
+        const aa = a + n * Math.PI, hx = c + Math.cos(aa) * rad * k, hy = c + Math.sin(aa) * rad * k, dir = j % 2 ? -1 : 1;
+        for (let m = 0; m < 3 * fade; m++) ps.push({ x: hx + rnd(-4, 4), y: hy + rnd(-4, 4), vx: -Math.sin(aa) * dir * rnd(20, 90) + Math.cos(aa) * rnd(10, 70), vy: Math.cos(aa) * dir * rnd(20, 90) + Math.sin(aa) * rnd(10, 70), g: 20, life: rnd(.35, .8), size: rnd(1, 2.8), color: Math.random() < .6 ? RINGS[i][2] : '#FFFFFF', tw: true, star: Math.random() < .06 });
+      }
+    });
+    FX.step(ps, ctx, dt);
+    if (t < T || ps.length) requestAnimationFrame(step); else { hl.forEach(h => h.el.remove()); wrap.classList.remove('rfull'); }
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------- fuochi d'artificio: allenamento programmato finito, parte o materia finita ---------- */
+function celebrate(title, sub) {
+  const root = document.getElementById('fx-root'); if (!root) return;
+  root.innerHTML = '<div class="cele" role="status" aria-live="polite"><div class="celecard"><b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div></div>';
+  const box = root.firstChild;
+  if (fxReduce()) { setTimeout(() => { if (box.isConnected) root.innerHTML = ''; }, 2600); return; }
+  const S = FX.canvas(box), ctx = S.ctx, W = S.w, H = S.h, ps = [], rockets = [], pal = RINGS.map(r => r[2]).concat(['#FFFFFF', '#FFD86B']);
+  const T = 3600; let t0 = null, last = null, nextR = 0, fired = 0;
+  const step = now => {
+    if (!box.isConnected) return;
+    if (t0 == null) t0 = last = now;
+    const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now;
+    ctx.clearRect(0, 0, W, H);
+    if (t > nextR && fired < 9 && t < 2400) {
+      fired++; nextR = t + rnd(160, 320);
+      const x = rnd(W * .12, W * .88);
+      rockets.push({ x, y: H + 10, vx: rnd(-40, 40), vy: -rnd(H * .9, H * 1.25), col: pal[Math.floor(rnd(0, pal.length))], top: rnd(H * .18, H * .45) });
+    }
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i]; r.vy += 380 * dt; r.x += r.vx * dt; r.y += r.vy * dt;
+      for (let m = 0; m < 3; m++) ps.push({ x: r.x + rnd(-1.5, 1.5), y: r.y + rnd(0, 6), vx: rnd(-15, 15), vy: rnd(20, 70), g: 40, life: rnd(.25, .55), size: rnd(1, 2.2), color: '#FFE3A8', tw: true });
+      if (r.y <= r.top || r.vy >= -60) {
+        rockets.splice(i, 1);
+        const n = Math.round(rnd(60, 90)), ring = Math.random() < .35, c2 = pal[Math.floor(rnd(0, pal.length))];
+        for (let m = 0; m < n; m++) { const a = m / n * Math.PI * 2 + rnd(-.05, .05), v = ring ? rnd(190, 215) : rnd(40, 240); ps.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: .955, g: 70, life: rnd(1, 1.7), size: rnd(1.4, 3), color: m % 3 ? r.col : c2, tw: Math.random() < .5, star: m % 14 === 0 }); }
+        for (let m = 0; m < 18; m++) ps.push({ x: r.x, y: r.y, vx: rnd(-30, 30), vy: rnd(-30, 30), drag: .9, life: rnd(.2, .4), size: rnd(4, 7), color: '#FFFFFF' });
+      }
+    }
+    FX.step(ps, ctx, dt);
+    if (t > T - 450) box.classList.add('out');
+    if (t < T) requestAnimationFrame(step); else root.innerHTML = '';
+  };
+  requestAnimationFrame(step);
+}
+/* quali traguardi ci sono adesso; quelli nuovi si festeggiano una volta sola */
+function celeKeys() {
+  const t = today(), out = [];
+  const tp = plannedFor(t, 'allenamento'), names = [].concat(...tp.map(p => p.exercises || []));
+  if (names.length) { const w = db.workouts[t], ex = w ? w.exercises.filter(e => e.sets.length) : []; if (names.every(n => exDone(ex, n))) out.push(['wk:' + t, 'Bell\'allenamento!', 'Hai finito ' + tp.map(p => p.title).join(' e ') + ' in programma oggi']); }
+  db.subjects.forEach(s => {
+    (s.parts || []).forEach(pt => { if (pt.total > 0 && pt.read >= pt.total) out.push(['pt:' + pt.id, pt.name + ' finito!', 'Bel lavoro su ' + s.name]); });
+    if (isDone(s)) out.push(['sj:' + s.id, s.name + ' completata!', 'Hai finito tutta la materia']);
+  });
+  return out;
+}
+function celeCheck(silent) {
+  const ks = celeKeys();
+  if (!db.cele) { db.cele = {}; silent = true; }
+  const fresh = ks.filter(k => !db.cele[k[0]]);
+  if (!fresh.length) return;
+  fresh.forEach(k => (db.cele[k[0]] = today()));
+  // tengo solo i traguardi degli ultimi 60 giorni per gli allenamenti
+  Object.keys(db.cele).forEach(k => { if (k.startsWith('wk:') && k.slice(3) < shift(today(), -60)) delete db.cele[k]; });
+  save();
+  if (silent) return;
+  const k = fresh.find(x => x[0].startsWith('sj:')) || fresh.find(x => x[0].startsWith('wk:')) || fresh[0];
+  celebrate(k[1], k[2]);
+}
+
+/* ---------- timer di studio: 45 minuti regolabili, poi 5 di pausa ----------
+   Funziona con l'ora di fine: se chiudi l'app e torni, il tempo è giusto. */
+const STM = { iv: null, lock: null };
+const stDB = () => (db.stimer = db.stimer || { study: 45 * 60, brk: 5 * 60, phase: 'study', state: 'idle', end: null, left: null, log: {} });
+const stDur = ph => { const S = stDB(); return ph === 'brk' ? S.brk : S.study; };
+function stLeft() { const S = stDB(); return S.state === 'run' ? Math.max(0, Math.ceil((S.end - Date.now()) / 1000)) : S.state === 'pause' ? S.left : S.state === 'done' ? 0 : stDur(S.phase); }
+function stAdvance() { // se il tempo è finito mentre l'app era chiusa, passo alla fase giusta
+  const S = stDB(); let changed = false;
+  while (S.state === 'run' && Date.now() >= S.end) {
+    changed = true;
+    if (S.phase === 'study') { const k = today(); S.log[k] = (S.log[k] || 0) + 1; S.studied = (S.studied || 0); S.phase = 'brk'; S.end = S.end + S.brk * 1000; S.justEnded = 'study'; }
+    else { S.phase = 'study'; S.state = 'done'; S.end = null; S.justEnded = 'brk'; }
+  }
+  if (changed) { save(); if (S.justEnded) { beep(); const sc = document.querySelector('.stscreen'); if (sc) { sc.classList.remove('flash'); void sc.offsetWidth; sc.classList.add('flash'); } S.justEnded = null; } }
+  return changed;
+}
+async function stWake(on) {
+  try {
+    if (on && 'wakeLock' in navigator && !STM.lock) { STM.lock = await navigator.wakeLock.request('screen'); STM.lock.addEventListener('release', () => (STM.lock = null)); }
+    if (!on && STM.lock) { await STM.lock.release(); STM.lock = null; }
+  } catch (e) { STM.lock = null; }
+}
+function stTick() {
+  stAdvance(); const S = stDB();
+  const b = document.getElementById('stbtn'); if (b) b.outerHTML = stButton();
+  const sc = document.querySelector('.stscreen'); if (sc) stPaint(sc);
+  if (S.state !== 'run' && STM.iv) { clearInterval(STM.iv); STM.iv = null; }
+}
+function stStartTicker() { if (!STM.iv) STM.iv = setInterval(stTick, 250); }
+function stButton() {
+  const S = stDB(), on = S.state === 'run' || S.state === 'pause', n = (S.log[today()] || 0);
+  const lab = on ? (S.phase === 'brk' ? 'Pausa' : 'Studio') + (S.state === 'pause' ? ' in pausa' : ' in corso') + ' · ' + mmss(stLeft()) : S.state === 'done' ? 'Pausa finita · nuova sessione' : 'Timer di studio · ' + Math.round(S.study / 60) + ' min';
+  return '<button id="stbtn" class="stbtn' + (on ? ' on' : '') + (S.phase === 'brk' && on ? ' brk' : '') + '" data-a="stOpen">' +
+    '<span class="sti">' + svg('timer', 22, 2) + '</span><span class="col" style="gap:2px;align-items:flex-start"><b>' + lab + '</b><span>' + (n ? n + pl(n, ' sessione', ' sessioni') + ' oggi' : 'Concentrati, poi ' + Math.round(S.brk / 60) + ' minuti di pausa') + '</span></span></button>';
+}
+function stOpen() {
+  const root = document.getElementById('stimer-root');
+  root.innerHTML = '<div class="stscreen" role="dialog" aria-modal="true" aria-label="Timer di studio">' +
+    '<div class="row" style="width:100%"><span class="eyebrow" id="st_ph">Studio</span><button class="icon-btn" data-st="close" aria-label="Chiudi: il timer continua">' + svg('x', 20, 2) + '</button></div>' +
+    '<div class="stdial"><svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="132" fill="none" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="16"/><circle id="st_arc" cx="150" cy="150" r="132" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="829.4" transform="rotate(-90 150 150)"/></svg>' +
+    '<div class="stmid"><b id="st_time" aria-live="off">45:00</b><span class="muted" id="st_sub"></span></div></div>' +
+    '<div class="stadj" role="group" aria-label="Regola il tempo"><button data-st="adj" data-v="-60">−1 min</button><button data-st="adj" data-v="-30">−30 s</button><button data-st="adj" data-v="30">+30 s</button><button data-st="adj" data-v="60">+1 min</button></div>' +
+    '<div class="stmain" id="st_main"></div><div class="muted" id="st_foot" style="text-align:center;line-height:1.5"></div></div>';
+  const sc = root.firstChild;
+  sc.addEventListener('click', stClick);
+  stPaint(sc); stStartTicker();
+}
+function stPaint(sc) {
+  const S = stDB(), left = stLeft(), brk = S.phase === 'brk', tot = S.state === 'idle' || S.state === 'done' ? stDur(S.phase) : Math.max(left, S.total || stDur(S.phase));
+  sc.classList.toggle('brk', brk);
+  sc.querySelector('#st_ph').textContent = S.state === 'done' ? 'Sessione finita' : brk ? 'Pausa' : 'Studio';
+  sc.querySelector('#st_time').textContent = mmss(left);
+  const arc = sc.querySelector('#st_arc'), f = S.state === 'idle' ? 1 : S.state === 'done' ? 0 : left / tot;
+  arc.setAttribute('stroke', brk ? '#CFF26B' : '#7FA8FF'); arc.setAttribute('stroke-dashoffset', (829.4 * (1 - f)).toFixed(1));
+  sc.querySelector('#st_sub').textContent = S.state === 'run' ? (brk ? 'Riposati' : 'Concentrato') : S.state === 'pause' ? 'In pausa' : S.state === 'done' ? 'Pronto per un\'altra?' : brk ? 'Durata della pausa' : 'Durata dello studio';
+  const main = S.state === 'run' ? '<button class="pill wide" data-st="pause">' + svg('pause', 18, 2.4) + 'Pausa</button>' :
+    S.state === 'pause' ? '<button class="pill wide" data-st="resume">' + svg('play', 18, 2.4) + 'Riprendi</button>' :
+    S.state === 'done' ? '<button class="pill wide" data-st="start">' + svg('play', 18, 2.4) + 'Nuova sessione</button>' :
+    '<button class="pill wide" data-st="start">' + svg('play', 18, 2.4) + (brk ? 'Inizia la pausa' : 'Inizia a studiare') + '</button>';
+  const sec = S.state === 'run' || S.state === 'pause' ? '<div class="row" style="gap:10px"><button class="pill outline wide" data-st="stop">' + svg('stop', 16, 2.4) + 'Ferma</button><button class="pill outline wide" data-st="skip">' + (brk ? 'Salta la pausa' : 'Vai alla pausa') + '</button></div>' : '';
+  const m = sc.querySelector('#st_main'), html = main + sec; if (m.dataset.h !== html) { m.innerHTML = html; m.dataset.h = html; }
+  const n = S.log[today()] || 0;
+  sc.querySelector('#st_foot').textContent = (n ? n + pl(n, ' sessione', ' sessioni') + ' oggi · ' : '') + Math.round(S.study / 60) + ' min di studio, ' + Math.round(S.brk / 60) + ' di pausa. ' + (S.state === 'run' ? 'Lo schermo resta acceso; se chiudi l\'app il tempo continua.' : '');
+}
+function stClick(e) {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  const S = stDB(), a = b.dataset.st, sc = document.querySelector('.stscreen');
+  if (a === 'close') { document.getElementById('stimer-root').innerHTML = ''; render(); return; }
+  if (a === 'adj') {
+    const v = +b.dataset.v;
+    if (S.state === 'run') { S.end = Math.max(Date.now() + 1000, S.end + v * 1000); S.total = Math.max(S.total || 0, stLeft()); }
+    else if (S.state === 'pause') { S.left = Math.max(1, S.left + v); S.total = Math.max(S.total || 0, S.left); }
+    else { const k = S.phase === 'brk' ? 'brk' : 'study', min = k === 'brk' ? 30 : 60; S[k] = Math.max(min, Math.min(180 * 60, S[k] + v)); }
+  }
+  else if (a === 'start') { if (S.state === 'done') S.phase = 'study'; S.state = 'run'; S.total = stDur(S.phase); S.end = Date.now() + S.total * 1000; stWake(true); stStartTicker(); try { TM.ac = TM.ac || new (window.AudioContext || window.webkitAudioContext)(); TM.ac.resume && TM.ac.resume(); } catch (x) {} }
+  else if (a === 'pause') { S.left = stLeft(); S.state = 'pause'; S.end = null; stWake(false); }
+  else if (a === 'resume') { S.state = 'run'; S.end = Date.now() + S.left * 1000; stWake(true); stStartTicker(); }
+  else if (a === 'stop') { S.state = 'idle'; S.phase = 'study'; S.end = null; S.left = null; stWake(false); }
+  else if (a === 'skip') {
+    if (S.phase === 'study') { const k = today(); S.log[k] = (S.log[k] || 0) + 1; S.phase = 'brk'; S.state = 'run'; S.total = S.brk; S.end = Date.now() + S.brk * 1000; }
+    else { S.phase = 'study'; S.state = 'idle'; S.end = null; stWake(false); }
+  }
+  save(); if (sc) stPaint(sc);
 }
 
 /* ---------- scheda settimanale ----------
@@ -2252,23 +2779,19 @@ function planBlockSheet(d, id, cat) {
 /* ---------- studio delle date di fine, giorno per giorno ----------
    Le pagine al giorno delle materie con una data di fine compaiono da sole nel calendario.
    Per una materia divisa in parti, indico la parte che, seguendo l'ordine, tocca quel giorno. */
-function partChain(s) {
-  const P = subjPace(s), out = []; if (!P) return out; let cur = P.from;
-  (s.parts || []).forEach(pt => { const left = Math.max(0, pt.total - pt.read); if (!left) return; const st = pt.start && pt.start > cur ? pt.start : cur, end = finishDay(left, P.per, P.studyDays, st).k; out.push({ pt, st, end }); cur = shift(end, 1); });
-  return out;
-}
 function studyAuto(k) {
   if (k < today() || isSkip(k)) return [];
   const sp = plannedFor(k, 'studio'), out = [];
   db.subjects.forEach(s => {
     if (isDone(s) || !s.due || sp.some(e => e.subjectId === s.id)) return;
     const d = dueInfo(s); if (!d || !d.per || k < d.from || k > s.due) return;
-    const c = partChain(s).find(x => k >= x.st && k <= x.end);
-    out.push({ s, per: d.per, part: c ? c.pt : null });
+    const sim = studySim(s), L = sim && sim.days[k];
+    const pts = L ? L.map(x => x.g.pt).filter(Boolean) : [];
+    out.push({ s, per: d.per, part: pts[0] || null, parts: pts, target: L ? fmtTarget(s, L) : '' });
   });
   return out;
 }
-const autoName = a => a.s.name + (a.part ? ' · ' + a.part.name : '');
+const autoName = a => a.s.name + (a.parts && a.parts.length ? ' · ' + a.parts.map(p => p.name).join(' → ') : '');
 
 /* ---------- obiettivi ---------- */
 const goalsDB = () => (db.goals = db.goals || { weekPages: null, weekStudyDays: null, weekWorkouts: null, ex: [] });
@@ -2378,6 +2901,7 @@ function render() {
   }
   document.querySelector('#tabs .in').innerHTML = TABS.map(([id, l, ic]) =>
     '<button class="tab" data-a="tab" data-t="' + id + '"' + (ui.tab === id ? ' aria-current="page"' : '') + '>' + svg(ic, 24) + l + '</button>').join('');
+  clearTimeout(render.ct); render.ct = setTimeout(() => celeCheck(false), 420);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || !A[b.dataset.a]) return; A[b.dataset.a](b.dataset);
@@ -2397,7 +2921,8 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 render();
-ringsShow(true);
+introShow(true);
+if (stDB().state === 'run') stStartTicker();
 setTimeout(loadBrands, 400);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
