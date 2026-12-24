@@ -166,6 +166,31 @@ section.tap{cursor:pointer}
 .stepb{width:64px;height:64px;border-radius:32px;border:1px solid var(--line2);background:#1F2226;color:var(--text);font-size:32px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
 .stepb:active{background:#2A2E33}.stepb:disabled{opacity:.35}
 .icon-btn.mic{color:var(--acc)}
+.tiles{position:relative;row-gap:22px}
+/* incavo tondo nell'angolo di ogni riquadro verso il centro, e spazio libero lì vicino */
+.tiles .tile:nth-child(2){padding-bottom:46px;-webkit-mask:radial-gradient(circle 53px at calc(100% + 6px) calc(100% + 11px),transparent 52px,#000 53px);mask:radial-gradient(circle 53px at calc(100% + 6px) calc(100% + 11px),transparent 52px,#000 53px)}
+.tiles .tile:nth-child(3){padding-bottom:46px;-webkit-mask:radial-gradient(circle 53px at -6px calc(100% + 11px),transparent 52px,#000 53px);mask:radial-gradient(circle 53px at -6px calc(100% + 11px),transparent 52px,#000 53px)}
+.tiles .tile:nth-child(4){padding-top:46px;-webkit-mask:radial-gradient(circle 53px at calc(100% + 6px) -11px,transparent 52px,#000 53px);mask:radial-gradient(circle 53px at calc(100% + 6px) -11px,transparent 52px,#000 53px)}
+.tiles .tile:nth-child(5){padding-top:46px;-webkit-mask:radial-gradient(circle 53px at -6px -11px,transparent 52px,#000 53px);mask:radial-gradient(circle 53px at -6px -11px,transparent 52px,#000 53px)}
+.finhub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:92px;height:92px;border-radius:46px;border:0;padding:0;background:none;cursor:pointer;color:var(--text);transition:transform .15s}
+.finhub:active{transform:translate(-50%,-50%) scale(.94)}
+.fhring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 210deg,#CFF26B,#7FE0B0,#7FA8FF,#CFF26B 70%,#E8FFB0 85%,#CFF26B);box-shadow:0 0 18px rgba(207,242,107,.35),0 8px 22px rgba(0,0,0,.55)}
+.fhin{position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#2B3123 0%,#181B15 55%,#101210 100%);box-shadow:inset 0 0 0 1px rgba(207,242,107,.25),inset 0 -6px 14px rgba(0,0,0,.5),inset 0 4px 10px rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.fhl{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.fhn{font-size:17px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:2px;line-height:1.1}.fhn.sm{font-size:14px}
+.fhn i{font-style:normal;font-size:12px;color:var(--acc);font-weight:700}.fhn.neg{color:#FF8A7A}
+.fhe{width:34px;height:34px;color:var(--acc);filter:drop-shadow(0 0 6px rgba(207,242,107,.45))}
+.fincard{gap:14px}
+.finbal{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:none;border:0;padding:0;color:var(--text);text-align:left;cursor:pointer;font:inherit;width:100%}
+.finbal .lbl{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.finbal b{font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.finsum{display:grid;grid-template-columns:1fr 1fr;gap:10px}.finsum>div{display:flex;flex-direction:column;gap:2px;background:#1A1C20;border-radius:14px;padding:10px 12px}
+.finsum b{font-size:18px;font-variant-numeric:tabular-nums}
+.pos{color:var(--acc)}.neg{color:#FF8A7A}
+.finday{margin-top:6px}
+.finrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.finrow b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}.finrow .col b{white-space:normal}
+#tabs .tab{min-width:0;flex:1}
 .target{display:flex;gap:8px;align-items:flex-start;color:var(--acc);font-weight:600;font-size:14px;line-height:1.4;margin-top:2px}.target svg{flex-shrink:0;margin-top:2px}
 .pnum{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;border:1.5px solid var(--acc);color:var(--acc);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;flex-shrink:0}
 .fabedit{position:fixed;left:16px;bottom:calc(max(4px, env(safe-area-inset-bottom) - 16px) + 72px);z-index:11;width:56px;height:56px;border-radius:28px;border:1px solid var(--line2);background:#1F2226;color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.45)}
@@ -225,7 +250,7 @@ section.tap{cursor:pointer}
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 32;
+const APP_VERSION = 35;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -281,6 +306,7 @@ const P = {
   pause: '<path d="M8 5v14M16 5v14"/>',
   stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
+  euro: '<path d="M17.5 6.3A7.2 7.2 0 1 0 17.5 17.7"/><path d="M4.5 10.2h9M4.5 13.8h9"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
   study: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -1281,6 +1307,15 @@ const A = {
   goTrainToday: () => { ui.day = ui.homeDay; ui.open = null; A.tab({ t: 'allenamento', keepDay: true }); },
   goFood: () => { ui.day = ui.homeDay; A.tab({ t: 'nutrizione', keepDay: true }); },
   goHome: () => A.tab({ t: 'home' }),
+  goFin: () => A.tab({ t: 'finanza' }),
+  finTab: d => { ui.finTab = d.v; render(); },
+  finTx: d => { const F = finDB(); if (d.id) { const t = F.tx.find(x => x.id === d.id); if (t) finTxSheet(t.type, t); } else finTxSheet(d.v); },
+  finPot: d => { const F = finDB(); finPotSheet(d.id ? F.pots.find(x => x.id === d.id) : null); },
+  finStart: () => {
+    const F = finDB(), cur = finBalance();
+    openSheet({ title: 'Saldo', fields: [{ n: 'bal', l: 'Quanto hai adesso, in euro', im: 'decimal', v: String(cur).replace('.', ','), hint: 'Scrivi quanto hai disponibile adesso, senza i soldi che tieni nei risparmi: quelli li conto a parte. Da qui aggiungo le entrate e tolgo le uscite che registri.' }], ok: 'Salva',
+      submit: v => { const b = parseEur(v.bal); if (isNaN(b)) { toast('Scrivi un importo, per esempio 1.250,00.'); return 'keep'; } F.start = Math.round((F.start + b - cur) * 100) / 100; } });
+  },
   prepPlan: d => {
     const p = (db.events[ui.day] || []).find(e => e.id === d.id); if (!p) return;
     const w = db.workouts[ui.day] = db.workouts[ui.day] || { exercises: [] }; let first = null;
@@ -1521,9 +1556,98 @@ function vHome() {
   const T = sumItems(all), water = Math.min(m.water || 0, 4);
   const fdIn = '<span class="tbig" style="font-size:34px">' + fmtK(T.kcal) + '</span><span class="muted">kcal</span>' +
     '<span class="tline">P ' + fmt1(T.p) + ' · C ' + fmt1(T.c) + ' · G ' + fmt1(T.f) + '</span><span class="muted">Acqua ' + String(water * 0.5).replace('.', ',') + ' di 2 l</span>';
+  const bal = finBalance();
   return head(dayTitle(t), longDate(t)) + '<div class="tiles">' +
+    finHub(bal) +
     tile('goCal', 'cal', 'Giorno', dayIn, 'Impegni, ' + dayTitle(t)) + tile('goTrainToday', 'train', 'Allenamento', trIn, 'Allenamento, ' + dayTitle(t)) +
     tile('goStudy', 'study', 'Studio', stIn, 'Studio, ' + dayTitle(t)) + tile('goFood', 'food', 'Nutrizione', fdIn, 'Nutrizione, ' + dayTitle(t)) + '</div>';
+}
+
+/* ---------- finanza: saldo, entrate, uscite, risparmi (tutto inserito a mano, resta sul telefono) ---------- */
+const finDB = () => (db.fin = db.fin || { start: 0, tx: [], pots: [] });
+// 3.240,20 €: sempre con il punto delle migliaia (il formato del browser lo omette sotto 10.000)
+const eur = n => { const v = Math.round(Math.abs(n || 0) * 100), i = String(Math.floor(v / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return ((n || 0) < 0 && v ? '−' : '') + i + ',' + String(v % 100).padStart(2, '0') + ' €'; };
+const parseEur = v => { const x = parseFloat(String(v || '').replace(/[€\s]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isNaN(x) ? NaN : Math.round(x * 100) / 100; };
+/* saldo disponibile: saldo iniziale + entrate − uscite − soldi messi nei risparmi */
+function finBalance() { const F = finDB(); return F.start + F.tx.reduce((a, t) => a + (t.type === 'in' ? t.amount : -t.amount), 0) - F.pots.reduce((a, p) => a + (p.amount || 0), 0); }
+const FIN_CATS = { in: ['Stipendio', 'Rimborso', 'Regalo', 'Vendita', 'Altro'], out: ['Spesa', 'Casa', 'Trasporti', 'Ristoranti', 'Salute', 'Svago', 'Abbonamenti', 'Studio', 'Sport', 'Altro'] };
+/* il cerchio della Home: una moneta con il saldo scritto dentro */
+function finHub(bal) {
+  const F = finDB(), has = F.start || F.tx.length, a = Math.abs(bal), int = Math.round(a);
+  const txt = a >= 1e6 ? (a / 1e6).toFixed(1).replace('.', ',') + ' mln' : a >= 1e5 ? Math.round(a / 1e3) + 'k' : String(int).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const inner = has ? '<span class="fhl">Saldo</span><b class="fhn' + (bal < 0 ? ' neg' : '') + (txt.length > 6 ? ' sm' : '') + '">' + (bal < 0 ? '−' : '') + txt + '<i>€</i></b>'
+    : '<svg class="fhe" viewBox="0 0 40 40" aria-hidden="true"><path d="M28.5 11.5a11 11 0 1 0 0 17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M8.5 17.5h15M8.5 22.5h13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span class="fhl">Finanza</span>';
+  return '<button class="finhub" data-a="goFin" aria-label="Finanza' + (has ? ', saldo ' + esc(eur(bal)) : '') + '"><span class="fhring"></span><span class="fhin">' + inner + '</span></button>';
+}
+function vFin() {
+  const F = finDB(), sec = ui.finTab || 'out', bal = finBalance(), mk = today().slice(0, 7);
+  const mIn = F.tx.filter(t => t.type === 'in' && t.date.slice(0, 7) === mk).reduce((a, t) => a + t.amount, 0);
+  const mOut = F.tx.filter(t => t.type === 'out' && t.date.slice(0, 7) === mk).reduce((a, t) => a + t.amount, 0);
+  const saved = F.pots.reduce((a, p) => a + (p.amount || 0), 0);
+  let h = head('Finanza', 'Saldo');
+  h += '<section class="card fincard"><button class="finbal" data-a="finStart" aria-label="Saldo ' + esc(eur(bal)) + '. Tocca per impostare il saldo iniziale"><span class="lbl">' + svg('euro', 16, 2) + 'Saldo</span>' +
+    '<b class="' + (bal < 0 ? 'neg' : '') + '">' + esc(eur(bal)) + '</b><span class="muted">' + (F.start || F.tx.length ? 'Saldo iniziale ' + esc(eur(F.start)) + ' · tocca per cambiarlo' : 'Tocca per inserire quanto hai adesso') + '</span></button>' +
+    '<div class="finsum"><div><span class="muted">Entrate di ' + MONTHS[new Date().getMonth()] + '</span><b class="pos">+' + esc(eur(mIn)) + '</b></div><div><span class="muted">Uscite di ' + MONTHS[new Date().getMonth()] + '</span><b class="neg">−' + esc(eur(mOut)) + '</b></div></div>' +
+    (saved ? '<span class="muted">Nei risparmi: ' + esc(eur(saved)) + ' (già tolti dal saldo) · in tutto ' + esc(eur(bal + saved)) + '</span>' : '') + '</section>';
+  h += '<div class="seg" role="group" aria-label="Sezione della finanza">' + [['in', 'Entrate'], ['out', 'Uscite'], ['pots', 'Risparmi']].map(([v, l]) => '<button class="segb' + (sec === v ? ' on' : '') + '" data-a="finTab" data-v="' + v + '" aria-pressed="' + (sec === v) + '">' + l + '</button>').join('') + '</div>';
+  if (sec === 'pots') {
+    h += '<button class="pill wide" data-a="finPot">' + svg('plus', 18, 2.2) + 'Nuovo risparmio</button>';
+    if (!F.pots.length) h += '<p class="muted" style="text-align:center;line-height:1.5">Crea un risparmio per ogni obiettivo: un viaggio, un fondo per le emergenze, un acquisto. Puoi dargli una cifra da raggiungere.</p>';
+    h += F.pots.map(p => {
+      const pct = p.target ? Math.min(100, Math.round((p.amount || 0) / p.target * 100)) : null;
+      return swipeWrap('<section class="card tap" data-a="finPot" data-id="' + p.id + '" role="button" tabindex="0"><div class="row"><span class="h2">' + esc(p.name) + '</span><b style="font-variant-numeric:tabular-nums">' + esc(eur(p.amount)) + '</b></div>' +
+        (p.target ? '<div class="bar"><i style="width:' + pct + '%"></i></div><span class="muted">' + pct + '% di ' + esc(eur(p.target)) + (p.amount >= p.target ? ' · raggiunto' : ' · mancano ' + esc(eur(p.target - p.amount))) + '</span>' : '<span class="muted">Senza cifra da raggiungere</span>') + '</section>', 'data-kind="pot" data-id="' + p.id + '"');
+    }).join('');
+    return h;
+  }
+  const L = F.tx.filter(t => t.type === sec).sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0));
+  h += '<button class="pill wide" data-a="finTx" data-v="' + sec + '">' + svg('plus', 18, 2.2) + (sec === 'in' ? 'Aggiungi entrata' : 'Aggiungi uscita') + '</button>';
+  if (!L.length) h += '<p class="muted" style="text-align:center">' + (sec === 'in' ? 'Nessuna entrata registrata.' : 'Nessuna uscita registrata.') + '</p>';
+  let cur = '';
+  L.forEach(t => {
+    if (t.date !== cur) { cur = t.date; const dsum = L.filter(x => x.date === cur).reduce((a, x) => a + x.amount, 0); h += '<div class="row finday"><span class="eyebrow">' + esc(calLabel(cur)) + '</span><span class="muted">' + (sec === 'in' ? '+' : '−') + esc(eur(dsum)) + '</span></div>'; }
+    h += swipeWrap('<button class="finrow" data-a="finTx" data-id="' + t.id + '"><span class="col" style="gap:2px;align-items:flex-start;min-width:0"><b>' + esc(t.desc || t.cat || (sec === 'in' ? 'Entrata' : 'Uscita')) + '</b>' + (t.desc && t.cat ? '<span class="muted">' + esc(t.cat) + '</span>' : '') + '</span>' +
+      '<b class="' + (sec === 'in' ? 'pos' : 'neg') + '">' + (sec === 'in' ? '+' : '−') + esc(eur(t.amount)) + '</b></button>', 'data-kind="tx" data-id="' + t.id + '"');
+  });
+  return h;
+}
+function finTxSheet(type, t) {
+  const F = finDB(), isNew = !t; let cat = t ? t.cat || '' : '';
+  openSheet({
+    title: isNew ? (type === 'in' ? 'Nuova entrata' : 'Nuova uscita') : (type === 'in' ? 'Entrata' : 'Uscita'),
+    fields: [{ n: 'amount', l: 'Importo in euro', im: 'decimal', v: t ? String(t.amount).replace('.', ',') : '', ph: 'Es. 12,50' },
+      { n: 'desc', l: 'Descrizione (facoltativa)', v: t ? t.desc || '' : '', ph: type === 'in' ? 'Es. stipendio di dicembre' : 'Es. spesa al supermercato' },
+      { n: 'date', l: 'Data', t: 'date', v: t ? t.date : today() }],
+    html: '<div class="field"><span class="flabel">Categoria</span><div class="chips">' + FIN_CATS[type].map(c => '<button type="button" class="chip' + (c === cat ? ' on' : '') + '" data-cat="' + esc(c) + '" aria-pressed="' + (c === cat) + '">' + esc(c) + '</button>').join('') + '</div></div>',
+    mount(f) { f.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = cat === b.dataset.cat ? '' : b.dataset.cat; f.querySelectorAll('[data-cat]').forEach(x => { x.classList.toggle('on', x.dataset.cat === cat); x.setAttribute('aria-pressed', x.dataset.cat === cat); }); }); },
+    ok: isNew ? 'Aggiungi' : 'Salva',
+    submit: v => {
+      const a = parseEur(v.amount);
+      if (!(a > 0)) { toast('Scrivi un importo maggiore di zero, per esempio 12,50.'); return 'keep'; }
+      const o = { type, amount: a, desc: (v.desc || '').trim(), cat, date: v.date || today() };
+      if (isNew) F.tx.push(Object.assign({ id: uid(), at: Date.now() }, o)); else Object.assign(t, o);
+    },
+    del: isNew ? null : () => { F.tx.splice(F.tx.indexOf(t), 1); }, delConfirm: 'Eliminare questa voce?'
+  });
+}
+function finPotSheet(p) {
+  const F = finDB(), isNew = !p;
+  openSheet({
+    title: isNew ? 'Nuovo risparmio' : p.name,
+    fields: [{ n: 'name', l: 'Nome', v: p ? p.name : '', ph: 'Es. viaggio in Giappone' },
+      { n: 'amount', l: 'Quanto ci metti, in euro (esce dal saldo)', im: 'decimal', v: p ? String(p.amount || 0).replace('.', ',') : '', ph: '0' },
+      { n: 'target', l: 'Cifra da raggiungere (facoltativa)', im: 'decimal', v: p && p.target ? String(p.target).replace('.', ',') : '', ph: 'Es. 2.000' }],
+    ok: isNew ? 'Crea' : 'Salva',
+    submit: v => {
+      const name = (v.name || '').trim(); if (!name) { toast('Dai un nome al risparmio.'); return 'keep'; }
+      const am = v.amount ? parseEur(v.amount) : 0, tg = v.target ? parseEur(v.target) : null;
+      if (isNaN(am) || am < 0) { toast('L\'importo messo da parte non è valido.'); return 'keep'; }
+      if (tg != null && !(tg > 0)) { toast('La cifra da raggiungere deve essere maggiore di zero.'); return 'keep'; }
+      const o = { name, amount: am, target: tg };
+      if (isNew) F.pots.push(Object.assign({ id: uid() }, o)); else Object.assign(p, o);
+    },
+    del: isNew ? null : () => { F.pots.splice(F.pots.indexOf(p), 1); }, delConfirm: 'Eliminare questo risparmio?'
+  });
 }
 
 /* ---------- menu laterale ---------- */
@@ -1626,6 +1750,14 @@ function swipeDelete(w) {
     const P = planDB(), l = P.days[d.v] || [], i = l.findIndex(x => x.id === d.id); if (i < 0) return;
     const item = l.splice(i, 1)[0]; planSync(); save(); render();
     undoToast(item.cat + ' tolto da ' + WD_NAME(+d.v).toLowerCase(), () => { (P.days[d.v] = P.days[d.v] || []).splice(i, 0, item); planSync(); });
+  } else if (d.kind === 'tx') {
+    const F = finDB(), i = F.tx.findIndex(x => x.id === d.id); if (i < 0) return;
+    const item = F.tx.splice(i, 1)[0]; save(); render();
+    undoToast((item.type === 'in' ? 'Entrata' : 'Uscita') + ' eliminata', () => { F.tx.splice(i, 0, item); });
+  } else if (d.kind === 'pot') {
+    const F = finDB(), i = F.pots.findIndex(x => x.id === d.id); if (i < 0) return;
+    const item = F.pots.splice(i, 1)[0]; save(); render();
+    undoToast('«' + item.name + '» eliminato', () => { F.pots.splice(i, 0, item); });
   } else if (d.kind === 'goal') {
     const G = goalsDB(), i = G.ex.findIndex(x => x.id === d.id); if (i < 0) return;
     const item = G.ex.splice(i, 1)[0]; save(); render();
@@ -2991,7 +3123,7 @@ function goalExSheet(g, name) {
 }
 
 /* ---------- disegno ---------- */
-const TABS = [['allenamento', 'Allenamento', 'train', vTraining], ['nutrizione', 'Nutrizione', 'food', vFood], ['studio', 'Studio', 'study', vStudy], ['calendario', 'Calendario', 'cal', vCal]];
+const TABS = [['finanza', 'Finanza', 'euro', vFin], ['allenamento', 'Allenamento', 'train', vTraining], ['nutrizione', 'Nutrizione', 'food', vFood], ['studio', 'Studio', 'study', vStudy], ['calendario', 'Calendario', 'cal', vCal]];
 const VIEWS = { home: vHome, statistiche: vStats, riepilogo: vSum, obiettivi: vGoals }; TABS.forEach(t => { VIEWS[t[0]] = t[3]; });
 function render() {
   if (!VIEWS[ui.tab]) ui.tab = 'home';
