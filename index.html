@@ -225,7 +225,7 @@ section.tap{cursor:pointer}
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 31;
+const APP_VERSION = 32;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -442,6 +442,8 @@ const BASE_FOODS = (typeof FOODS !== 'undefined' ? FOODS : []).map(a => ({ code:
 let BRAND_FOODS = [], BRAND_IDX = [], BRAND_BY = new Map();
 function loadBrands() {
   if (typeof BRANDS !== 'undefined') return brandsReady();
+  if (loadBrands.started || document.querySelector('.intro')) { if (!loadBrands.started) setTimeout(loadBrands, 1500); return; }
+  loadBrands.started = true;
   const sc = document.createElement('script'); sc.src = 'brands.js'; sc.onload = brandsReady; document.head.appendChild(sc);
 }
 function brandsReady() {
@@ -454,7 +456,7 @@ function brandsReady() {
   const foods = [], idx = [], by = new Map();
   let i = 0;
   const step = () => {
-    const end = Math.min(BRANDS.length, i + 1500);
+    const end = Math.min(BRANDS.length, i + 500);
     for (; i < end; i++) {
       const a = BRANDS[i], nt = N.tokenize(a[1]).filter(keep), bt = N.tokenize(a[2]).filter(keep);
       const al = [], seen = new Set(), add = t => { const k = t.join(' '); if (t.length && !seen.has(k)) { seen.add(k); al.push(t); } };
@@ -540,7 +542,7 @@ function vFood() {
     const list = m[id] || [];
     const mt = sumItems([].concat(...list.map(x => x.items || [])));
     h += '<section class="card' + (list.length ? '' : ' void') + '"><div class="row"><div class="col"><span class="h2">' + label + '</span>' + (mt.kcal ? '<span class="muted">' + fmtK(mt.kcal) + ' kcal</span>' : '') + '</div>' +
-      '<button class="icon-btn ghost mic" data-a="addMeal" data-m="' + id + '" aria-label="Detta o scrivi cosa hai mangiato a ' + label + '">' + svg('mic', 19, 2) + '</button></div>';
+      '<button class="icon-btn ghost" data-a="addMeal" data-m="' + id + '" aria-label="Aggiungi a ' + label + '">' + svg('plus', 18, 2) + '</button></div>';
     h += list.length ? list.map((x, i) => {
       const t = x.items && x.items.length ? sumItems(x.items) : null;
       const what = x.items && x.items.length ? x.items.map(it => esc(it.name.split(',')[0]) + ' ' + esc(itemQty(it))).join(' · ') : esc(x.text);
@@ -573,6 +575,7 @@ const itemQty = it => it.unit && it.unit !== 'g' && it.n ? fmtQty(it.n, it.unit)
 /* finestra per inserire un pasto: testo o dettatura → controllo → salvataggio */
 let CS = null;
 function mealSheet(mealId, i) {
+  if (!BRAND_FOODS.length) setTimeout(loadBrands, 50);
   const list = mealsW(ui.day)[mealId]; const x = i == null ? null : list[i];
   const { list: foods } = foodsAll();
   const items = x && x.items ? x.items.map(it => {
@@ -641,9 +644,6 @@ function renderComposer() {
   const scrim = root.querySelector('.scrim');
   scrim.addEventListener('click', composerClick);
   scrim.addEventListener('input', composerInput);
-  if (CS.view === 'text') { const t = root.querySelector('#c_text'); if (!CS.text) t.focus(); }
-  if (CS.view === 'search') root.querySelector('#c_q').focus();
-  if (CS.view === 'custom') root.querySelector(CS.q ? '#n_kcal' : '#n_name').focus();
 }
 function searchResults(foods) {
   const ids = CS.q ? NUTRI.search(CS.q, foods, 30) : [];
@@ -1222,8 +1222,7 @@ function openSheet(o) {
   const del = form.querySelector('[data-del]');
   if (del) del.addEventListener('click', () => { if (confirm(o.delConfirm || 'Eliminare?')) { o.del(); closeSheet(); save(); render(); } });
   if (o.mount) o.mount(form);
-  const firstInput = form.querySelector('input:not([type=file]),textarea');
-  if (firstInput && o.focus !== false) firstInput.focus();
+    // nessun campo prende il cursore da solo: la tastiera si apre solo quando tocchi dove scrivere
 }
 
 /* ---------- backup ---------- */
@@ -1368,7 +1367,7 @@ const A = {
     openSheet({ title: e.name + ' · ' + (u === 'run' ? 'corsa ' : 'serie ') + (i + 1), fields: setFields(e.sets[i], u), ok: 'Salva', submit: v => { const s = readSet(v, u); if (!s) return false; e.sets[i] = s; }, del: () => e.sets.splice(i, 1), delConfirm: u === 'run' ? 'Eliminare questa corsa?' : 'Eliminare questa serie?', mount: selectOnFocus });
   },
   water: d => { const m = mealsW(ui.day), i = +d.i, cur = Math.min(m.water || 0, 4); m.water = i === cur ? i - 1 : i; save(); render(); },
-  addMeal: d => { mealSheet(d.m, null); const ta = document.getElementById('c_text'); if (ta) { ta.focus(); ta.setSelectionRange && ta.setSelectionRange(ta.value.length, ta.value.length); } },
+  addMeal: d => mealSheet(d.m, null),
   editMeal: d => mealSheet(d.m, +d.i),
   addSubj: () => {
     let form = null;
@@ -2115,7 +2114,7 @@ const partsBlock = (existing) => '<div class="field"><span class="flabel">Parti 
   '<div class="prows col" style="gap:10px"></div><button type="button" class="dashed" data-padd>' + svg('plus', 18, 2) + 'Aggiungi una parte</button>';
 function mountParts(f, base) {
   const box = f.querySelector('.prows'), num = () => box.querySelectorAll('.pn-lab').forEach((x, i) => { x.textContent = (base || 0) + i + 1; });
-  f.querySelector('[data-padd]').addEventListener('click', () => { box.insertAdjacentHTML('beforeend', partRow()); num(); box.lastElementChild.querySelector('input').focus(); });
+  f.querySelector('[data-padd]').addEventListener('click', () => { box.insertAdjacentHTML('beforeend', partRow()); num(); });
   box.addEventListener('click', e => { const b = e.target.closest('[data-prm]'); if (b) { b.closest('.prow').remove(); num(); } });
 }
 /* legge le parti nuove; restituisce l'elenco, o un messaggio se qualcosa non va */
@@ -2349,7 +2348,7 @@ function ringsShow(splash) {
     '<div class="rlegend">' + d.map((r, i) => '<div class="rrow" style="animation-delay:' + (0.5 + i * 0.15) + 's"><i style="background:' + r.color + ';box-shadow:0 0 10px ' + r.color + '"></i><span style="font-weight:600">' + r.label + '</span><b style="color:' + r.color + '" data-cnt="' + Math.round(r.pct * 100) + '">' + (reduce ? Math.round(r.pct * 100) : 0) + '%</b><span class="muted">' + esc(r.detail) + '</span></div>').join('') + '</div>' +
     '<div class="rhint">' + (splash ? 'Tocca per entrare' : 'Tocca per chiudere') + '</div></div>';
   const sc = root.firstChild;
-  const close = () => { sc.classList.add('out'); setTimeout(() => { root.innerHTML = ''; }, reduce ? 0 : 340); };
+  const close = () => { sc.classList.add('out'); setTimeout(() => { root.innerHTML = ''; }, reduce ? 0 : 340); if (!BRAND_FOODS.length) setTimeout(loadBrands, 800); };
   sc.addEventListener('click', close);
   const arcs = sc.querySelectorAll('.rarc[data-i]'), cnts = sc.querySelectorAll('[data-cnt]');
   if (reduce) { arcs.forEach(a => a.setAttribute('stroke-dashoffset', String(+a.dataset.c * (1 - +a.dataset.f)))); return; }
@@ -3030,7 +3029,8 @@ document.addEventListener('dblclick', e => e.preventDefault(), { passive: false 
 render();
 introShow(true);
 if (stDB().state === 'run') stStartTicker();
-setTimeout(loadBrands, 400);
+// i prodotti di marca si caricano dopo l'apertura, quando entri nell'app (o al primo pasto), mai durante l'animazione
+setTimeout(loadBrands, 12000);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
