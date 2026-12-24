@@ -126,6 +126,10 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 .card.plan{border-color:#3C4A22}
 .swipe{position:relative;overflow:hidden;border-radius:16px}.card .swipe{border-radius:12px}.swipe[data-kind="ex"],.swipe[data-kind="subj"],.swipe[data-kind="part"]{border-radius:18px}
 section.tap{cursor:pointer}
+.chip.sel{background:var(--acc);color:var(--ink);border-color:var(--acc);font-weight:600}
+.wday{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--text);cursor:pointer;min-height:64px}
+.wday b{min-width:92px;font-size:16px}.wday .col{flex:1;min-width:0}
+.gbar{height:8px;border-radius:4px;background:#2A2D33;overflow:hidden}.gbar i{display:block;height:100%;background:var(--acc);border-radius:4px}
 .pnum{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;border:1.5px solid var(--acc);color:var(--acc);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;flex-shrink:0}
 .fabedit{position:fixed;left:16px;bottom:calc(max(4px, env(safe-area-inset-bottom) - 16px) + 72px);z-index:11;width:56px;height:56px;border-radius:28px;border:1px solid var(--line2);background:#1F2226;color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .sw-del{position:absolute;top:0;bottom:0;right:0;width:88px;border:none;background:#C2412D;color:#fff;font-weight:700;font-size:14px;cursor:pointer;padding:0}
@@ -181,7 +185,7 @@ section.tap{cursor:pointer}
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 26;
+const APP_VERSION = 29;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -240,6 +244,8 @@ const P = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+  goal: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
+  plan: '<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M8 2.8v3.4M16 2.8v3.4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/>',
   sum: '<path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.6"/>',
   stats: '<path d="M5 20V11M12 20V5M19 20v-6"/><path d="M3 20h18"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -250,7 +256,7 @@ const svg = (p, w = 20, sw = 1.8) => '<svg width="' + w + '" height="' + w + '" 
 
 /* ---------- stato dell'interfaccia ---------- */
 const now = new Date();
-const ui = { tab: 'home', homeDay: today(), openStat: new Set(), day: today(), open: null, calY: now.getFullYear(), calM: now.getMonth(), calSel: today(), rY: now.getFullYear(), rM: now.getMonth(), rSel: today(), trMode: 'last', studyTab: 'oggi' };
+const ui = { tab: 'home', homeDay: today(), openStat: new Set(), day: today(), open: null, calY: now.getFullYear(), calM: now.getMonth(), calSel: today(), rY: now.getFullYear(), rM: now.getMonth(), rSel: today(), trMode: 'last', studyTab: 'oggi', trPlan: false, planDay: null, goalSec: null };
 
 /* ---------- pezzi comuni ---------- */
 function backupDue() {
@@ -313,6 +319,7 @@ function exNames() {
   return [...s].sort((a, b) => a.localeCompare(b, 'it'));
 }
 function vTraining() {
+  if (ui.trPlan) return ui.planDay != null ? vPlanDay(ui.planDay) : vPlan();
   const w = db.workouts[ui.day]; const ex = w ? w.exercises : [];
   let h = head('Allenamento', longDate(ui.day)) + dayNav();
   plannedFor(ui.day, 'allenamento').forEach(p => {
@@ -341,7 +348,8 @@ function vTraining() {
     c += '</section>';
     h += swipeWrap(c, 'data-kind="ex" data-id="' + e.id + '"');
   }
-  return h + '<button class="dashed big" data-a="addEx">' + svg('plus', 18, 2) + 'Aggiungi esercizio</button>';
+  return h + '<button class="dashed big" data-a="addEx">' + svg('plus', 18, 2) + 'Aggiungi esercizio</button>' +
+    '<button class="pill outline wide" data-a="planOpen" style="min-height:52px">' + svg('plan', 18, 2) + 'Scheda' + (planHasAny() ? ' · ' + planSummary() : '') + '</button>';
 }
 function findEx(id) { const w = db.workouts[ui.day]; return { w, e: w && w.exercises.find(x => x.id === id) }; }
 function setFields(s, u, prevR, prevS) {
@@ -383,13 +391,82 @@ const blankDay = () => ({ water: 0, note: '', colazione: [], pranzo: [], spuntin
 const meals = k => db.meals[k] || blankDay();
 const mealsW = k => (db.meals[k] = db.meals[k] || blankDay());
 const BASE_FOODS = (typeof FOODS !== 'undefined' ? FOODS : []).map(a => ({ code: a[0], name: a[1], aliases: a[2], kcal: a[3], pr: a[4], c: a[5], f: a[6], u: a[7], s: a[8], p: a[9] || 100, t: a[10] }));
+/* prodotti di marca (Open Food Facts): file a parte, caricato dopo l'apertura per non rallentarla.
+   La preparazione va a pezzi, così l'app non si blocca mentre la fa. */
+let BRAND_FOODS = [], BRAND_IDX = [], BRAND_BY = new Map();
+function loadBrands() {
+  if (typeof BRANDS !== 'undefined') return brandsReady();
+  const sc = document.createElement('script'); sc.src = 'brands.js'; sc.onload = brandsReady; document.head.appendChild(sc);
+}
+function brandsReady() {
+  if (typeof BRANDS === 'undefined' || BRAND_FOODS.length || brandsReady.busy) return;
+  brandsReady.busy = true;
+  const N = NUTRI, generic = new Set('gusto classico classica originale original naturale zero light senza bio extra mini maxi gran grande piccolo fresco fresca freschi nuovo linea premium gold selezione qualita italiano italiana italiani pezzi ricetta tradizionale antica casa buono buona leggero leggera dolce delicato delicata intenso intensa ricco ricca alto basso fonte proteine proteico protein vegetale vegan lattosio glutine zucchero zuccheri aggiunti grassi sale bianco bianca nero nera rosso rossa verde giallo gialla solo'.split(' '));
+  BASE_FOODS.forEach(f => (f.aliases || []).concat([f.name]).forEach(a => N.tokenize(a).forEach(t => generic.add(t))));
+  const keep = t => !/^\d/.test(t) && t !== ',' && t !== '.' && (!N.FILLER.has(t) || N.SEP.has(t));
+  const distinct = t => t.length > 2 && !generic.has(t) && !N.FILLER.has(t) && !N.SEP.has(t) && N.wordNum(t) == null && !(t in N.U);
+  const foods = [], idx = [], by = new Map();
+  let i = 0;
+  const step = () => {
+    const end = Math.min(BRANDS.length, i + 1500);
+    for (; i < end; i++) {
+      const a = BRANDS[i], nt = N.tokenize(a[1]).filter(keep), bt = N.tokenize(a[2]).filter(keep);
+      const al = [], seen = new Set(), add = t => { const k = t.join(' '); if (t.length && !seen.has(k)) { seen.add(k); al.push(t); } };
+      if (nt.length) {
+        const nameHasBrand = bt.length && (' ' + nt.join(' ') + ' ').includes(' ' + bt.join(' ') + ' ');
+        if (nameHasBrand) add(nt); else if (bt.length) { add(bt.concat(nt)); add(nt.concat(bt)); }
+        if (nt.some(distinct)) add(nt);                                   // gocciole, nutella, macine...
+        if (bt.length && !nameHasBrand && generic.has(nt[0]) && nt[0].length > 2) add([nt[0]].concat(bt)); // biscotti misura, latte coop
+      }
+      const bk = bt.join(' ');
+      al.forEach(t => idx.push({ bi: i, toks: t, stems: t.map(N.stem), len: t.join('').length, bk })); if (bk) { const l = by.get(bk); if (l) l.push(i); else by.set(bk, [i]); }
+      foods.push({ code: a[0], name: a[1], brand: a[2], aliases: al.map(t => t.join(' ')), kcal: a[3], pr: a[4], c: a[5], f: a[6], u: a[7], s: a[8], p: a[9] || 100, t: null, liq: !!a[10], b: true, nt });
+    }
+    if (i < BRANDS.length) return setTimeout(step, 0);
+    // un nome che è la marca di altri prodotti ("Mulino bianco" di Barilla) non vale da solo: la marca la gestisce brandSuffix
+    BRAND_FOODS = foods; BRAND_IDX = idx.filter(e => { const k = e.toks.join(' '); return !(k !== e.bk && (by.get(k) || []).length >= 5); }); BRAND_BY = by; foodCache.key = null; brandsReady.busy = false;
+    setTimeout(() => {
+      foodsAll();
+      if (CS && CS.view === 'search' && document.getElementById('c_res')) document.getElementById('c_res').innerHTML = searchResults(foodsAll().list);
+    }, 0);
+  };
+  step();
+}
+/* "latte di avena alpro": la marca scritta dopo il nome sceglie il prodotto di quella marca più vicino */
+function brandSuffix(rows, foods) {
+  if (!BRAND_FOODS.length) return rows;
+  const off = foods.length - BRAND_FOODS.length, out = [];
+  rows.forEach(r => {
+    const prev = out[out.length - 1];
+    const key = r.fi == null && r.label ? NUTRI.tokenize(r.label).join(' ') : null;
+    const cands = key && BRAND_BY.get(key);
+    if (cands && prev && prev.fi != null && !foods[prev.fi].b) {
+      const f0 = foods[prev.fi], words = new Set([].concat(...(f0.aliases || []).concat([f0.name]).map(a => NUTRI.tokenize(a))).filter(t => t.length > 2));
+      let best = -1, bs = 0;
+      cands.forEach(bi => { const sc = BRAND_FOODS[bi].nt.filter(t => words.has(t)).length; if (sc > bs) { bs = sc; best = bi; } });
+      if (best >= 0) {
+        const bf = foods[off + best];
+        prev.fi = off + best;
+        if (prev.est && !prev.unit) prev.g = Math.round(bf.u || bf.p);
+        else if (prev.unit) { const fn = NUTRI.U[prev.unit]; if (fn) prev.g = Math.round(fn(prev.n || 1, bf)); }
+        return;
+      }
+    }
+    out.push(r);
+  });
+  return out;
+}
 let foodCache = { key: null, list: BASE_FOODS, index: null };
 function foodsAll() {
   const custom = db.customFoods || [];
-  const k = custom.length + ':' + custom.map(x => x.code).join(',');
+  const k = custom.length + ':' + custom.map(x => x.code).join(',') + ':' + BRAND_FOODS.length;
   if (foodCache.key !== k) {
-    const list = BASE_FOODS.concat(custom.map(x => ({ code: x.code, name: x.name, aliases: [x.name.toLowerCase()].concat(x.name.split(' ')[0].length > 3 ? [x.name.split(' ')[0].toLowerCase()] : []), kcal: x.kcal, pr: x.pr, c: x.c, f: x.f, u: x.u || null, s: null, p: x.u || 100, t: null, custom: true })));
-    foodCache = { key: k, list, index: NUTRI.buildIndex(list) };
+    const old = foodCache.list;
+    const list = BASE_FOODS.concat(custom.map(x => ({ code: x.code, name: x.name, aliases: [x.name.toLowerCase()].concat(x.name.split(' ')[0].length > 3 ? [x.name.split(' ')[0].toLowerCase()] : []), kcal: x.kcal, pr: x.pr, c: x.c, f: x.f, u: x.u || null, s: null, p: x.u || 100, t: null, custom: true })), BRAND_FOODS);
+    // le voci del pasto aperto restano sullo stesso alimento anche se la lista cambia
+    if (CS && CS.items && old !== list) { const pos = new Map(list.map((f, n) => [String(f.code), n])); CS.items.forEach(it => { if (it.fi != null && old[it.fi]) { const n = pos.get(String(old[it.fi].code)); if (n != null) it.fi = n; } }); }
+    const off = BASE_FOODS.length + custom.length;
+    foodCache = { key: k, list, index: NUTRI.buildIndex(list.slice(0, off), BRAND_IDX.map(e => ({ fi: off + e.bi, toks: e.toks, stems: e.stems, len: e.len, bonus: 1 }))) };
   }
   return foodCache;
 }
@@ -420,7 +497,7 @@ function vFood() {
       '<button class="icon-btn ghost" data-a="addMeal" data-m="' + id + '" aria-label="Aggiungi a ' + label + '">' + svg('plus', 18, 2) + '</button></div>';
     h += list.length ? list.map((x, i) => {
       const t = x.items && x.items.length ? sumItems(x.items) : null;
-      const what = x.items && x.items.length ? x.items.map(it => esc(it.name.split(',')[0]) + ' ' + it.g + ' g').join(' · ') : esc(x.text);
+      const what = x.items && x.items.length ? x.items.map(it => esc(it.name.split(',')[0]) + ' ' + esc(itemQty(it))).join(' · ') : esc(x.text);
       return swipeWrap('<button class="meal" data-a="editMeal" data-m="' + id + '" data-i="' + i + '">' + (x.time ? '<span class="muted" style="width:44px;flex-shrink:0">' + esc(x.time) + '</span>' : '') +
         '<span class="col" style="gap:3px"><span>' + what + '</span>' + (t ? '<span class="muted">' + macroLine(t) + '</span>' : '') + '</span></button>', 'data-kind="meal" data-m="' + id + '" data-i="' + i + '"');
     }).join('') : '<div class="muted">Niente registrato</div>';
@@ -429,6 +506,24 @@ function vFood() {
   return h + '<section class="card"><label for="note" class="muted">Note della giornata</label><textarea id="note" rows="3" placeholder="Fame, energia, come ti sei sentito…">' + esc(m.note) + '</textarea></section>';
 }
 
+/* unità di misura: ognuna si traduce in grammi (per i liquidi, grammi e millilitri coincidono) */
+const UNIT_NAMES = { g: ['g', 'g'], ml: ['ml', 'ml'], tazza: ['tazza', 'tazze'], tazzina: ['tazzina', 'tazzine'], bicchiere: ['bicchiere', 'bicchieri'], cucchiaio: ['cucchiaio', 'cucchiai'], cucchiaino: ['cucchiaino', 'cucchiaini'], fetta: ['fetta', 'fette'], pezzo: ['pezzo', 'pezzi'], vasetto: ['vasetto', 'vasetti'], confezione: ['confezione', 'confezioni'], porzione: ['porzione', 'porzioni'], manciata: ['manciata', 'manciate'] };
+const isLiquid = f => f.liq != null ? f.liq : /latte|bevanda|succo|spremuta|caff|^t[eè]\b|birra|vino|cola|acqua|brodo|tisana|camomilla/i.test(f.name + ' ' + (f.aliases || []).slice(0, 3).join(' '));
+function unitsFor(f) {
+  const U = NUTRI.U, out = [['g', 1]], liq = isLiquid(f);
+  if (liq) out.push(['ml', 1], ['tazza', U.tazza(1, f)], ['tazzina', U.tazzina(1, f)], ['bicchiere', U.bicchiere(1, f)]);
+  out.push(['cucchiaio', U.cucchiaio(1, f)], ['cucchiaino', U.cucchiaino(1, f)]);
+  if (f.s) out.push(['fetta', f.s]);
+  if (f.u) out.push([/yogurt|vasetto/i.test(f.name) ? 'vasetto' : f.b && f.liq ? 'confezione' : 'pezzo', f.u]);
+  if (/mandorl|noci|nocciol|pistacch|anacard|arachid|uvetta|semi di|frutta secca/i.test(f.name)) out.push(['manciata', 30]);
+  if (f.p) out.push(['porzione', f.p]);
+  return out.map(([k, g]) => [k, Math.round(g * 10) / 10]);
+}
+const unitWord = (k, n) => (UNIT_NAMES[k] || [k, k])[n === 1 ? 0 : 1];
+const fmtQty = (n, k) => String(Math.round(n * 100) / 100).replace('.', ',') + ' ' + unitWord(k, n);
+/* come appare una voce salvata: "1 tazza (200 ml)" oppure "80 g" */
+const itemQty = it => it.unit && it.unit !== 'g' && it.n ? fmtQty(it.n, it.unit) + (it.unit === 'ml' ? '' : ' (' + it.g + (it.liq ? ' ml' : ' g') + ')') : it.g + ' g';
+
 /* finestra per inserire un pasto: testo o dettatura → controllo → salvataggio */
 let CS = null;
 function mealSheet(mealId, i) {
@@ -436,7 +531,7 @@ function mealSheet(mealId, i) {
   const { list: foods } = foodsAll();
   const items = x && x.items ? x.items.map(it => {
     const fi = foods.findIndex(f => String(f.code) === String(it.code));
-    return fi >= 0 ? { fi, g: it.g } : { fi: null, label: it.name, g: it.g, keep: it };
+    return fi >= 0 ? { fi, g: it.g, unit: it.unit || 'g', n: it.n || it.g } : { fi: null, label: it.name, g: it.g, keep: it, unit: 'g', n: it.g };
   }) : [];
   CS = { mealId, i, text: x ? x.text || '' : '', time: x ? x.time || '' : nowTime(), items, view: x && x.items && x.items.length ? 'review' : 'text', pick: null, q: '' };
   renderComposer();
@@ -465,10 +560,12 @@ function renderComposer() {
       if (it.fi == null && !it.keep) return '<div class="card" style="padding:12px;gap:8px;border-color:#5A4A2E"><div class="row"><span>«' + esc(it.label) + '» non riconosciuto</span>' +
         '<button type="button" class="icon-btn bare" data-c="del" data-k="' + k + '" aria-label="Togli">' + svg('x', 16, 2) + '</button></div>' +
         '<button type="button" class="pill outline" data-c="pick" data-k="' + k + '" style="align-self:flex-start">Scegli l\'alimento</button></div>';
-      const name = it.fi != null ? foods[it.fi].name : it.label;
+      const name = it.fi != null ? foods[it.fi].name + (foods[it.fi].b ? ' · ' + foods[it.fi].brand : '') : it.label;
       return '<div class="card" style="padding:12px;gap:8px"><div class="row"><button type="button" class="plain" data-c="pick" data-k="' + k + '" style="color:var(--text);font-weight:600;min-height:32px">' + esc(name) + ' <span style="color:var(--acc)">›</span></button>' +
         '<button type="button" class="icon-btn bare" data-c="del" data-k="' + k + '" aria-label="Togli ' + esc(name) + '">' + svg('x', 16, 2) + '</button></div>' +
-        '<div class="row"><label class="row" style="gap:8px;justify-content:flex-start"><input class="gin" data-c="g" data-k="' + k + '" type="number" inputmode="decimal" min="0" value="' + (it.g || '') + '" aria-label="Grammi di ' + esc(name) + '"><span class="muted">g' + (it.est ? ' · stimati' : '') + '</span></label>' +
+        '<div class="row"><span class="row" style="gap:8px;justify-content:flex-start;flex-wrap:wrap"><input class="gin" data-c="g" data-k="' + k + '" type="number" inputmode="decimal" min="0" step="any" value="' + (it.unit && it.unit !== 'g' ? (it.n || '') : (it.g || '')) + '" aria-label="Quantità di ' + esc(name) + '">' +
+          (it.fi != null ? '<select class="gin" data-c="u" data-k="' + k + '" aria-label="Unità di misura" style="width:auto;padding:0 12px;color:var(--text);background:#1A1C20;-webkit-appearance:none;appearance:none;font-size:16px">' + unitsFor(foods[it.fi]).map(([u, g]) => '<option value="' + u + '"' + ((it.unit || 'g') === u ? ' selected' : '') + '>' + (u === 'g' || u === 'ml' ? u : unitWord(u, 1) + ' · ' + String(g).replace('.', ',') + (isLiquid(foods[it.fi]) ? ' ml' : ' g')) + '</option>').join('') + '</select>' : '<span class="muted">g</span>') +
+          '<span class="muted" id="eq_' + k + '">' + (it.unit && !['g', 'ml'].includes(it.unit) ? '= ' + it.g + (isLiquid(foods[it.fi]) ? ' ml' : ' g') : '') + (it.est ? ' · stimati' : '') + '</span></span>' +
         '<span class="muted" id="m_' + k + '">' + (mm ? fmtK(mm.kcal) + ' kcal' : '') + '</span></div>' +
         '<div class="muted" id="mm_' + k + '">' + (mm ? 'P ' + fmt1(mm.p) + ' · C ' + fmt1(mm.c) + ' · G ' + fmt1(mm.f) : '') + '</div></div>';
     }).join('');
@@ -506,16 +603,23 @@ function searchResults(foods) {
   const ids = CS.q ? NUTRI.search(CS.q, foods, 30) : [];
   if (!CS.q) return '<div class="muted">Scrivi almeno qualche lettera.</div>';
   if (!ids.length) return '<div class="muted">Nessun risultato. Puoi creare l\'alimento qui sotto.</div>';
-  return ids.map(fi => '<button type="button" class="setrow" data-c="choose" data-fi="' + fi + '" style="min-height:44px"><span style="text-align:left">' + esc(foods[fi].name) + '</span><span class="muted">' + fmtK(foods[fi].kcal) + ' kcal/100 g</span></button>').join('');
+  return ids.map(fi => '<button type="button" class="setrow" data-c="choose" data-fi="' + fi + '" style="min-height:44px"><span style="text-align:left">' + esc(foods[fi].name) + (foods[fi].b ? '<span class="muted"> · ' + esc(foods[fi].brand) + '</span>' : '') + '</span><span class="muted" style="flex-shrink:0">' + fmtK(foods[fi].kcal) + ' kcal/100 ' + (foods[fi].liq ? 'ml' : 'g') + '</span></button>').join('');
 }
 function composerInput(e) {
   const el = e.target;
   if (el.id === 'c_text') CS.text = el.value;
   else if (el.id === 'c_time') CS.time = el.value;
   else if (el.id === 'c_q') { CS.q = el.value; document.getElementById('c_res').innerHTML = searchResults(foodsAll().list); }
-  else if (el.dataset.c === 'g') {
-    const k = +el.dataset.k, it = CS.items[k]; it.g = Math.max(0, parseFloat(String(el.value).replace(',', '.')) || 0); it.est = false;
-    const foods = foodsAll().list, mm = itemMacros(it, foods);
+  else if (el.dataset.c === 'g' || el.dataset.c === 'u') {
+    const k = +el.dataset.k, it = CS.items[k], foods = foodsAll().list;
+    if (el.dataset.c === 'u') {
+      const nu = el.value, inp = document.querySelector('[data-c="g"][data-k="' + k + '"]');
+      it.unit = nu; it.n = nu === 'g' || nu === 'ml' ? it.g : 1; if (inp) inp.value = it.n;
+    } else it.n = Math.max(0, parseFloat(String(el.value).replace(',', '.')) || 0);
+    const per = it.fi != null ? (unitsFor(foods[it.fi]).find(x => x[0] === (it.unit || 'g')) || ['g', 1])[1] : 1;
+    it.g = Math.round(it.n * per * 10) / 10; it.est = false;
+    const eq = document.getElementById('eq_' + k); if (eq) eq.textContent = it.unit && !['g', 'ml'].includes(it.unit) ? '= ' + Math.round(it.g) + (isLiquid(foods[it.fi]) ? ' ml' : ' g') : '';
+    const mm = itemMacros(it, foods);
     const a = document.getElementById('m_' + k), b = document.getElementById('mm_' + k);
     if (mm && a) { a.textContent = fmtK(mm.kcal) + ' kcal'; b.textContent = 'P ' + fmt1(mm.p) + ' · C ' + fmt1(mm.c) + ' · G ' + fmt1(mm.f); }
     let tot = { kcal: 0, p: 0, c: 0, f: 0 };
@@ -532,7 +636,13 @@ function composerClick(e) {
   if (c === 'close') closeComposer();
   else if (c === 'analyze') {
     if (!CS.text.trim()) { toast('Scrivi o detta cosa hai mangiato.'); return; }
-    CS.items = NUTRI.parse(CS.text, foods, index).map(r => ({ fi: r.fi, g: r.g, est: r.est, label: r.label }));
+    CS.items = brandSuffix(NUTRI.parse(CS.text, foods, index), foods).map(r => {
+      const base = { fi: r.fi, g: r.g, est: r.est, label: r.label, unit: 'g', n: r.g };
+      if (r.fi == null) return base;
+      if (!r.unit) { const f = foods[r.fi], pz = unitsFor(f).find(x => x[0] === 'pezzo' || x[0] === 'vasetto' || x[0] === 'confezione'); return r.n && pz && Math.abs(r.g - r.n * pz[1]) < 1 ? Object.assign(base, { unit: pz[0], n: r.n }) : base; }
+      const u = { gr: 'g', grammi: 'g', grammo: 'g', millilitri: 'ml', tazze: 'tazza', tazzine: 'tazzina', bicchieri: 'bicchiere', cucchiai: 'cucchiaio', cucchiaiata: 'cucchiaio', cucchiaini: 'cucchiaino', fette: 'fetta', fettina: 'fetta', fettine: 'fetta', pezzi: 'pezzo', vasetti: 'vasetto', confezioni: 'confezione', lattina: 'confezione', lattine: 'confezione', bottiglietta: 'confezione', pacchetto: 'confezione', pacchetti: 'confezione', barretta: 'pezzo', barrette: 'pezzo', porzioni: 'porzione', piatto: 'porzione', piatti: 'porzione', manciate: 'manciata' }[r.unit] || r.unit;
+      return unitsFor(foods[r.fi]).some(x => x[0] === u) && r.n ? Object.assign(base, { unit: u, n: r.n }) : base;
+    });
     CS.view = 'review'; renderComposer();
   }
   else if (c === 'manual') { CS.view = 'review'; renderComposer(); }
@@ -544,8 +654,8 @@ function composerClick(e) {
   else if (c === 'newfood') { CS.view = 'custom'; renderComposer(); }
   else if (c === 'choose') {
     const fi = +b.dataset.fi, f = foods[fi];
-    if (CS.pick == null) CS.items.push({ fi, g: f.u || f.p, est: true });
-    else { const it = CS.items[CS.pick]; const g = it.g || f.u || f.p; CS.items[CS.pick] = { fi, g, est: !it.g || it.est }; }
+    if (CS.pick == null) CS.items.push({ fi, g: f.u || f.p, est: true, unit: 'g', n: f.u || f.p });
+    else { const it = CS.items[CS.pick]; const g = it.g || f.u || f.p; CS.items[CS.pick] = { fi, g, est: !it.g || it.est, unit: 'g', n: g }; }
     CS.view = 'review'; renderComposer();
   }
   else if (c === 'savefood') {
@@ -564,7 +674,9 @@ function composerClick(e) {
     const items = CS.items.filter(it => (it.fi != null || it.keep) && it.g > 0).map(it => {
       if (it.fi == null) { const mm = itemMacros(it, foods); return { code: it.keep.code, name: it.keep.name, g: Math.round(it.g), kcal: Math.round(mm.kcal), p: Math.round(mm.p * 10) / 10, c: Math.round(mm.c * 10) / 10, f: Math.round(mm.f * 10) / 10 }; }
       const f = foods[it.fi], mm = NUTRI.macros(f, it.g);
-      return { code: f.code, name: f.name, g: Math.round(it.g), kcal: mm.kcal, p: mm.p, c: mm.c, f: mm.f };
+      const o = { code: f.code, name: f.b ? f.name + ' (' + f.brand + ')' : f.name, g: Math.round(it.g), kcal: mm.kcal, p: mm.p, c: mm.c, f: mm.f };
+      if (it.unit && it.unit !== 'g' && it.n) { o.unit = it.unit; o.n = it.n; if (isLiquid(f)) o.liq = true; }
+      return o;
     });
     if (!items.length && !CS.text.trim()) { toast('Non c\'è niente da salvare.'); return; }
     const list = mealsW(ui.day)[CS.mealId];
@@ -751,7 +863,7 @@ function logStudy(id, delta) {
 /* ---------- calendario ---------- */
 function calLabel(k) { const d = parse(k); return (k === today() ? 'Oggi, ' : cap(WEEKDAYS[d.getDay()]) + ' ') + d.getDate() + ' ' + MONTHS[d.getMonth()]; }
 function hasActivity(k) {
-  return (db.events[k] && db.events[k].length) || (db.workouts[k] && db.workouts[k].exercises.length) || (db.studyLog[k] && Object.keys(db.studyLog[k]).length);
+  return (db.events[k] && db.events[k].length) || studyAuto(k).length || (db.workouts[k] && db.workouts[k].exercises.length) || (db.studyLog[k] && Object.keys(db.studyLog[k]).length);
 }
 function vCal() {
   const y = ui.calY, m = ui.calM, first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7;
@@ -774,6 +886,7 @@ function vCal() {
     const parts = Object.entries(sl).map(([id, p]) => { const s = db.subjects.find(x => x.id === id); return s ? esc(s.name) + ', ' + p + ' pag.' : null; }).filter(Boolean);
     if (parts.length) items.push('<button class="event" data-a="goStudy"><span class="time" style="color:var(--acc)">' + svg('study', 22) + '</span><span class="col" style="gap:4px"><span style="font-size:15px;font-weight:500">' + parts.join(' · ') + '</span><span class="tag">Studio</span></span></button>');
   }
+  studyAuto(k).forEach(a => items.push('<button class="event" data-a="goStudy"><span class="time" style="color:var(--acc)">' + svg('study', 22) + '</span><span class="col" style="gap:4px"><span style="font-size:15px;font-weight:500">' + esc(autoName(a)) + '</span><span class="muted">' + a.per + pl(a.per, ' pagina', ' pagine') + ', per finire entro ' + ilD(a.s.due) + '</span><span class="tag">Studio in programma</span></span></button>'));
   (db.events[k] || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || '')).forEach(e => {
     let sub = '', tag = '';
     if (e.type === 'allenamento') { sub = (e.exercises || []).length ? (e.exercises || []).length + ' esercizi: ' + esc(e.exercises.join(', ')) : ''; tag = 'Allenamento in programma'; }
@@ -962,7 +1075,7 @@ function settings() {
       '<button type="button" class="pill wide" id="exp">Esporta backup</button>' +
       '<label class="pill outline wide" style="cursor:pointer">Importa backup<input type="file" id="imp" accept="application/json,.json" hidden></label>' +
       '<button type="button" class="pill danger wide" id="wipe">Cancella tutti i dati</button>' +
-      '<p class="muted" style="margin:0;line-height:1.5">Valori nutrizionali: tabella Ciqual 2020 dell\'ANSES (ciqual.anses.fr), nomi italiani e porzioni standard aggiunti per questa app. Le voci segnate come «stima» usano l\'alimento più vicino disponibile.</p>',
+      '<p class="muted" style="margin:0;line-height:1.5">Valori nutrizionali: tabella Ciqual 2025 dell\'ANSES (ciqual.anses.fr), nomi italiani e porzioni standard aggiunti per questa app. Le voci segnate come «stima» usano l\'alimento più vicino disponibile. Prodotti di marca: © i contributori di Open Food Facts (openfoodfacts.org), dati con licenza ODbL, valori dichiarati in etichetta.</p>',
     mount(f) {
       f.querySelector('#exp').addEventListener('click', exportData);
       f.querySelector('#imp').addEventListener('change', e => { if (e.target.files[0]) importData(e.target.files[0]); });
@@ -977,7 +1090,7 @@ function settings() {
 
 /* ---------- azioni ---------- */
 const A = {
-  tab: d => { if (d.t !== ui.tab) { ui.statSec = null; ui.statEx = null; if (!d.keepDay) { ui.day = today(); ui.open = null; ui.rSel = today(); } ui.studySubj = null; } ui.tab = d.t; render(); document.getElementById('scroller').scrollTop = 0; },
+  tab: d => { if (d.t !== ui.tab) { ui.statSec = null; ui.statEx = null; if (!d.keepDay) { ui.day = today(); ui.open = null; ui.rSel = today(); } ui.studySubj = null; ui.trPlan = false; ui.planDay = null; ui.goalSec = null; } ui.tab = d.t; render(); document.getElementById('scroller').scrollTop = 0; },
   menu: () => openMenu(),
   homePrev: () => { ui.homeDay = shift(ui.homeDay, -1); render(); },
   homeNext: () => { ui.homeDay = shift(ui.homeDay, 1); render(); },
@@ -1153,6 +1266,27 @@ const A = {
   rNext: () => { if (++ui.rM > 11) { ui.rM = 0; ui.rY++; } render(); },
   rPick: d => { ui.rSel = d.k; const p = parse(d.k); ui.rY = p.getFullYear(); ui.rM = p.getMonth(); render(); },
   timerOpen: () => timerOpen(),
+  planOpen: () => { ui.trPlan = true; ui.planDay = null; render(); document.getElementById('scroller').scrollTop = 0; },
+  planClose: () => { ui.trPlan = false; ui.planDay = null; render(); document.getElementById('scroller').scrollTop = 0; },
+  planBack: () => { ui.planDay = null; render(); document.getElementById('scroller').scrollTop = 0; },
+  planDay: d => { ui.planDay = +d.v; render(); document.getElementById('scroller').scrollTop = 0; },
+  planWeeks: d => { planDB().weeks = +d.v; planSync(); save(); render(); },
+  planFrom: d => { planDB().from = d.v; planSync(); save(); render(); },
+  planAdd: d => planCatSheet(+d.v),
+  planEdit: d => planBlockSheet(+d.v, d.id),
+  goalOpen: d => { ui.goalSec = d.v; render(); document.getElementById('scroller').scrollTop = 0; },
+  goalBack: () => { ui.goalSec = null; render(); document.getElementById('scroller').scrollTop = 0; },
+  goalEditStudy: () => { const G = goalsDB(); openSheet({ title: 'Obiettivi di studio', fields: [{ n: 'p', l: 'Pagine a settimana (facoltativo)', t: 'number', im: 'numeric', v: G.weekPages || '' }, { n: 'd', l: 'Giorni di studio a settimana (da 1 a 7)', t: 'number', im: 'numeric', min: 1, max: 7, v: G.weekStudyDays || '' }], ok: 'Salva',
+    submit: v => { const p = parseInt(v.p, 10), d = parseInt(v.d, 10); if (d && (d < 1 || d > 7)) { toast('I giorni vanno da 1 a 7.'); return 'keep'; } G.weekPages = p > 0 ? p : null; G.weekStudyDays = d > 0 ? d : null; } }); },
+  goalEditTrain: () => { const G = goalsDB(); openSheet({ title: 'Obiettivi di allenamento', fields: [{ n: 'w', l: 'Allenamenti a settimana (da 1 a 7)', t: 'number', im: 'numeric', min: 1, max: 7, v: G.weekWorkouts || '' }], ok: 'Salva',
+    submit: v => { const w = parseInt(v.w, 10); if (w && (w < 1 || w > 7)) { toast('Gli allenamenti vanno da 1 a 7.'); return 'keep'; } G.weekWorkouts = w > 0 ? w : null; } }); },
+  goalEx: d => { const g = goalsDB().ex.find(x => x.id === d.id); if (g) goalExSheet(g); },
+  goalExAdd: () => {
+    const have = goalsDB().ex.map(x => x.name);
+    openSheet({ title: 'Obiettivo su quale esercizio?', focus: false,
+      html: EX_CAT.filter(c => c[0] !== 'Mobilità').map(([g, l]) => '<div class="exgroup"><span class="flabel">' + esc(g) + '</span><div class="chips">' + l.map(([n]) => '<button type="button" class="chip" data-ge="' + esc(n) + '"' + (have.some(x => sameName(x, n)) ? ' disabled' : '') + '>' + esc(n) + '</button>').join('') + '</div></div>').join(''),
+      mount(f) { f.addEventListener('click', e => { const b = e.target.closest('[data-ge]'); if (b && !b.disabled) goalExSheet(null, b.dataset.ge); }); } });
+  },
   ringsOpen: () => ringsShow(false),
   skipDays: () => { const p = parse(today()); ui.skY = p.getFullYear(); ui.skM = p.getMonth(); skipSheet(); },
   addEvent: () => eventSheet(ui.calSel, null),
@@ -1203,13 +1337,13 @@ function vHome() {
 /* ---------- menu laterale ---------- */
 function openMenu() {
   const r = document.getElementById('drawer-root'); if (r.querySelector('.dscrim')) return;
-  const items = [['home', 'Home', 'home']].concat(TABS.map(x => [x[0], x[1], x[2]]), [['statistiche', 'Statistiche', 'stats'], ['riepilogo', 'Riepilogo', 'sum']]);
+  const items = [['home', 'Home', 'home']].concat(TABS.map(x => [x[0], x[1], x[2]]), [['statistiche', 'Statistiche', 'stats'], ['riepilogo', 'Riepilogo', 'sum'], ['obiettivi', 'Obiettivi', 'goal']]);
   r.innerHTML = '<div class="dscrim"><nav class="drawer" aria-label="Menu"><div class="row" style="margin-bottom:10px"><span class="dlogo">Askesis</span>' +
     '<button class="icon-btn bare" data-m="close" aria-label="Chiudi il menu">' + svg('x', 18, 2) + '</button></div>' +
     items.map(([id, l, ic]) => (id === 'statistiche' ? '<div class="dsep" role="separator"></div>' : '') + '<button class="ditem' + (ui.tab === id ? ' on' : '') + '" data-m="go" data-t="' + id + '"' + (ui.tab === id ? ' aria-current="page"' : '') + '>' + svg(ic, 22) + '<span>' + l + '</span></button>').join('') +
-    '<button class="ditem" data-m="shortcut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5"/></svg><span class="col" style="gap:1px"><span>Comandi rapidi</span>' +
+    '<div style="flex:1"></div><button class="ditem" data-m="shortcut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5"/></svg><span class="col" style="gap:1px"><span>Comandi rapidi</span>' +
     (scDue() ? '<span class="muted" style="color:var(--acc)">' + scDue() + '</span>' : '<span class="muted">Programma esportato</span>') + '</span></button>' +
-    '<div style="flex:1"></div><button class="ditem" data-m="settings">' + svg('gear', 22) + '<span class="col" style="gap:1px"><span>Dati e backup</span>' + (backupDue() ? '<span class="muted" style="color:var(--acc)">Backup consigliato</span>' : '') + '</span></button></nav></div>';
+    '<button class="ditem" data-m="settings">' + svg('gear', 22) + '<span class="col" style="gap:1px"><span>Dati e backup</span>' + (backupDue() ? '<span class="muted" style="color:var(--acc)">Backup consigliato</span>' : '') + '</span></button></nav></div>';
   const sc = r.querySelector('.dscrim');
   void sc.offsetWidth; sc.classList.add('open');
   sc.addEventListener('click', e => {
@@ -1296,6 +1430,14 @@ function swipeDelete(w) {
     const item = e.sets.splice(i, 1)[0];
     save(); render();
     undoToast('Serie eliminata', () => { e.sets.splice(Math.min(i, e.sets.length), 0, item); });
+  } else if (d.kind === 'block') {
+    const P = planDB(), l = P.days[d.v] || [], i = l.findIndex(x => x.id === d.id); if (i < 0) return;
+    const item = l.splice(i, 1)[0]; planSync(); save(); render();
+    undoToast(item.cat + ' tolto da ' + WD_NAME(+d.v).toLowerCase(), () => { (P.days[d.v] = P.days[d.v] || []).splice(i, 0, item); planSync(); });
+  } else if (d.kind === 'goal') {
+    const G = goalsDB(), i = G.ex.findIndex(x => x.id === d.id); if (i < 0) return;
+    const item = G.ex.splice(i, 1)[0]; save(); render();
+    undoToast('Obiettivo eliminato', () => { G.ex.splice(i, 0, item); });
   } else if (d.kind === 'subj') {
     const i = db.subjects.findIndex(x => x.id === d.id); if (i < 0) return;
     const item = db.subjects.splice(i, 1)[0]; if (ui.studySubj === d.id) ui.studySubj = null;
@@ -1737,7 +1879,7 @@ function vSum() {
     h += sec('train', 'Allenamento', c);
   }
   // studio
-  const sl = db.studyLog[k] || {}, sp = ev.filter(e => e.type === 'studio');
+  const sl = db.studyLog[k] || {}, sp = ev.filter(e => e.type === 'studio').concat(studyAuto(k).map(a => ({ subjectId: a.s.id, pages: a.per, partId: a.part ? a.part.id : null, time: '' })));
   const sids = [...new Set(Object.keys(sl).filter(id => sl[id] > 0).concat(sp.map(e => e.subjectId)))];
   if (sids.length) {
     any = true;
@@ -1925,6 +2067,7 @@ function dayDigest(k) {
     else if (e.type === 'studio') { parts.push('Studio: ' + planName(e) + ', ' + (e.pages || 0) + ' pagine' + at); }
     else parts.push(e.title + at);
   });
+  studyAuto(k).forEach(a => parts.push('Studio: ' + autoName(a) + ', ' + a.per + ' pagine'));
   return parts.join('\n');
 }
 function shortcutFile() {
@@ -2028,9 +2171,199 @@ function ringsShow(splash) {
   requestAnimationFrame(step);
 }
 
+/* ---------- scheda settimanale ----------
+   db.plan = { days: { 1: [blocchi], ..., 0: [...] }, weeks: 1-4, from: 'this' | 'next' }
+   Un blocco = un allenamento di una categoria, con i suoi esercizi e un orario facoltativo.
+   Ogni modifica rimette la scheda nel calendario: gli impegni futuri della scheda si rifanno da capo. */
+const WD_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const WD_NAME = d => cap(WEEKDAYS[d]);
+const PLAN_CATS = EX_CAT.map(c => c[0]);
+const planDB = () => (db.plan = db.plan || { days: {}, weeks: 4, from: 'this' });
+const planHasAny = () => !!db.plan && WD_ORDER.some(d => (db.plan.days[d] || []).length);
+function planSummary() { const n = WD_ORDER.filter(d => (db.plan.days[d] || []).length).length; return n + pl(n, ' giorno', ' giorni') + ' · ' + db.plan.weeks + pl(db.plan.weeks, ' settimana', ' settimane'); }
+const mondayOf = k => { const d = parse(k), w = (d.getDay() + 6) % 7; return shift(k, -w); };
+function planRange() {
+  const P = planDB(), m0 = mondayOf(today()), first = P.from === 'next' ? shift(m0, 7) : m0;
+  return { first, last: shift(first, P.weeks * 7 - 1) };
+}
+/* rimette la scheda nel calendario, da oggi in avanti */
+function planSync() {
+  const P = planDB(), t = today(), { first, last } = planRange();
+  Object.keys(db.events).forEach(k => { if (k < t) return; db.events[k] = db.events[k].filter(e => !e.sched); if (!db.events[k].length) delete db.events[k]; });
+  if (planHasAny()) for (let k = first > t ? first : t; k <= last; k = shift(k, 1)) {
+    (P.days[parse(k).getDay()] || []).forEach(b => {
+      const l = db.events[k] = db.events[k] || [];
+      l.push({ id: uid(), type: 'allenamento', title: b.cat, time: b.time || '', end: b.time && b.end ? b.end : '', note: 'Dalla scheda', exercises: b.ex.slice(), sched: b.id });
+    });
+  }
+  db.evT = Date.now();
+}
+function vPlan() {
+  const P = planDB(), { first, last } = planRange();
+  let h = head('Scheda', 'Allenamento settimanale') + '<button class="pill outline" data-a="planClose" style="align-self:flex-start">' + svg('left', 16, 2.2) + 'Allenamento</button>';
+  h += '<section class="card"><span class="h2">Per quanto tempo</span><div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr))" role="group" aria-label="Durata della scheda">' +
+    [1, 2, 3, 4].map(n => '<button class="segb' + (P.weeks === n ? ' on' : '') + '" data-a="planWeeks" data-v="' + n + '" aria-pressed="' + (P.weeks === n) + '">' + n + ' sett.</button>').join('') + '</div>' +
+    '<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Da quando">' +
+    [['this', 'Da questa settimana'], ['next', 'Dalla prossima']].map(([v, l]) => '<button class="segb' + (P.from === v ? ' on' : '') + '" data-a="planFrom" data-v="' + v + '" aria-pressed="' + (P.from === v) + '">' + l + '</button>').join('') + '</div>' +
+    '<span class="muted">' + (planHasAny() ? 'Nel calendario dal ' + shortDate(first > today() ? first : today()) + ' ' + alD(last).replace(/^al /, 'al ').replace(/^all'/, "all'") + '. Ogni modifica aggiorna da sola il calendario.' : 'Aggiungi un allenamento a un giorno e la scheda entra da sola nel calendario.') + '</span></section>';
+  h += '<div class="col" style="gap:8px">' + WD_ORDER.map(d => {
+    const bl = P.days[d] || [];
+    return '<button class="wday" data-a="planDay" data-v="' + d + '"><b>' + WD_NAME(d) + '</b><span class="col" style="gap:2px">' +
+      (bl.length ? bl.map(b => '<span style="font-weight:600">' + esc(b.cat) + (b.time ? ' <span class="muted" style="font-weight:500">· ' + esc(timeRange(b)) + '</span>' : '') + '</span><span class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(b.ex.join(', ')) + '</span>').join('') : '<span class="muted">Riposo</span>') +
+      '</span>' + svg('right', 16, 2) + '</button>';
+  }).join('') + '</div>';
+  return h;
+}
+function vPlanDay(d) {
+  const P = planDB(), bl = P.days[d] || [];
+  let h = head(WD_NAME(d), 'Scheda') + '<button class="pill outline" data-a="planBack" style="align-self:flex-start">' + svg('left', 16, 2.2) + 'Scheda</button>';
+  if (!bl.length) h += '<div class="empty">Giorno di riposo. Aggiungi un allenamento qui sotto.</div>';
+  h += bl.map(b => swipeWrap('<section class="card tap" data-a="planEdit" data-v="' + d + '" data-id="' + b.id + '" role="button" tabindex="0" aria-label="Modifica ' + esc(b.cat) + '"><div class="row"><span class="h2">' + esc(b.cat) + '</span><span class="muted">' + esc(timeRange(b) || 'Senza orario') + '</span></div>' +
+    '<div class="col" style="gap:4px">' + b.ex.map(n => '<span>' + esc(n) + '</span>').join('') + '</div></section>', 'data-kind="block" data-v="' + d + '" data-id="' + b.id + '"')).join('');
+  return h + '<button class="dashed big" data-a="planAdd" data-v="' + d + '">' + svg('plus', 18, 2) + 'Aggiungi allenamento di…</button>';
+}
+function planCatSheet(d) {
+  openSheet({ title: WD_NAME(d) + ' · allenamento di', focus: false,
+    html: '<div class="chips">' + PLAN_CATS.map(c => '<button type="button" class="chip" style="min-height:48px;font-size:16px" data-pc="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>',
+    mount(f) { f.addEventListener('click', e => { const b = e.target.closest('[data-pc]'); if (b) planBlockSheet(d, null, b.dataset.pc); }); } });
+}
+function planBlockSheet(d, id, cat) {
+  const P = planDB(), list = P.days[d] = P.days[d] || [], b = id ? list.find(x => x.id === id) : null; cat = b ? b.cat : cat;
+  const row = EX_CAT.find(c => c[0] === cat), names = row ? row[1].map(x => x[0]) : [];
+  const chosen = new Set(b ? b.ex : []), extra = b ? b.ex.filter(n => !names.some(x => sameName(x, n))) : [];
+  let form = null;
+  openSheet({ title: WD_NAME(d) + ' · ' + cat, still: true, focus: false,
+    html: '<span class="flabel">Esercizi di ' + esc(cat) + '</span><div class="chips">' + names.concat(extra).map(n => '<button type="button" class="chip' + (chosen.has(n) ? ' sel' : '') + '" data-pe="' + esc(n) + '" aria-pressed="' + chosen.has(n) + '">' + esc(n) + '</button>').join('') + '</div>',
+    fields: [{ n: 'time', l: 'Inizio (facoltativo)', t: 'time', v: b ? b.time || '' : '' }, { n: 'end', l: 'Fine (facoltativa)', t: 'time', v: b ? b.end || '' : '' }],
+    ok: b ? 'Salva' : 'Aggiungi alla scheda',
+    mount(f) { form = f; f.addEventListener('click', e => { const c = e.target.closest('[data-pe]'); if (!c) return; const on = !c.classList.contains('sel'); c.classList.toggle('sel', on); c.setAttribute('aria-pressed', on); }); },
+    submit: v => {
+      const ex = [...form.querySelectorAll('[data-pe].sel')].map(x => x.dataset.pe);
+      if (!ex.length) { toast('Scegli almeno un esercizio.'); return 'keep'; }
+      if (v.time && v.end && v.end <= v.time) { toast('La fine deve venire dopo l\'inizio.'); return 'keep'; }
+      if (b) Object.assign(b, { ex, time: v.time || '', end: v.time && v.end ? v.end : '' });
+      else list.push({ id: uid(), cat, ex, time: v.time || '', end: v.time && v.end ? v.end : '' });
+      planSync();
+    },
+    del: b ? () => { P.days[d] = list.filter(x => x !== b); planSync(); } : null, delConfirm: 'Togliere ' + cat + ' da ' + WD_NAME(d).toLowerCase() + '?'
+  });
+}
+
+/* ---------- studio delle date di fine, giorno per giorno ----------
+   Le pagine al giorno delle materie con una data di fine compaiono da sole nel calendario.
+   Per una materia divisa in parti, indico la parte che, seguendo l'ordine, tocca quel giorno. */
+function partChain(s) {
+  const P = subjPace(s), out = []; if (!P) return out; let cur = P.from;
+  (s.parts || []).forEach(pt => { const left = Math.max(0, pt.total - pt.read); if (!left) return; const st = pt.start && pt.start > cur ? pt.start : cur, end = finishDay(left, P.per, P.studyDays, st).k; out.push({ pt, st, end }); cur = shift(end, 1); });
+  return out;
+}
+function studyAuto(k) {
+  if (k < today() || isSkip(k)) return [];
+  const sp = plannedFor(k, 'studio'), out = [];
+  db.subjects.forEach(s => {
+    if (isDone(s) || !s.due || sp.some(e => e.subjectId === s.id)) return;
+    const d = dueInfo(s); if (!d || !d.per || k < d.from || k > s.due) return;
+    const c = partChain(s).find(x => k >= x.st && k <= x.end);
+    out.push({ s, per: d.per, part: c ? c.pt : null });
+  });
+  return out;
+}
+const autoName = a => a.s.name + (a.part ? ' · ' + a.part.name : '');
+
+/* ---------- obiettivi ---------- */
+const goalsDB = () => (db.goals = db.goals || { weekPages: null, weekStudyDays: null, weekWorkouts: null, ex: [] });
+function weekKeys() { const m = mondayOf(today()); return dayRange(m, shift(m, 6)); }
+function goalBar(v, t, label, unit) {
+  const f = t ? Math.min(1, v / t) : 0;
+  return '<div class="col" style="gap:6px"><div class="row"><span>' + label + '</span><span class="muted"><b style="color:var(--text)">' + v + '</b> di ' + t + (unit ? ' ' + unit : '') + '</span></div><div class="gbar" role="progressbar" aria-label="' + esc(label) + '" aria-valuenow="' + Math.round(f * 100) + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + Math.round(f * 100) + '%"></i></div></div>';
+}
+function bestOf(name) {
+  let r = 0, km = 0, pace = Infinity;
+  Object.values(db.workouts).forEach(w => w.exercises.forEach(e => { if (!sameName(e.name, name)) return; e.sets.forEach(x => { if (isRun(x)) { km = Math.max(km, x.km); pace = Math.min(pace, paceOf(x)); } else r = Math.max(r, x.r || 0); }); }));
+  return { r, km, pace: pace === Infinity ? null : pace };
+}
+function vGoals() {
+  if (ui.goalSec === 'study') return vGoalsStudy();
+  if (ui.goalSec === 'train') return vGoalsTrain();
+  const G = goalsDB(), wk = weekKeys();
+  const pages = wk.reduce((a, k) => a + Object.values(db.studyLog[k] || {}).reduce((x, y) => x + y, 0), 0);
+  const tdays = wk.filter(k => db.workouts[k] && db.workouts[k].exercises.some(e => e.sets.length)).length;
+  let h = head('Obiettivi', 'Questa settimana');
+  h += '<section class="card tap" data-a="goalOpen" data-v="study" role="button" tabindex="0"><span class="lbl" style="display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);font-weight:600">' + svg('study', 16, 2) + 'Studio</span>' +
+    (G.weekPages ? goalBar(pages, G.weekPages, 'Pagine', '') : '<span class="muted">' + pages + pl(pages, ' pagina', ' pagine') + ' questa settimana. Tocca per fissare i tuoi obiettivi.</span>') + '<span class="muted" style="color:var(--acc);font-weight:600">Apri ›</span></section>';
+  h += '<section class="card tap" data-a="goalOpen" data-v="train" role="button" tabindex="0"><span class="lbl" style="display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);font-weight:600">' + svg('train', 16, 2) + 'Allenamento</span>' +
+    (G.weekWorkouts ? goalBar(tdays, G.weekWorkouts, 'Allenamenti', '') : '<span class="muted">' + tdays + pl(tdays, ' allenamento', ' allenamenti') + ' questa settimana. Tocca per fissare i tuoi obiettivi.</span>') +
+    (G.ex.length ? '<span class="muted">' + G.ex.length + pl(G.ex.length, ' obiettivo sugli esercizi', ' obiettivi sugli esercizi') + '</span>' : '') + '<span class="muted" style="color:var(--acc);font-weight:600">Apri ›</span></section>';
+  return h;
+}
+function vGoalsStudy() {
+  const G = goalsDB(), wk = weekKeys(), t = today();
+  const pages = wk.reduce((a, k) => a + Object.values(db.studyLog[k] || {}).reduce((x, y) => x + y, 0), 0);
+  const days = wk.filter(k => Object.values(db.studyLog[k] || {}).some(x => x > 0)).length;
+  let h = head('Obiettivi di studio', 'Settimana dal ' + shortDate(wk[0])) + '<button class="pill outline" data-a="goalBack" style="align-self:flex-start">' + svg('left', 16, 2.2) + 'Obiettivi</button>';
+  h += '<section class="card"><div class="row"><span class="h2">Ogni settimana</span><button class="pill outline" data-a="goalEditStudy">' + svg('edit', 16, 2) + 'Modifica</button></div>' +
+    (G.weekPages ? goalBar(pages, G.weekPages, 'Pagine', '') : '<span class="muted">Nessun obiettivo di pagine. Questa settimana: ' + pages + '.</span>') +
+    (G.weekStudyDays ? goalBar(days, G.weekStudyDays, 'Giorni di studio', '') : '<span class="muted">Nessun obiettivo di giorni. Questa settimana: ' + days + '.</span>') + '</section>';
+  const due = db.subjects.filter(s => s.due && !isDone(s));
+  h += '<span class="h2">Date di fine</span>';
+  if (!due.length) h += '<div class="empty">Nessuna materia ha una data di fine. Puoi metterla dalla scheda della materia.</div>';
+  h += due.map(s => {
+    const d = dueInfo(s), avg = Math.ceil(dayRange(shift(t, -13), t).reduce((x, k) => x + ((db.studyLog[k] || {})[s.id] || 0), 0) / 14);
+    let st;
+    if (!d || d.late) st = '<span class="muted" style="color:#FF9C8F">Data di fine passata</span>';
+    else if (d.nodays || d.badstart) st = '<span class="muted" style="color:#FF9C8F">Da sistemare: controlla le date</span>';
+    else if (!d.started) st = '<span class="muted">Inizi ' + ilD(d.from) + ': servono ' + d.per + ' pagine al giorno</span>';
+    else if (avg >= d.per) st = '<span class="muted" style="color:var(--acc)">In linea: ne servono ' + d.per + ' al giorno, la tua media è ' + avg + '</span>';
+    else st = '<span class="muted" style="color:#FFCF8F">Sotto il ritmo: ne servono ' + d.per + ' al giorno, la tua media è ' + avg + '</span>';
+    const pct = s.total ? Math.min(100, Math.round(s.read / s.total * 100)) : 0;
+    return '<section class="card"><div class="row"><span class="h2">' + esc(s.name) + '</span><span class="muted">fine ' + ilD(s.due) + '</span></div><div class="gbar"><i style="width:' + pct + '%"></i></div>' + st + '</section>';
+  }).join('');
+  return h;
+}
+function vGoalsTrain() {
+  const G = goalsDB(), wk = weekKeys();
+  const tdays = wk.filter(k => db.workouts[k] && db.workouts[k].exercises.some(e => e.sets.length)).length;
+  let h = head('Obiettivi di allenamento', 'Settimana dal ' + shortDate(wk[0])) + '<button class="pill outline" data-a="goalBack" style="align-self:flex-start">' + svg('left', 16, 2.2) + 'Obiettivi</button>';
+  h += '<section class="card"><div class="row"><span class="h2">Ogni settimana</span><button class="pill outline" data-a="goalEditTrain">' + svg('edit', 16, 2) + 'Modifica</button></div>' +
+    (G.weekWorkouts ? goalBar(tdays, G.weekWorkouts, 'Allenamenti', '') : '<span class="muted">Nessun obiettivo di allenamenti. Questa settimana: ' + tdays + '.</span>') + '</section>';
+  h += '<span class="h2">Esercizi</span>';
+  if (!G.ex.length) h += '<div class="empty">Nessun obiettivo sugli esercizi. Per esempio: un numero di ripetizioni in una serie, o una distanza e un passo nella corsa.</div>';
+  h += G.ex.map(g => {
+    const b = bestOf(g.name); let body = '';
+    if (g.kind === 'run') {
+      if (g.km) body += goalBar(Math.round(b.km * 100) / 100, g.km, 'Distanza migliore', 'km');
+      if (g.pace) { const f = b.pace ? Math.min(1, g.pace / b.pace) : 0; body += '<div class="col" style="gap:6px"><div class="row"><span>Passo migliore</span><span class="muted"><b style="color:var(--text)">' + (b.pace ? fmtPace(b.pace) : '—') + '</b> · obiettivo ' + fmtPace(g.pace) + '</span></div><div class="gbar"><i style="width:' + Math.round(f * 100) + '%"></i></div></div>'; }
+    } else body = goalBar(b.r, g.target, 'Serie migliore', UNIT_L[g.unit] || 'rip');
+    return swipeWrap('<section class="card tap" data-a="goalEx" data-id="' + g.id + '" role="button" tabindex="0" aria-label="Modifica obiettivo ' + esc(g.name) + '"><span class="h2">' + esc(g.name) + '</span>' + body + '</section>', 'data-kind="goal" data-id="' + g.id + '"');
+  }).join('');
+  return h + '<button class="dashed" data-a="goalExAdd">' + svg('plus', 18, 2) + 'Obiettivo su un esercizio</button>';
+}
+function goalExSheet(g, name) {
+  const G = goalsDB(); name = g ? g.name : name; const u = catUnit(name) || 'rip';
+  if (u === 'run') {
+    openSheet({ title: 'Obiettivo · ' + name, still: !g,
+      fields: [{ n: 'km', l: 'Chilometri in una corsa (facoltativo)', im: 'decimal', v: g && g.km ? String(g.km).replace('.', ',') : '', ph: 'Es. 10' },
+        { n: 'pm', l: 'Passo al km: minuti (facoltativo)', t: 'number', im: 'numeric', v: g && g.pace ? Math.floor(g.pace / 60) : '' },
+        { n: 'ps', l: 'Passo al km: secondi', t: 'number', im: 'numeric', max: 59, v: g && g.pace ? Math.round(g.pace % 60) : '' }],
+      ok: g ? 'Salva' : 'Aggiungi',
+      submit: v => {
+        const km = parseFloat(String(v.km || '').replace(',', '.')) || null, pm = parseInt(v.pm, 10) || 0, ps = parseInt(v.ps, 10) || 0, pace = pm || ps ? pm * 60 + ps : null;
+        if (!km && !pace) { toast('Indica almeno una distanza o un passo.'); return 'keep'; }
+        if (g) Object.assign(g, { km, pace }); else G.ex.push({ id: uid(), name, kind: 'run', km, pace });
+      },
+      del: g ? () => { G.ex = G.ex.filter(x => x !== g); } : null, delConfirm: 'Eliminare questo obiettivo?' });
+    return;
+  }
+  openSheet({ title: 'Obiettivo · ' + name, still: !g,
+    fields: [{ n: 'target', l: (u === 's' ? 'Secondi' : u === 'min' ? 'Minuti' : 'Ripetizioni') + ' in una serie', t: 'number', im: 'numeric', min: 1, v: g ? g.target : '' }],
+    ok: g ? 'Salva' : 'Aggiungi',
+    submit: v => { const n = parseInt(v.target, 10); if (!(n > 0)) return false; if (g) g.target = n; else G.ex.push({ id: uid(), name, kind: 'set', unit: u, target: n }); },
+    del: g ? () => { G.ex = G.ex.filter(x => x !== g); } : null, delConfirm: 'Eliminare questo obiettivo?' });
+}
+
 /* ---------- disegno ---------- */
 const TABS = [['allenamento', 'Allenamento', 'train', vTraining], ['nutrizione', 'Nutrizione', 'food', vFood], ['studio', 'Studio', 'study', vStudy], ['calendario', 'Calendario', 'cal', vCal]];
-const VIEWS = { home: vHome, statistiche: vStats, riepilogo: vSum }; TABS.forEach(t => { VIEWS[t[0]] = t[3]; });
+const VIEWS = { home: vHome, statistiche: vStats, riepilogo: vSum, obiettivi: vGoals }; TABS.forEach(t => { VIEWS[t[0]] = t[3]; });
 function render() {
   if (!VIEWS[ui.tab]) ui.tab = 'home';
   document.body.classList.toggle('home', ui.tab === 'home');
@@ -2065,6 +2398,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 render();
 ringsShow(true);
+setTimeout(loadBrands, 400);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

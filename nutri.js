@@ -60,7 +60,9 @@ const NUTRI = (() => {
     fetta: (n, f) => n * (f.s || f.u || 30), fette: (n, f) => n * (f.s || f.u || 30), fettina: (n, f) => n * (f.s || f.u || 25), fettine: (n, f) => n * (f.s || f.u || 25),
     vasetto: (n, f) => n * (f.u || 125), vasetti: (n, f) => n * (f.u || 125),
     scatoletta: (n, f) => n * (f.u || 80), scatolette: (n, f) => n * (f.u || 80),
-    lattina: (n) => n * 330, lattine: (n) => n * 330, bottiglietta: (n) => n * 500,
+    lattina: (n, f) => n * (f.liq && f.u ? f.u : 330), lattine: (n, f) => n * (f.liq && f.u ? f.u : 330), bottiglietta: (n, f) => n * (f.liq && f.u ? f.u : 500),
+    confezione: (n, f) => n * (f.u || f.p), confezioni: (n, f) => n * (f.u || f.p), pacchetto: (n, f) => n * (f.u || f.p), pacchetti: (n, f) => n * (f.u || f.p),
+    barretta: (n, f) => n * (f.u || 25), barrette: (n, f) => n * (f.u || 25),
     bustina: (n, f) => n * (f.u || 5), bustine: (n, f) => n * (f.u || 5),
     piatto: (n, f) => n * f.p, piatti: (n, f) => n * f.p, porzione: (n, f) => n * f.p, porzioni: (n, f) => n * f.p, piattino: (n, f) => n * f.p * 0.6,
     manciata: (n) => n * 30, manciate: (n) => n * 30, pugno: (n) => n * 30,
@@ -82,14 +84,20 @@ const NUTRI = (() => {
   }
 
   // prepara l'indice degli alimenti (la tabella e quelli creati da te)
-  function buildIndex(foods) {
+  function buildIndex(foods, extra) {
     const idx = [];
     foods.forEach((f, fi) => {
       (f.aliases || [f.name]).forEach(a => {
         const toks = tokenize(a).filter(t => !FILLER.has(t) || SEP.has(t));
-        if (toks.length) idx.push({ fi, toks, stems: toks.map(stem), len: toks.join('').length });
+        if (toks.length) idx.push({ fi, toks, stems: toks.map(stem), len: toks.join('').length, bonus: f.b ? 1 : 0 });
       });
     });
+    if (extra) for (const e of extra) idx.push(e);
+    // per la ricerca veloce: le voci raggruppate per prima parola (e per la sua radice)
+    const by = new Map();
+    const put = (k, e) => { const l = by.get(k); if (l) l.push(e); else by.set(k, [e]); };
+    idx.forEach(e => { put(e.toks[0], e); if (e.toks[0].length > 3 && e.stems[0] !== e.toks[0]) put('~' + e.stems[0], e); });
+    idx.by = by;
     return idx;
   }
 
@@ -105,7 +113,7 @@ const NUTRI = (() => {
       else if (!(t.length > 3 && entry.toks[k].length > 3 && stem(t) === entry.stems[k])) return null;
       used.push(j); j++; k++;
     }
-    return { end: j, score: entry.toks.length * 100 + exact * 10 + entry.len / 100, used };
+    return { end: j, score: entry.toks.length * 100 + exact * 10 + entry.len / 100 + (entry.bonus || 0), used };
   }
 
   function parse(text, foods, index) {
@@ -116,8 +124,11 @@ const NUTRI = (() => {
     for (let i = 0; i < tokens.length; i++) {
       if (FILLER.has(tokens[i]) || SEP.has(tokens[i])) continue;
       let best = null;
-      for (const e of index) {
-        if (e.toks[0] !== tokens[i] && !(tokens[i].length > 3 && e.toks[0].length > 3 && stem(tokens[i]) === e.stems[0])) continue;
+      const ti = tokens[i], si = ti.length > 3 ? stem(ti) : null;
+      const cand = index.by ? (index.by.get(ti) || []).concat(si ? (index.by.get('~' + si) || []) : [], si && si !== ti ? (index.by.get(si) || []) : [])
+        : index;
+      for (const e of cand) {
+        if (e.toks[0] !== ti && !(si && e.toks[0].length > 3 && si === e.stems[0])) continue;
         const m = tryMatch(tokens, i, e);
         if (m && (!best || m.score > best.score)) best = Object.assign(m, { fi: e.fi });
       }
@@ -170,7 +181,7 @@ const NUTRI = (() => {
         else g = q.n;
       } else { g = f.u || f.p; est = true; }
       if (q && q.unit && /piatt|porzion/.test(q.unit)) est = true;
-      return { fi: it.fi, g: Math.round(g), est, pos: it.start };
+      return { fi: it.fi, g: Math.round(g), est, pos: it.start, unit: q && q.unit ? q.unit : null, n: q ? q.n : null };
     });
     // 5. parole rimaste senza alimento
     let cur = [], start = -1;
@@ -193,15 +204,16 @@ const NUTRI = (() => {
     const res = [];
     foods.forEach((f, fi) => {
       let best = 0;
-      (f.aliases || [f.name]).concat([f.name]).forEach(a => {
-        const an = norm(a);
+      if (!f._s) f._s = (f.aliases || [f.name]).concat([f.name], f.brand ? [f.name + ' ' + f.brand, f.brand + ' ' + f.name] : []).map(a => norm(a).trim());
+      f._s.forEach(an => {
         if (an === n) best = Math.max(best, 3); else if (an.startsWith(n)) best = Math.max(best, 2); else if (an.includes(n)) best = Math.max(best, 1);
       });
       if (best) res.push({ fi, best });
     });
-    return res.sort((a, b) => b.best - a.best || foods[a.fi].name.localeCompare(foods[b.fi].name, 'it')).slice(0, limit || 30).map(r => r.fi);
+    return res.sort((a, b) => b.best - a.best || (foods[a.fi].b ? 1 : 0) - (foods[b.fi].b ? 1 : 0) ||
+      (foods[a.fi].b ? a.fi - b.fi : foods[a.fi].name.localeCompare(foods[b.fi].name, 'it'))).slice(0, limit || 30).map(r => r.fi);
   }
 
-  return { parse, buildIndex, macros, search, norm, wordNum, tokenize };
+  return { parse, buildIndex, macros, search, norm, wordNum, tokenize, U, FILLER, SEP, stem };
 })();
 if (typeof module !== 'undefined') module.exports = NUTRI;
