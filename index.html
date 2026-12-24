@@ -116,7 +116,8 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 @media (prefers-reduced-motion:reduce){.dscrim,.drawer{transition:none}}
 .ditem{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 14px;border-radius:14px;border:none;background:transparent;color:var(--text);font-size:17px;font-weight:500;cursor:pointer;text-align:left;width:100%}
 .ditem.on{background:#1F2226;color:var(--acc)}
-.dsep{height:1px;background:var(--line);margin:8px 14px}
+.dsep{flex:none;height:1px;background:var(--dash);margin:8px 14px}
+.drawer{overflow-y:auto;overscroll-behavior:contain}.drawer>*{flex-shrink:0}
 .dlogo{font-size:22px;font-weight:700;letter-spacing:-.01em;padding-left:14px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--inset);padding:4px;border-radius:14px}
 .segb{min-height:40px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;padding:0}.segb.on{background:#2A2D33;color:var(--text)}
@@ -126,7 +127,7 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 .card.plan{border-color:#3C4A22}
 .swipe{position:relative;overflow:hidden;border-radius:16px}.card .swipe{border-radius:12px}.swipe[data-kind="ex"],.swipe[data-kind="subj"],.swipe[data-kind="part"]{border-radius:18px}
 section.tap{cursor:pointer}
-.chip.sel{background:var(--acc);color:var(--ink);border-color:var(--acc);font-weight:600}
+.chip.sel,.chip.on{background:var(--acc);color:var(--ink);border-color:var(--acc);font-weight:600}
 .wday{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--text);cursor:pointer;min-height:64px}
 .wday b{min-width:92px;font-size:16px}.wday .col{flex:1;min-width:0}
 .gbar{height:8px;border-radius:4px;background:#2A2D33;overflow:hidden}.gbar i{display:block;height:100%;background:var(--acc);border-radius:4px}
@@ -166,7 +167,7 @@ section.tap{cursor:pointer}
 .stepb{width:64px;height:64px;border-radius:32px;border:1px solid var(--line2);background:#1F2226;color:var(--text);font-size:32px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
 .stepb:active{background:#2A2E33}.stepb:disabled{opacity:.35}
 .icon-btn.mic{color:var(--acc)}
-.tiles{position:relative;row-gap:22px}
+.tiles{position:relative;row-gap:22px;grid-auto-rows:1fr}
 /* incavo tondo nell'angolo di ogni riquadro verso il centro, e spazio libero lì vicino */
 .tiles .tile:nth-child(2){padding-bottom:46px;-webkit-mask:radial-gradient(circle 53px at calc(100% + 6px) calc(100% + 11px),transparent 52px,#000 53px);mask:radial-gradient(circle 53px at calc(100% + 6px) calc(100% + 11px),transparent 52px,#000 53px)}
 .tiles .tile:nth-child(3){padding-bottom:46px;-webkit-mask:radial-gradient(circle 53px at -6px calc(100% + 11px),transparent 52px,#000 53px);mask:radial-gradient(circle 53px at -6px calc(100% + 11px),transparent 52px,#000 53px)}
@@ -179,7 +180,7 @@ section.tap{cursor:pointer}
 .fhl{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
 .fhn{font-size:17px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:2px;line-height:1.1}.fhn.sm{font-size:14px}
 .fhn i{font-style:normal;font-size:12px;color:var(--acc);font-weight:700}.fhn.neg{color:#FF8A7A}
-.fhe{width:34px;height:34px;color:var(--acc);filter:drop-shadow(0 0 6px rgba(207,242,107,.45))}
+.fhe{display:flex;color:var(--acc);filter:drop-shadow(0 0 6px rgba(207,242,107,.45));margin-bottom:2px}
 .fincard{gap:14px}
 .finbal{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:none;border:0;padding:0;color:var(--text);text-align:left;cursor:pointer;font:inherit;width:100%}
 .finbal .lbl{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);font-weight:600}
@@ -250,7 +251,7 @@ section.tap{cursor:pointer}
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 35;
+const APP_VERSION = 36;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -306,7 +307,7 @@ const P = {
   pause: '<path d="M8 5v14M16 5v14"/>',
   stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
-  euro: '<path d="M17.5 6.3A7.2 7.2 0 1 0 17.5 17.7"/><path d="M4.5 10.2h9M4.5 13.8h9"/>',
+  wallet: '<path d="M18.5 8V5.5A1.5 1.5 0 0 0 17 4H5.5a2 2 0 0 0 0 4h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V6"/><path d="M16.4 14h.01" stroke-width="2.6"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
   study: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -1576,7 +1577,7 @@ function finHub(bal) {
   const F = finDB(), has = F.start || F.tx.length, a = Math.abs(bal), int = Math.round(a);
   const txt = a >= 1e6 ? (a / 1e6).toFixed(1).replace('.', ',') + ' mln' : a >= 1e5 ? Math.round(a / 1e3) + 'k' : String(int).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const inner = has ? '<span class="fhl">Saldo</span><b class="fhn' + (bal < 0 ? ' neg' : '') + (txt.length > 6 ? ' sm' : '') + '">' + (bal < 0 ? '−' : '') + txt + '<i>€</i></b>'
-    : '<svg class="fhe" viewBox="0 0 40 40" aria-hidden="true"><path d="M28.5 11.5a11 11 0 1 0 0 17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M8.5 17.5h15M8.5 22.5h13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span class="fhl">Finanza</span>';
+    : '<span class="fhe">' + svg('wallet', 30, 1.9) + '</span><span class="fhl">Finanza</span>';
   return '<button class="finhub" data-a="goFin" aria-label="Finanza' + (has ? ', saldo ' + esc(eur(bal)) : '') + '"><span class="fhring"></span><span class="fhin">' + inner + '</span></button>';
 }
 function vFin() {
@@ -1585,7 +1586,7 @@ function vFin() {
   const mOut = F.tx.filter(t => t.type === 'out' && t.date.slice(0, 7) === mk).reduce((a, t) => a + t.amount, 0);
   const saved = F.pots.reduce((a, p) => a + (p.amount || 0), 0);
   let h = head('Finanza', 'Saldo');
-  h += '<section class="card fincard"><button class="finbal" data-a="finStart" aria-label="Saldo ' + esc(eur(bal)) + '. Tocca per impostare il saldo iniziale"><span class="lbl">' + svg('euro', 16, 2) + 'Saldo</span>' +
+  h += '<section class="card fincard"><button class="finbal" data-a="finStart" aria-label="Saldo ' + esc(eur(bal)) + '. Tocca per impostare il saldo iniziale"><span class="lbl">' + svg('wallet', 16, 2) + 'Saldo</span>' +
     '<b class="' + (bal < 0 ? 'neg' : '') + '">' + esc(eur(bal)) + '</b><span class="muted">' + (F.start || F.tx.length ? 'Saldo iniziale ' + esc(eur(F.start)) + ' · tocca per cambiarlo' : 'Tocca per inserire quanto hai adesso') + '</span></button>' +
     '<div class="finsum"><div><span class="muted">Entrate di ' + MONTHS[new Date().getMonth()] + '</span><b class="pos">+' + esc(eur(mIn)) + '</b></div><div><span class="muted">Uscite di ' + MONTHS[new Date().getMonth()] + '</span><b class="neg">−' + esc(eur(mOut)) + '</b></div></div>' +
     (saved ? '<span class="muted">Nei risparmi: ' + esc(eur(saved)) + ' (già tolti dal saldo) · in tutto ' + esc(eur(bal + saved)) + '</span>' : '') + '</section>';
@@ -1657,7 +1658,7 @@ function openMenu() {
   r.innerHTML = '<div class="dscrim"><nav class="drawer" aria-label="Menu"><div class="row" style="margin-bottom:10px"><span class="dlogo">Askesis</span>' +
     '<button class="icon-btn bare" data-m="close" aria-label="Chiudi il menu">' + svg('x', 18, 2) + '</button></div>' +
     items.map(([id, l, ic]) => (id === 'statistiche' ? '<div class="dsep" role="separator"></div>' : '') + '<button class="ditem' + (ui.tab === id ? ' on' : '') + '" data-m="go" data-t="' + id + '"' + (ui.tab === id ? ' aria-current="page"' : '') + '>' + svg(ic, 22) + '<span>' + l + '</span></button>').join('') +
-    '<div style="flex:1"></div><button class="ditem" data-m="shortcut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5"/></svg><span class="col" style="gap:1px"><span>Comandi rapidi</span>' +
+    '<div style="flex:1 0 0px"></div><div class="dsep" role="separator"></div><button class="ditem" data-m="shortcut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5"/></svg><span class="col" style="gap:1px"><span>Comandi rapidi</span>' +
     (scDue() ? '<span class="muted" style="color:var(--acc)">' + scDue() + '</span>' : '<span class="muted">Programma esportato</span>') + '</span></button>' +
     '<button class="ditem" data-m="settings">' + svg('gear', 22) + '<span class="col" style="gap:1px"><span>Dati e backup</span>' + (backupDue() ? '<span class="muted" style="color:var(--acc)">Backup consigliato</span>' : '') + '</span></button></nav></div>';
   const sc = r.querySelector('.dscrim');
@@ -3123,7 +3124,7 @@ function goalExSheet(g, name) {
 }
 
 /* ---------- disegno ---------- */
-const TABS = [['finanza', 'Finanza', 'euro', vFin], ['allenamento', 'Allenamento', 'train', vTraining], ['nutrizione', 'Nutrizione', 'food', vFood], ['studio', 'Studio', 'study', vStudy], ['calendario', 'Calendario', 'cal', vCal]];
+const TABS = [['finanza', 'Finanza', 'wallet', vFin], ['allenamento', 'Allenamento', 'train', vTraining], ['nutrizione', 'Nutrizione', 'food', vFood], ['studio', 'Studio', 'study', vStudy], ['calendario', 'Calendario', 'cal', vCal]];
 const VIEWS = { home: vHome, statistiche: vStats, riepilogo: vSum, obiettivi: vGoals }; TABS.forEach(t => { VIEWS[t[0]] = t[3]; });
 function render() {
   if (!VIEWS[ui.tab]) ui.tab = 'home';
