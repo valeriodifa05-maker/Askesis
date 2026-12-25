@@ -268,7 +268,7 @@ section.tap{cursor:pointer}
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 36;
+const APP_VERSION = 37;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -3427,7 +3427,23 @@ introShow(true);
 if (stDB().state === 'run') stStartTicker();
 // i prodotti di marca si caricano dopo l'apertura, quando entri nell'app (o al primo pasto), mai durante l'animazione
 setTimeout(loadBrands, 12000);
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+/* aggiornamenti: controllo a ogni apertura e ogni volta che l'app torna in primo piano;
+   quando la versione nuova è pronta, la pagina si ricarica da sola una volta */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const hadCtrl = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    const check = () => reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    setTimeout(check, 3000);
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadCtrl || reloaded) return; reloaded = true;
+    try { save(); } catch (e) {}
+    // non interrompo chi sta scrivendo o il timer aperto: ricarico appena si può
+    const go = () => { if (document.querySelector('.sheet, .stscreen, .intro')) return setTimeout(go, 1500); location.reload(); };
+    go();
+  });
+}
 </script>
 </body>
 </html>
