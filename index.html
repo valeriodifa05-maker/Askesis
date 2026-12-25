@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Askesis">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -117,7 +117,8 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 @media (prefers-reduced-motion:reduce){.dscrim,.drawer{transition:none}}
 .ditem{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 14px;border-radius:14px;border:none;background:transparent;color:var(--text);font-size:17px;font-weight:500;cursor:pointer;text-align:left;width:100%}
 .ditem.on{background:#1F2226;color:var(--acc)}
-.dsep{height:1px;background:var(--line);margin:8px 14px}
+.dsep{flex:none;height:1px;background:var(--dash);margin:8px 14px}
+.drawer{overflow-y:auto;overscroll-behavior:contain}.drawer>*{flex-shrink:0}
 .dlogo{font-size:22px;font-weight:700;letter-spacing:-.01em;padding-left:14px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--inset);padding:4px;border-radius:14px}
 .segb{min-height:40px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;padding:0}.segb.on{background:#2A2D33;color:var(--text)}
@@ -127,7 +128,7 @@ body.home #homenav{display:flex}#homenav .in{display:flex;align-items:center;jus
 .card.plan{border-color:#3C4A22}
 .swipe{position:relative;overflow:hidden;border-radius:16px}.card .swipe{border-radius:12px}.swipe[data-kind="ex"],.swipe[data-kind="subj"],.swipe[data-kind="part"]{border-radius:18px}
 section.tap{cursor:pointer}
-.chip.sel{background:var(--acc);color:var(--ink);border-color:var(--acc);font-weight:600}
+.chip.sel,.chip.on{background:var(--acc);color:var(--ink);border-color:var(--acc);font-weight:600}
 .wday{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--text);cursor:pointer;min-height:64px}
 .wday b{min-width:92px;font-size:16px}.wday .col{flex:1;min-width:0}
 .gbar{height:8px;border-radius:4px;background:#2A2D33;overflow:hidden}.gbar i{display:block;height:100%;background:var(--acc);border-radius:4px}
@@ -158,11 +159,12 @@ section.tap{cursor:pointer}
 .stmain{display:flex;flex-direction:column;gap:10px;width:100%}
 .stscreen{overflow-y:auto}
 .sndbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line2);background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.sndrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.sndrow .sndbtn{padding:0 8px;font-size:13px;gap:6px}.sndbtn svg{flex-shrink:0}
 .sndbtn.on{color:#7FA8FF;border-color:rgba(127,168,255,.5);background:rgba(127,168,255,.08)}
-.sndpanel{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:#15171B;border:1px solid var(--line2);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -10px 40px rgba(0,0,0,.6);z-index:3;animation:sheetin .25s ease}
+.sndpanel{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:#15171B;border:1px solid var(--line2);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -10px 40px rgba(0,0,0,.6);z-index:3;animation:sheetin .25s ease}
 .sndgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sndopt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:62px;padding:10px 12px;border-radius:14px;border:1px solid var(--line2);background:#1C1E22;color:var(--text);font:inherit;text-align:left;cursor:pointer}
-.sndopt b{font-size:14.5px}.sndopt span{font-size:12px;color:var(--muted);line-height:1.3}
+.sndopt b{font-size:14.5px}.sndopt span{font-size:12px;color:var(--muted);line-height:1.3;min-height:2.6em}
 .sndopt.on{border-color:#7FA8FF;background:rgba(127,168,255,.12)}.sndopt.on span{color:#7FA8FF}
 .sndvol{display:flex;align-items:center;gap:12px}.sndvol input{flex:1;accent-color:#7FA8FF}
 @keyframes sheetin{from{transform:translateY(20px);opacity:0}}
@@ -177,7 +179,7 @@ section.tap{cursor:pointer}
 .stepb{width:64px;height:64px;border-radius:32px;border:1px solid var(--line2);background:#1F2226;color:var(--text);font-size:32px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
 .stepb:active{background:#2A2E33}.stepb:disabled{opacity:.35}
 .icon-btn.mic{color:var(--acc)}
-.tiles{position:relative;row-gap:22px}
+.tiles{position:relative;row-gap:22px;grid-auto-rows:1fr}
 /* incavo tondo nell'angolo di ogni riquadro verso il centro, e spazio libero lì vicino */
 .tiles .tile:nth-child(2){padding-bottom:46px;-webkit-mask:radial-gradient(circle 53px at calc(100% + 6px) calc(100% + 11px),transparent 52px,#000 53px);mask:radial-gradient(circle 53px at calc(100% + 6px) calc(100% + 11px),transparent 52px,#000 53px)}
 .tiles .tile:nth-child(3){padding-bottom:46px;-webkit-mask:radial-gradient(circle 53px at -6px calc(100% + 11px),transparent 52px,#000 53px);mask:radial-gradient(circle 53px at -6px calc(100% + 11px),transparent 52px,#000 53px)}
@@ -190,7 +192,7 @@ section.tap{cursor:pointer}
 .fhl{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
 .fhn{font-size:17px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:2px;line-height:1.1}.fhn.sm{font-size:14px}
 .fhn i{font-style:normal;font-size:12px;color:var(--acc);font-weight:700}.fhn.neg{color:#FF8A7A}
-.fhe{width:34px;height:34px;color:var(--acc);filter:drop-shadow(0 0 6px rgba(207,242,107,.45))}
+.fhe{display:flex;color:var(--acc);filter:drop-shadow(0 0 6px rgba(207,242,107,.45));margin-bottom:2px}
 .fincard{gap:14px}
 .finbal{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:none;border:0;padding:0;color:var(--text);text-align:left;cursor:pointer;font:inherit;width:100%}
 .finbal .lbl{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);font-weight:600}
@@ -268,7 +270,7 @@ section.tap{cursor:pointer}
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 37;
+const APP_VERSION = 40;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -333,7 +335,8 @@ const P = {
   pause: '<path d="M8 5v14M16 5v14"/>',
   stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
-  euro: '<path d="M17.5 6.3A7.2 7.2 0 1 0 17.5 17.7"/><path d="M4.5 10.2h9M4.5 13.8h9"/>',
+  wallet: '<path d="M18.5 8V5.5A1.5 1.5 0 0 0 17 4H5.5a2 2 0 0 0 0 4h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V6"/><path d="M16.4 14h.01" stroke-width="2.6"/>',
+  bell: '<path d="M18 9.5a6 6 0 0 0-12 0c0 5.5-2 7-2 7h16s-2-1.5-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>',
   music: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
   study: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>',
@@ -360,7 +363,7 @@ const ui = { tab: 'home', homeDay: today(), openStat: new Set(), day: today(), o
 
 /* ---------- pezzi comuni ---------- */
 function backupDue() {
-  const has = Object.keys(db.workouts).length || Object.keys(db.meals).length || db.subjects.length || Object.keys(db.events).length;
+  const has = Object.keys(db.workouts).length || Object.keys(db.meals).length || db.subjects.length || Object.keys(db.events).length || (db.fin && (db.fin.start || db.fin.tx.length || db.fin.pots.length));
   if (!has) return false;
   if (!db.lastBackup) return true;
   return (parse(today()) - parse(db.lastBackup)) / 864e5 > 14;
@@ -393,7 +396,7 @@ const EX_CAT = [
   ['Extra', [['Calcetto', 'min'], ['Corsa', 'run']], 'extra']
 ];
 const catSec = n => { for (const [, l, sc] of EX_CAT) for (const [x] of l) if (sameName(x, n)) return sc; return null; };
-const exSec = e => e.sec || catSec(e.name) || 'corpo';
+const exSec = e => catSec(e.name) || e.sec || 'corpo';
 const catUnit = n => { for (const [, l] of EX_CAT) for (const [x, u] of l) if (sameName(x, n)) return u || 'rip'; return null; };
 const exUnit = e => e.unit || catUnit(e.name) || 'rip';
 const UNIT_L = { rip: 'rip', s: 's', min: 'min', run: 'min' };
@@ -431,7 +434,7 @@ function vTraining() {
       (p.note ? '<div class="muted">' + esc(p.note) + '</div>' : '') +
       (missing.length ? '<button class="pill" data-a="prepPlan" data-id="' + p.id + '" style="align-self:flex-start">' + svg('plus', 16, 2.2) + 'Prepara gli esercizi</button>' : '') + '</section>';
   });
-  if (!ex.length) h += '<div class="empty">Nessun allenamento ' + (ui.day === today() ? 'oggi' : 'in questo giorno') + '. Crealo scegliendo tutti gli esercizi che vuoi fare.</div>';
+  if (!ex.length && !((w && w.sessions) || []).length) h += '<div class="empty">Nessun allenamento ' + (ui.day === today() ? 'oggi' : 'in questo giorno') + '. Crealo scegliendo tutti gli esercizi che vuoi fare.</div>';
   const ss = (w && w.sessions) || [];
   ss.forEach(sn => { h += sessCard(w, sn, ex.filter(e => e.sid === sn.id).map(exCard).join('')); });
   const loose = ex.filter(e => !e.sid || !ss.some(x => x.id === e.sid));
@@ -736,9 +739,10 @@ function renderComposer() {
       '<div class="field"><label for="n_u">Peso di un pezzo o di un misurino, in g (facoltativo)</label><input id="n_u" type="number" inputmode="decimal" min="0"></div>' +
       '<button type="button" class="pill wide" data-c="savefood">Salva alimento</button><button type="button" class="pill outline wide" data-c="back">Indietro</button>';
   }
-  const again = !!root.querySelector('.sheet');
+  const again = !!root.querySelector('.sheet'), top0 = CS.shown === CS.view ? sheetTop(root) : 0; CS.shown = CS.view;
   root.innerHTML = '<div class="scrim"><div class="sheet' + (again ? ' still' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="row"><span class="h2" style="font-size:20px">' + esc(title) + '</span>' +
     '<button type="button" class="icon-btn" data-c="close" aria-label="Chiudi">' + svg('x', 18, 2) + '</button></div>' + body + '</div></div>';
+  if (top0) root.querySelector('.sheet').scrollTop = top0;
   const scrim = root.querySelector('.scrim');
   scrim.addEventListener('click', composerClick);
   scrim.addEventListener('input', composerInput);
@@ -980,7 +984,7 @@ function vSubj(s) {
   const P = subjPace(s);
   if (P && !isDone(s)) { const sm = studySim(s), f = { k: sm && sm.end ? sm.end : finishDay(Math.max(0, s.total - s.read), P.per, P.studyDays, P.from).k }; h += '<div class="muted" style="line-height:1.45">Tutta la materia: a ' + P.per + pl(P.per, ' pagina', ' pagine') + ' al giorno' + (P.from > today() ? (elid(P.from) ? ' dall\'' : ' dal ') + shortDate(P.from) : '') + ' la finisci intorno ' + alD(f.k) + '.</div>'; }
   h += '<div class="row"><span class="h2">Parti</span><span class="muted">' + (parts.length ? fmtK(sum) + ' di ' + fmtK(s.total) + ' pagine divise' : '') + '</span></div>';
-  if (!parts.length) h += '<div class="empty">Nessuna parte. Per aggiungerne, tocca il pennino in basso a sinistra.</div>';
+  if (!parts.length) h += '<div class="empty">Nessuna parte. Per aggiungerne, tocca il riquadro della materia qui sopra.</div>';
   let before = 0; const chain = partChain(s);
   h += parts.map((pt, i) => {
     const c = partCard(s, pt, i, before, chain.find(x => x.pt === pt));
@@ -1215,7 +1219,7 @@ function eventSheet(k, id) {
   renderEvent();
 }
 function renderEvent() {
-  const root = document.getElementById('sheet-root'), again = !!root.querySelector('.sheet');
+  const root = document.getElementById('sheet-root'), again = !!root.querySelector('.sheet'), top0 = sheetTop(root);
   const seg = [['impegno', 'Impegno'], ['allenamento', 'Allenamento'], ['studio', 'Studio']].map(([v, l]) =>
     '<button type="button" class="segb' + (ES.type === v ? ' on' : '') + '" data-e="type" data-v="' + v + '" aria-pressed="' + (ES.type === v) + '">' + l + '</button>').join('');
   let body = '';
@@ -1262,6 +1266,7 @@ function renderEvent() {
   const title = ES.id ? 'Modifica impegno' : 'Nuovo impegno · ' + shortDate(ES.k);
   root.innerHTML = '<div class="scrim"><div class="sheet' + (again ? ' still' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="row"><span class="h2" style="font-size:20px">' + esc(title) + '</span>' +
     '<button type="button" class="icon-btn" data-e="close" aria-label="Chiudi">' + svg('x', 18, 2) + '</button></div>' + body + '</div></div>';
+  if (again) root.querySelector('.sheet').scrollTop = top0;
   const sc = root.querySelector('.scrim');
   sc.addEventListener('click', eventClick);
   sc.addEventListener('input', ev => {
@@ -1304,12 +1309,13 @@ function eventClick(ev) {
       if (!e.title) { toast('Scrivi che cosa.'); return; }
     }
     const list = db.events[ES.k] = db.events[ES.k] || [];
-    const i = list.findIndex(x => x.id === e.id); if (i >= 0) list[i] = e; else list.push(e); db.evT = Date.now();
+    const i = list.findIndex(x => x.id === e.id); if (i >= 0 && list[i].sched) { e.sched = list[i].sched; e.own = 1; } if (i >= 0) list[i] = e; else list.push(e); db.evT = Date.now();
     save(); ES = null; closeSheet(); render();
   }
 }
 
 /* ---------- foglio di inserimento ---------- */
+const sheetTop = root => { const x = root.querySelector('.sheet'); return x ? x.scrollTop : 0; };
 function closeSheet() { document.getElementById('sheet-root').innerHTML = ''; }
 function openSheet(o) {
   const root = document.getElementById('sheet-root');
@@ -1401,7 +1407,6 @@ const A = {
   goFin: () => A.tab({ t: 'finanza' }),
   finTab: d => { ui.finTab = d.v; render(); },
   finOff: d => { ui.finOff = Math.min(0, (ui.finOff || 0) + +d.v); render(); },
-  finStats: () => { ui.tab = 'statistiche'; ui.statSec = 'fin'; ui.statEx = null; ui.finOff = 0; render(); document.getElementById('scroller').scrollTop = 0; },
   finTx: d => { const F = finDB(); if (d.id) { const t = F.tx.find(x => x.id === d.id); if (t) finTxSheet(t.type, t); } else finTxSheet(d.v); },
   finPot: d => { const F = finDB(); finPotSheet(d.id ? F.pots.find(x => x.id === d.id) : null); },
   finStart: () => {
@@ -1413,7 +1418,7 @@ const A = {
     const p = (db.events[ui.day] || []).find(e => e.id === d.id); if (!p) return;
     const w = db.workouts[ui.day] = db.workouts[ui.day] || { exercises: [] }; w.sessions = w.sessions || [];
     let sn = w.sessions.find(x => sameName(x.name, p.title)); if (!sn) { sn = { id: uid(), name: p.title, done: false }; w.sessions.push(sn); }
-    const list = (p.exercises || []).filter(n => !w.exercises.some(x => sameName(x.name, n))).map(n => [n, 'corpo']);
+    const list = (p.exercises || []).filter(n => !w.exercises.some(x => sameName(x.name, n))).map(n => [n, catSec(n) || 'corpo']);
     w.exercises.filter(x => !x.sid && (p.exercises || []).some(n => sameName(n, x.name))).forEach(x => (x.sid = sn.id));
     ui.open = addExTo(w, list, sn.id) || ui.open; save(); render();
   },
@@ -1494,7 +1499,7 @@ const A = {
     openSheet({ title: pt.name, fields: [{ n: 'n', l: 'Pagine lette adesso (da 1 a ' + maxN + ')', t: 'number', im: 'numeric', min: 1, max: maxN, hint: 'Contano sia per ' + pt.name + ' sia per ' + s.name + '.' }], ok: 'Aggiorna',
       submit: v => { const n = parseInt(v.n, 10); if (!(n >= 1 && n <= maxN)) { toast('Puoi segnare da 1 a ' + maxN + ' pagine.'); return 'keep'; } pt.read += n; s.read += n; s.updated = today(); logStudy(s.id, n); } });
   },
-  statOpen: d => { ui.statSec = d.v; ui.statEx = null; render(); document.getElementById('scroller').scrollTop = 0; },
+  statOpen: d => { ui.statSec = d.v; ui.statEx = null; ui.finOff = 0; render(); document.getElementById('scroller').scrollTop = 0; },
   statToggle: d => { if (ui.openStat.has(d.id)) ui.openStat.delete(d.id); else ui.openStat.add(d.id); render(); },
   cmpPick: d => {
     const k = d.k;
@@ -1613,7 +1618,7 @@ const A = {
   calNext: () => { if (++ui.calM > 11) { ui.calM = 0; ui.calY++; } render(); },
   pickDay: d => { ui.calSel = d.k; const p = parse(d.k); ui.calY = p.getFullYear(); ui.calM = p.getMonth(); render(); },
   goTrain: d => { ui.day = d.k; ui.open = null; A.tab({ t: 'allenamento', keepDay: true }); },
-  goStudy: () => A.tab({ t: 'studio' }),
+  goStudy: () => { ui.day = ui.tab === 'calendario' ? ui.calSel : ui.homeDay; ui.studyTab = 'oggi'; A.tab({ t: 'studio', keepDay: true }); },
   rPrev: () => { if (--ui.rM < 0) { ui.rM = 11; ui.rY--; } render(); },
   rNext: () => { if (++ui.rM > 11) { ui.rM = 0; ui.rY++; } render(); },
   rPick: d => { ui.rSel = d.k; const p = parse(d.k); ui.rY = p.getFullYear(); ui.rM = p.getMonth(); render(); },
@@ -1675,7 +1680,11 @@ function vHome() {
       stIn = '<span class="ttitle">' + esc(planName(e)) + '</span><span class="muted">' + dn + ' di ' + tg + ' pagine' + (t === today() ? ' oggi' : '') + '</span><div class="bar"><i style="width:' + q + '%"></i></div><span class="muted">Materia al ' + pct + '%</span>' +
         (st.length > 1 ? '<span class="muted">e altre ' + (st.length - 1) + '</span>' : '');
     } else stIn = '<span class="ttitle">' + esc(e.title) + '</span><span class="muted">Materia eliminata</span>';
-  } else stIn = '<span class="ttitle">Niente in programma</span><span class="muted">' + (db.subjects.length ? db.subjects.length + (db.subjects.length === 1 ? ' materia in corso' : ' materie in corso') : 'Aggiungi una materia') + '</span>';
+  } else if (studyAuto(t).length) { // le pagine al giorno delle materie con una data di fine, come nel calendario
+    const au = studyAuto(t), a = au[0], s = a.s, dn = (db.studyLog[t] || {})[s.id] || 0, pct = s.total ? Math.min(100, Math.round(s.read / s.total * 100)) : 0;
+    stIn = '<span class="ttitle">' + esc(s.name) + '</span><span class="muted">' + dn + ' di ' + a.per + pl(a.per, ' pagina', ' pagine') + (t === today() ? ' oggi' : '') + '</span><div class="bar"><i style="width:' + Math.min(100, Math.round(dn / a.per * 100)) + '%"></i></div><span class="muted">Materia al ' + pct + '%</span>' +
+      (au.length > 1 ? '<span class="muted">e altre ' + (au.length - 1) + '</span>' : '');
+  } else { const na = db.subjects.filter(x => !isDone(x)).length; stIn = '<span class="ttitle">Niente in programma</span><span class="muted">' + (na ? na + pl(na, ' materia in corso', ' materie in corso') : db.subjects.length ? 'Materie tutte completate' : 'Aggiungi una materia') + '</span>'; }
   // nutrizione
   const m = meals(t); let all = [];
   MEALS.forEach(([id]) => (m[id] || []).forEach(x => { if (x.items) all = all.concat(x.items); }));
@@ -1695,7 +1704,7 @@ const finDB = () => (db.fin = db.fin || { start: 0, tx: [], pots: [] });
 const eur = n => { const v = Math.round(Math.abs(n || 0) * 100), i = String(Math.floor(v / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return ((n || 0) < 0 && v ? '−' : '') + i + ',' + String(v % 100).padStart(2, '0') + ' €'; };
 const parseEur = v => { const x = parseFloat(String(v || '').replace(/[€\s]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isNaN(x) ? NaN : Math.round(x * 100) / 100; };
 /* saldo disponibile: saldo iniziale + entrate − uscite − soldi messi nei risparmi */
-function finBalance() { const F = finDB(); return F.start + F.tx.reduce((a, t) => a + (t.type === 'in' ? t.amount : -t.amount), 0) - F.pots.reduce((a, p) => a + (p.amount || 0), 0); }
+function finBalance() { const F = finDB(); return Math.round((F.start + F.tx.reduce((a, t) => a + (t.type === 'in' ? t.amount : -t.amount), 0) - F.pots.reduce((a, p) => a + (p.amount || 0), 0)) * 100) / 100; }
 const FIN_CATS = { in: ['Stipendio', 'Vincita', 'Rimborso', 'Regalo', 'Vendita', 'Altro'], out: ['Spesa', 'Casa', 'Trasporti', 'Ristoranti', 'Salute', 'Svago', 'Abbonamenti', 'Studio', 'Sport', 'Altro'] };
 /* ---------- statistiche della finanza: mese per mese ---------- */
 const finMk = off => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + off); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
@@ -1737,7 +1746,7 @@ function finStats() {
   const act = S.filter(x => x.i || x.o), n = act.length;
   if (n) {
     const ai = act.reduce((a, x) => a + x.i, 0) / n, ao = act.reduce((a, x) => a + x.o, 0) / n;
-    h += '<section class="card"><span class="h2">Media al mese</span><span class="muted">Sui ' + n + pl(n, ' mese', ' mesi') + ' con voci registrati negli ultimi sei</span>' +
+    h += '<section class="card"><span class="h2">Media al mese</span><span class="muted">' + (n === 1 ? 'Sull\'unico mese' : 'Sui ' + n + ' mesi') + ' con voci registrate negli ultimi sei</span>' +
       '<div class="macros"><div><span class="muted">Entrate</span><b>' + esc(eur(ai)) + '</b></div><div><span class="muted">Uscite</span><b>' + esc(eur(ao)) + '</b></div><div><span class="muted">Risparmio</span><b class="' + (ai - ao >= 0 ? 'pos' : 'neg') + '">' + esc(eur(ai - ao)) + '</b></div></div>' +
       (ai > 0 ? '<span class="muted">In media metti da parte il ' + Math.round((ai - ao) / ai * 100) + '% di quello che entra.</span>' : '') + '</section>';
   }
@@ -1766,7 +1775,7 @@ function finHub(bal) {
   const F = finDB(), has = F.start || F.tx.length, a = Math.abs(bal), int = Math.round(a);
   const txt = a >= 1e6 ? (a / 1e6).toFixed(1).replace('.', ',') + ' mln' : a >= 1e5 ? Math.round(a / 1e3) + 'k' : String(int).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const inner = has ? '<span class="fhl">Saldo</span><b class="fhn' + (bal < 0 ? ' neg' : '') + (txt.length > 6 ? ' sm' : '') + '">' + (bal < 0 ? '−' : '') + txt + '<i>€</i></b>'
-    : '<svg class="fhe" viewBox="0 0 40 40" aria-hidden="true"><path d="M28.5 11.5a11 11 0 1 0 0 17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M8.5 17.5h15M8.5 22.5h13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span class="fhl">Finanza</span>';
+    : '<span class="fhe">' + svg('wallet', 30, 1.9) + '</span><span class="fhl">Finanza</span>';
   return '<button class="finhub" data-a="goFin" aria-label="Finanza' + (has ? ', saldo ' + esc(eur(bal)) : '') + '"><span class="fhring"></span><span class="fhin">' + inner + '</span></button>';
 }
 function vFin() {
@@ -1775,11 +1784,10 @@ function vFin() {
   const mOut = F.tx.filter(t => t.type === 'out' && t.date.slice(0, 7) === mk).reduce((a, t) => a + t.amount, 0);
   const saved = F.pots.reduce((a, p) => a + (p.amount || 0), 0);
   let h = head('Finanza', 'Saldo');
-  h += '<section class="card fincard"><button class="finbal" data-a="finStart" aria-label="Saldo ' + esc(eur(bal)) + '. Tocca per impostare il saldo iniziale"><span class="lbl">' + svg('euro', 16, 2) + 'Saldo</span>' +
+  h += '<section class="card fincard"><button class="finbal" data-a="finStart" aria-label="Saldo ' + esc(eur(bal)) + '. Tocca per impostare il saldo iniziale"><span class="lbl">' + svg('wallet', 16, 2) + 'Saldo</span>' +
     '<b class="' + (bal < 0 ? 'neg' : '') + '">' + esc(eur(bal)) + '</b><span class="muted">' + (F.start || F.tx.length ? 'Saldo iniziale ' + esc(eur(F.start)) + ' · tocca per cambiarlo' : 'Tocca per inserire quanto hai adesso') + '</span></button>' +
     '<div class="finsum"><div><span class="muted">Entrate di ' + MONTHS[new Date().getMonth()] + '</span><b class="pos">+' + esc(eur(mIn)) + '</b></div><div><span class="muted">Uscite di ' + MONTHS[new Date().getMonth()] + '</span><b class="neg">−' + esc(eur(mOut)) + '</b></div></div>' +
     (saved ? '<span class="muted">Nei risparmi: ' + esc(eur(saved)) + ' (già tolti dal saldo) · in tutto ' + esc(eur(bal + saved)) + '</span>' : '') + '</section>';
-  h += '<button class="pill outline" data-a="finStats" style="align-self:flex-start">' + svg('stats', 16, 2) + 'Statistiche ›</button>';
   h += '<div class="seg" role="group" aria-label="Sezione della finanza">' + [['in', 'Entrate'], ['out', 'Uscite'], ['pots', 'Risparmi']].map(([v, l]) => '<button class="segb' + (sec === v ? ' on' : '') + '" data-a="finTab" data-v="' + v + '" aria-pressed="' + (sec === v) + '">' + l + '</button>').join('') + '</div>';
   if (sec === 'pots') {
     h += '<button class="pill wide" data-a="finPot">' + svg('plus', 18, 2.2) + 'Nuovo risparmio</button>';
@@ -1806,7 +1814,7 @@ function finTxSheet(type, t) {
   const F = finDB(), isNew = !t; let cat = t ? t.cat || '' : '';
   openSheet({
     title: isNew ? (type === 'in' ? 'Nuova entrata' : 'Nuova uscita') : (type === 'in' ? 'Entrata' : 'Uscita'),
-    fields: [{ n: 'amount', l: 'Importo in euro', im: 'decimal', v: t ? String(t.amount).replace('.', ',') : '', ph: 'Es. 12,50' },
+    fields: [{ n: 'amount', l: 'Importo in euro', im: 'decimal', v: t ? (t.amount % 1 ? t.amount.toFixed(2) : String(t.amount)).replace('.', ',') : '', ph: 'Es. 12,50' },
       { n: 'desc', l: 'Descrizione (facoltativa)', v: t ? t.desc || '' : '', ph: type === 'in' ? 'Es. stipendio di dicembre' : 'Es. spesa al supermercato' },
       { n: 'date', l: 'Data', t: 'date', v: t ? t.date : today() }],
     html: '<div class="field"><span class="flabel">Categoria</span><div class="chips">' + FIN_CATS[type].map(c => '<button type="button" class="chip' + (c === cat ? ' on' : '') + '" data-cat="' + esc(c) + '" aria-pressed="' + (c === cat) + '">' + esc(c) + '</button>').join('') + '</div></div>',
@@ -1848,7 +1856,7 @@ function openMenu() {
   r.innerHTML = '<div class="dscrim"><nav class="drawer" aria-label="Menu"><div class="row" style="margin-bottom:10px"><span class="dlogo">Askesis</span>' +
     '<button class="icon-btn bare" data-m="close" aria-label="Chiudi il menu">' + svg('x', 18, 2) + '</button></div>' +
     items.map(([id, l, ic]) => (id === 'statistiche' ? '<div class="dsep" role="separator"></div>' : '') + '<button class="ditem' + (ui.tab === id ? ' on' : '') + '" data-m="go" data-t="' + id + '"' + (ui.tab === id ? ' aria-current="page"' : '') + '>' + svg(ic, 22) + '<span>' + l + '</span></button>').join('') +
-    '<div style="flex:1"></div><button class="ditem" data-m="shortcut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5"/></svg><span class="col" style="gap:1px"><span>Comandi rapidi</span>' +
+    '<div style="flex:1 0 0px"></div><div class="dsep" role="separator"></div><button class="ditem" data-m="shortcut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5"/></svg><span class="col" style="gap:1px"><span>Comandi rapidi</span>' +
     (scDue() ? '<span class="muted" style="color:var(--acc)">' + scDue() + '</span>' : '<span class="muted">Programma esportato</span>') + '</span></button>' +
     '<button class="ditem" data-m="settings">' + svg('gear', 22) + '<span class="col" style="gap:1px"><span>Dati e backup</span>' + (backupDue() ? '<span class="muted" style="color:var(--acc)">Backup consigliato</span>' : '') + '</span></button></nav></div>';
   const sc = r.querySelector('.dscrim');
@@ -1914,7 +1922,7 @@ document.addEventListener('click', e => {
 }, true);
 function removeExercise(day, i) {
   const w = db.workouts[day]; if (!w || !w.exercises[i]) return;
-  const item = w.exercises.splice(i, 1)[0]; if (!w.exercises.length) delete db.workouts[day];
+  const item = w.exercises.splice(i, 1)[0]; if (!w.exercises.length && !(w.sessions || []).length) delete db.workouts[day];
   save(); render();
   undoToast('Esercizio eliminato', () => { const ww = db.workouts[day] = db.workouts[day] || { exercises: [] }; ww.exercises.splice(Math.min(i, ww.exercises.length), 0, item); });
 }
@@ -2171,8 +2179,8 @@ function vStats() {
   h += '<button class="tile statcard" data-a="statOpen" data-v="train"><span class="lbl">' + svg('train', 16, 2) + 'Allenamento</span>' +
     '<span class="ttitle">' + (lastW ? 'Ultimo: ' + esc(dayType(lastW)) + ', ' + rel(lastW) : 'Ancora nessun allenamento') + '</span><span class="muted">Confronto serie per serie, esercizio per esercizio</span>' +
     '<span class="muted" style="color:var(--acc);font-weight:600">Vedi i dettagli ›</span></button>';
-  h += card('study', 'study', 'Studio', fmtK(cur.pages), 'pagine', delta(cur.pages, prev.pages), cur.studyDays + ' giorni di studio · prima ' + fmtK(prev.pages) + ' pagine');
-  { const fm = finMonth(finMk(0)); h += '<button class="tile statcard" data-a="statOpen" data-v="fin"><span class="lbl">' + svg('euro', 16, 2) + 'Finanza</span><span class="row" style="align-items:baseline"><span class="tbig ' + (fm.net >= 0 ? 'pos' : 'neg') + '" style="font-size:30px">' + (fm.net >= 0 ? '+' : '−') + esc(eur(Math.abs(fm.net))) + '</span></span><span class="muted">Risparmio di ' + MONTHS[new Date().getMonth()] + ' · entrate ' + esc(eur(fm.i)) + ', uscite ' + esc(eur(fm.o)) + '</span><span class="muted" style="color:var(--acc);font-weight:600">Vedi i dettagli ›</span></button>'; }
+  h += card('study', 'study', 'Studio', fmtK(cur.pages), pl(cur.pages, 'pagina', 'pagine'), delta(cur.pages, prev.pages), cur.studyDays + pl(cur.studyDays, ' giorno', ' giorni') + ' di studio · prima ' + fmtK(prev.pages) + pl(prev.pages, ' pagina', ' pagine'));
+  { const fm = finMonth(finMk(0)); h += '<button class="tile statcard" data-a="statOpen" data-v="fin"><span class="lbl">' + svg('wallet', 16, 2) + 'Finanza</span><span class="row" style="align-items:baseline"><span class="tbig ' + (fm.net >= 0 ? 'pos' : 'neg') + '" style="font-size:30px">' + (fm.net >= 0 ? '+' : '−') + esc(eur(Math.abs(fm.net))) + '</span></span><span class="muted">Risparmio di ' + MONTHS[new Date().getMonth()] + ' · entrate ' + esc(eur(fm.i)) + ', uscite ' + esc(eur(fm.o)) + '</span><span class="muted" style="color:var(--acc);font-weight:600">Vedi i dettagli ›</span></button>'; }
   h += card('food', 'food', 'Nutrizione', fmtK(avg(cur.kcal, cur.fdDays)), 'kcal al giorno', delta(avg(cur.kcal, cur.fdDays), avg(prev.kcal, prev.fdDays), true), 'P ' + fmt1(avg(cur.p, cur.fdDays)) + ' · C ' + fmt1(avg(cur.c, cur.fdDays)) + ' · G ' + fmt1(avg(cur.f, cur.fdDays)) + ' g al giorno');
   return h;
 }
@@ -2299,6 +2307,9 @@ function compareCalendar() {
     const last = all[all.length - 1];
     ui.cmpB = last || null; ui.cmpA = last ? (all.slice(0, -1).reverse().find(k => dayType(k) === dayType(last)) || null) : null;
   }
+  if (ui.cmpA && !all.includes(ui.cmpA)) ui.cmpA = null;
+  if (ui.cmpB && !all.includes(ui.cmpB)) ui.cmpB = null;
+  if (!ui.cmpA && ui.cmpB) { ui.cmpA = all.slice(0, all.indexOf(ui.cmpB)).reverse().find(k => dayType(k) === dayType(ui.cmpB)) || ui.cmpB; if (ui.cmpA === ui.cmpB) ui.cmpB = null; }
   const y = ui.cmpY, m = ui.cmpM, lead = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate(), cells = Math.ceil((lead + dim) / 7) * 7;
   let grid = '';
   for (let i = 0; i < cells; i++) {
@@ -2415,7 +2426,7 @@ function vSum() {
   const ftx = finDB().tx.filter(t => t.date === k);
   if (ftx.length) {
     any = true; const tin = ftx.filter(t => t.type === 'in').reduce((a, t) => a + t.amount, 0), tout = ftx.filter(t => t.type === 'out').reduce((a, t) => a + t.amount, 0);
-    h += sec('euro', 'Finanza', ftx.map(t => '<div class="row"><span>' + esc(t.desc || t.cat || (t.type === 'in' ? 'Entrata' : 'Uscita')) + '</span><span class="' + (t.type === 'in' ? 'pos' : 'neg') + '" style="font-variant-numeric:tabular-nums">' + (t.type === 'in' ? '+' : '−') + esc(eur(t.amount)) + '</span></div>').join('') +
+    h += sec('wallet', 'Finanza', ftx.map(t => '<div class="row"><span style="min-width:0;overflow-wrap:anywhere">' + esc(t.desc || t.cat || (t.type === 'in' ? 'Entrata' : 'Uscita')) + '</span><span class="' + (t.type === 'in' ? 'pos' : 'neg') + '" style="font-variant-numeric:tabular-nums">' + (t.type === 'in' ? '+' : '−') + esc(eur(t.amount)) + '</span></div>').join('') +
       '<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span class="muted">Entrate ' + esc(eur(tin)) + '</span><span class="muted">Uscite ' + esc(eur(tout)) + '</span></div>');
   }
   if (!any) h += '<div class="empty">Niente registrato per questo giorno.</div>';
@@ -2453,7 +2464,7 @@ function readParts(f) {
 
 /* ---------- giorni senza studio ---------- */
 function skipSheet() {
-  const root = document.getElementById('sheet-root'), again = !!root.querySelector('.sheet'), t = today();
+  const root = document.getElementById('sheet-root'), again = !!root.querySelector('.sheet'), t = today(), top0 = sheetTop(root);
   const y = ui.skY, m = ui.skM, lead = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate(), cells = Math.ceil((lead + dim) / 7) * 7, sk = skipSet();
   const lastDue = db.subjects.filter(x => x.due && !isDone(x)).map(x => x.due).sort().pop();
   let grid = '';
@@ -2472,6 +2483,7 @@ function skipSheet() {
     '<div class="cal">' + ['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(x => '<div class="wd">' + x + '</div>').join('') + '</div><div class="cal">' + grid + '</div>' +
     '<div class="muted">' + (fut.length ? fut.length + pl(fut.length, ' giorno segnato', ' giorni segnati') + ': ' + fut.slice(0, 8).map(shortDate).join(', ') + (fut.length > 8 ? '…' : '') : 'Nessun giorno segnato.') + (lastDue ? ' L\'ultima data di fine è il ' + shortDate(lastDue) + '.' : '') + '</div>' +
     '<button type="button" class="pill wide" data-s="close">Fatto</button></div></div>';
+  if (again) root.querySelector('.sheet').scrollTop = top0;
   root.querySelector('.scrim').addEventListener('click', e => {
     if (e.target.classList.contains('scrim')) { closeSheet(); render(); return; }
     const b = e.target.closest('[data-s]'); if (!b) return; const c = b.dataset.s;
@@ -2484,7 +2496,7 @@ function skipSheet() {
 
 /* ---------- timer di recupero ----------
    Il conto si basa sull'ora di fine, non su un contatore: se lo schermo si spegne o cambi app,
-   al ritorno il tempo rimasto è comunque giusto. A app chiusa iOS non lascia suonare niente. */
+   al ritorno il tempo rimasto è comunque giusto. La suoneria a schermo bloccato sta in alSync. */
 const TM = { dur: null, end: null, left: null, state: 'idle', iv: null, ac: null, lock: null };
 const restDur = () => TM.dur || db.rest || 90;
 const tLeft = () => TM.state === 'run' ? Math.max(0, Math.ceil((TM.end - Date.now()) / 1000)) : TM.state === 'pause' ? TM.left : restDur();
@@ -2504,7 +2516,7 @@ function beep() {
 }
 function tTick() {
   if (TM.state === 'run' && tLeft() <= 0) {
-    TM.state = 'done'; clearInterval(TM.iv); TM.iv = null; beep(); releaseLock();
+    TM.state = 'done'; clearInterval(TM.iv); TM.iv = null; if (!alRang('tm')) beep(); releaseLock();
     const sc = document.querySelector('.tscreen'); if (sc) { sc.classList.remove('flash'); void sc.offsetWidth; sc.classList.add('flash'); }
   }
   fabPaint(); tPaint();
@@ -2514,10 +2526,10 @@ function releaseLock() { try { TM.lock && TM.lock.release(); } catch (e) {} TM.l
 function tStart() {
   try { TM.ac = TM.ac || new (window.AudioContext || window.webkitAudioContext)(); TM.ac.resume && TM.ac.resume(); } catch (e) {}
   const n = TM.state === 'pause' ? TM.left : restDur();
-  TM.end = Date.now() + n * 1000; TM.state = 'run'; clearInterval(TM.iv); TM.iv = setInterval(tTick, 250); takeLock(); tTick(); tRender();
+  TM.end = Date.now() + n * 1000; TM.state = 'run'; clearInterval(TM.iv); TM.iv = setInterval(tTick, 250); takeLock(); alSync(); tTick(); tRender();
 }
-function tPause() { TM.left = tLeft(); TM.state = 'pause'; clearInterval(TM.iv); TM.iv = null; releaseLock(); fabPaint(); tRender(); }
-function tReset() { TM.state = 'idle'; TM.left = null; TM.end = null; clearInterval(TM.iv); TM.iv = null; releaseLock(); fabPaint(); tRender(); }
+function tPause() { TM.left = tLeft(); TM.state = 'pause'; clearInterval(TM.iv); TM.iv = null; releaseLock(); alSync(); fabPaint(); tRender(); }
+function tReset() { TM.state = 'idle'; TM.left = null; TM.end = null; clearInterval(TM.iv); TM.iv = null; releaseLock(); alSync(); fabPaint(); tRender(); }
 function tSetDur(n) { n = Math.max(5, Math.min(3600, n)); TM.dur = n; db.rest = n; save(); if (TM.state === 'done') TM.state = 'idle'; tRender(); fabPaint(); }
 function tPaint() {
   const r = document.querySelector('.tscreen'); if (!r) return;
@@ -2541,7 +2553,8 @@ function tRender() {
     '<div class="tpre">' + PRE.map(n => '<button class="chip' + (n === d ? ' on' : '') + '" data-t="pre" data-v="' + n + '"' + (busy ? ' disabled style="opacity:.4"' : '') + '>' + (n < 60 ? n + ' s' : n % 60 ? mmss(n) : n / 60 + ' min') + '</button>').join('') + '</div>' +
     (TM.state === 'run' ? '<button class="pill wide" data-t="pause">Pausa</button>' : '<button class="pill wide" data-t="start">' + (TM.state === 'pause' ? 'Riprendi' : TM.state === 'done' ? 'Ricomincia' : 'Avvia') + '</button>') +
     (TM.state !== 'idle' ? '<button class="pill outline wide" data-t="reset">Azzera</button>' : '') +
-    '<p class="muted" style="margin:0;line-height:1.45;text-align:center">Se chiudi questa schermata il timer continua: il tempo rimasto compare sul pulsante. A fine recupero suona e lo schermo lampeggia, ma solo se l\'app è aperta e l\'iPhone non è in silenzioso.</p></div>';
+    '<button class="sndbtn' + (alWant('tm') ? ' on' : '') + '" data-t="ring" aria-pressed="' + alWant('tm') + '">' + svg('bell', 18, 2) + '<span>' + (alWant('tm') ? 'Squilla da bloccato' : 'Solo ad app aperta') + '</span></button>' +
+    '<p class="muted" style="margin:0;line-height:1.45;text-align:center">' + (alWant('tm') ? 'Squilla anche a telefono bloccato, purché tu non chiuda del tutto l\'app. Durante il recupero la musica di altre app si interrompe.' : 'Squilla solo ad app aperta e con l\'iPhone non in silenzioso. La musica di altre app non si interrompe.') + '</p></div>';
   tPaint();
 }
 function timerOpen() {
@@ -2559,6 +2572,7 @@ document.getElementById('timer-root').addEventListener('click', e => {
     else if (c === 'minus') tSetDur(restDur() - 15);
     else if (c === 'plus') tSetDur(restDur() + 15);
     else if (c === 'pre') tSetDur(+b.dataset.v);
+    else if (c === 'ring') { db.ring = Object.assign({}, db.ring, { tm: !alWant('tm') }); save(); alSync(); tRender(); }
   }
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (SND.cur && SND.ctx && SND.ctx.resume) SND.ctx.resume(); if (TM.state === 'run') { tTick(); takeLock(); } if (stDB().state === 'run') { stTick(); stStartTicker(); if (document.querySelector('.stscreen')) stWake(true); } } });
@@ -3041,15 +3055,15 @@ function celeCheck(silent) {
 /* ---------- suoni di sottofondo per lo studio: generati dall'app, niente file da scaricare ---------- */
 const SOUNDS = [['white', 'Rumore bianco', 'Fruscio uniforme, il più acuto'], ['pink', 'Rumore rosa', 'Più morbido del bianco'], ['brown', 'Rumore marrone', 'Profondo, come un brusio lontano'],
   ['rain', 'Pioggia', 'Pioggia fitta con gocce'], ['sea', 'Onde del mare', 'Risacca lenta'], ['bin10', 'Binaurale 10 Hz', 'Battimento «alfa», con le cuffie'], ['bin40', 'Binaurale 40 Hz', 'Battimento «gamma», con le cuffie']];
-const SND = { ctx: null, nodes: [], cur: null, vol: .5, out: null, timer: null };
+const SND = { ctx: null, nodes: [], cur: null, vol: .5, out: null, timer: null, el: null, url: null, base: null, live: false, tok: 0, vt: 0 };
 function sndCtx() {
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // suona anche col silenzioso, come un lettore musicale
+  audioType('playback'); // suona anche col silenzioso, come un lettore musicale
   if (!SND.ctx) SND.ctx = TM.ac || new (window.AudioContext || window.webkitAudioContext)();
   TM.ac = TM.ac || SND.ctx; if (SND.ctx.resume) SND.ctx.resume(); return SND.ctx;
 }
 function noiseBuf(c, kind, sec) {
-  const n = Math.floor(c.sampleRate * (sec || 6)), b = c.createBuffer(2, n, c.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
+  const n = Math.floor(c.sampleRate * (sec || 6)), nc = sec > 1 ? 1 : 2, b = c.createBuffer(nc, n, c.sampleRate);
+  for (let ch = 0; ch < nc; ch++) {
     const d = b.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
     for (let i = 0; i < n; i++) {
       const w = Math.random() * 2 - 1;
@@ -3062,16 +3076,16 @@ function noiseBuf(c, kind, sec) {
   }
   return b;
 }
-function sndStop() {
-  const c = SND.ctx; clearInterval(SND.timer); SND.timer = null;
-  if (c && SND.out) { const o = SND.out, ns = SND.nodes; o.gain.cancelScheduledValues(c.currentTime); o.gain.setValueAtTime(o.gain.value, c.currentTime); o.gain.linearRampToValueAtTime(0, c.currentTime + .4);
-    setTimeout(() => ns.forEach(x => { try { x.stop && x.stop(); } catch (e) {} try { x.disconnect(); } catch (e) {} }), 500); }
-  SND.nodes = []; SND.out = null; SND.cur = null;
+/* file audio WAV costruito sul telefono: un file vero continua a suonare a schermo bloccato, i suoni generati al volo no */
+function wavHead(bytes, rate, ch, bits) {
+  const b = new ArrayBuffer(44), v = new DataView(b), t = (o, x) => { for (let i = 0; i < 4; i++) v.setUint8(o + i, x.charCodeAt(i)); };
+  t(0, 'RIFF'); v.setUint32(4, 36 + bytes, true); t(8, 'WAVE'); t(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * ch * bits / 8, true); v.setUint16(32, ch * bits / 8, true); v.setUint16(34, bits, true); t(36, 'data'); v.setUint32(40, bytes, true); return b;
 }
-function sndPlay(id) {
-  sndStop(); const c = sndCtx(), out = c.createGain(), N = SND.nodes;
-  out.gain.setValueAtTime(0, c.currentTime); out.gain.linearRampToValueAtTime(SND.vol, c.currentTime + 1.5); out.connect(c.destination); SND.out = out; N.push(out);
-  const loop = (kind, g, filt) => { const s = c.createBufferSource(); s.buffer = noiseBuf(c, kind); s.loop = true; const gg = c.createGain(); gg.gain.value = g; let node = s; (filt || []).forEach(f => { node.connect(f); node = f; N.push(f); }); node.connect(gg); gg.connect(out); s.start(); N.push(s, gg); return gg; };
+const audioType = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
+/* dur: secondi da preparare in anticipo (file); senza dur suona dal vivo */
+function sndGraph(c, id, out, N, dur) {
+  const loop = (kind, g, filt) => { const s = c.createBufferSource(); s.buffer = noiseBuf(c, kind, dur); s.loop = !dur; const gg = c.createGain(); gg.gain.value = g; let node = s; (filt || []).forEach(f => { node.connect(f); node = f; N.push(f); }); node.connect(gg); gg.connect(out); s.start(); N.push(s, gg); return gg; };
   const bq = (type, freq, q) => { const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q; return f; };
   if (id === 'white') loop('white', .55);
   else if (id === 'pink') loop('pink', .9);
@@ -3079,30 +3093,146 @@ function sndPlay(id) {
   else if (id === 'rain') {
     loop('pink', .75, [bq('highpass', 500), bq('lowpass', 8000)]); loop('brown', .35, [bq('lowpass', 400)]);
     const drop = noiseBuf(c, 'white', .2);
-    SND.timer = setInterval(() => { // gocce: brevi scrosci filtrati, a caso
-      if (c.state !== 'running') return;
-      for (let k = 0; k < 3; k++) if (Math.random() < .55) {
-        const s = c.createBufferSource(), f = bq('bandpass', 1800 + Math.random() * 5000, 3 + Math.random() * 6), g = c.createGain(), t = c.currentTime + Math.random() * .06;
-        s.buffer = drop; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12 + Math.random() * .25, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + .05 + Math.random() * .08);
-        s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .1); s.stop(t + .2); s.onended = () => { try { s.disconnect(); f.disconnect(); g.disconnect(); } catch (e) {} };
-      }
-    }, 70);
+    const drops = at => { for (let k = 0; k < 3; k++) if (Math.random() < .55) { // gocce: brevi scrosci filtrati, a caso
+      const s = c.createBufferSource(), f = bq('bandpass', 1800 + Math.random() * 5000, 3 + Math.random() * 6), g = c.createGain(), t = at + Math.random() * .06;
+      s.buffer = drop; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12 + Math.random() * .25, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + .05 + Math.random() * .08);
+      s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .1); s.stop(t + .2); if (!dur) s.onended = () => { try { s.disconnect(); f.disconnect(); g.disconnect(); } catch (e) {} };
+    } };
+    if (dur) for (let t = 0; t < dur - .3; t += .07) drops(t);
+    else SND.timer = setInterval(() => { if (c.state === 'running') drops(c.currentTime); }, 70);
   } else if (id === 'sea') {
     const g = loop('brown', .6, [bq('lowpass', 1100)]), h = loop('pink', .25, [bq('bandpass', 2500, .7)]);
-    [[g, .45, .085], [h, .22, .085]].forEach(([node, depth, hz]) => { const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = hz; lg.gain.value = depth; lfo.connect(lg); lg.connect(node.gain); lfo.start(); N.push(lfo, lg); });
+    [[g, .45, SEA_HZ], [h, .22, SEA_HZ]].forEach(([node, depth, hz]) => { const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = hz; lg.gain.value = depth; lfo.connect(lg); lg.connect(node.gain); lfo.start(); N.push(lfo, lg); });
   } else if (id === 'bin10' || id === 'bin40') {
     const base = 200, beat = id === 'bin10' ? 10 : 40;
     [[base, -1], [base + beat, 1]].forEach(([fr, pan]) => { const o = c.createOscillator(), p = c.createStereoPanner ? c.createStereoPanner() : null, g = c.createGain(); o.frequency.value = fr; g.gain.value = .22; o.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(out); N.push(p); } else g.connect(out); o.start(); N.push(o, g); });
     loop('pink', .12);
   }
-  SND.cur = id;
+}
+const SEA_HZ = 2 / 24; // due onde esatte in 24 secondi, così il giro non si sente
+/* prepara il pezzo che si ripete: la coda si fonde con l'inizio, senza stacco */
+async function sndRender(id) {
+  const bin = id.startsWith('bin'), rate = 32000, ch = bin ? 2 : 1, L = 24, xf = 1.5, n = L * rate, x = xf * rate;
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new OC(ch, n + x, rate), g = c.createGain(); g.connect(c.destination);
+  sndGraph(c, id, g, [], L + xf);
+  const b = await c.startRendering(), out = [];
+  for (let k = 0; k < ch; k++) {
+    const d = b.getChannelData(k);
+    for (let i = 0; i < x; i++) { const u = i / x, a = bin ? u : Math.sin(u * Math.PI / 2), z = bin ? 1 - u : Math.cos(u * Math.PI / 2); d[i] = d[i] * a + d[n + i] * z; }
+    out.push(d.subarray(0, n));
+  }
+  return { ch, rate, n, d: out };
+}
+function sndLoad() { // il volume va dentro al file: sull'iPhone una pagina non può cambiare quello del lettore
+  const B = SND.base, el = SND.el, pcm = new Int16Array(B.n * B.ch), v = SND.vol * 32767, tok = SND.tok;
+  for (let k = 0; k < B.ch; k++) { const d = B.d[k]; for (let i = 0, j = k; i < B.n; i++, j += B.ch) { const y = d[i] * v; pcm[j] = y > 32767 ? 32767 : y < -32768 ? -32768 : y; } }
+  const part = new Blob([pcm]), rep = 8, old = SND.url, pos = SND.live ? el.currentTime : 0;
+  SND.url = URL.createObjectURL(new Blob([wavHead(part.size * rep, B.rate, B.ch, 16)].concat(Array(rep).fill(part)), { type: 'audio/wav' }));
+  el.src = SND.url; if (pos) el.addEventListener('loadedmetadata', () => { try { el.currentTime = pos; } catch (e) {} }, { once: true });
+  if (old) URL.revokeObjectURL(old); SND.live = true;
+  const bad = () => { if (tok === SND.tok && document.visibilityState === 'visible') { const id = SND.cur; el.pause(); sndLive(id); } };
+  el.play().then(() => setTimeout(() => { if (tok === SND.tok && !el.paused && !(el.currentTime > pos)) bad(); }, 2500)).catch(e => { if (!e || e.name !== 'AbortError') bad(); });
+}
+function sndStop() {
+  SND.tok++; clearTimeout(SND.vt); SND.live = false; SND.base = null; SND.cur = null;
+  if (SND.el) { SND.el.pause(); SND.el.removeAttribute('src'); SND.el.load(); }
+  if (SND.url) { URL.revokeObjectURL(SND.url); SND.url = null; }
+  const c = SND.ctx; clearInterval(SND.timer); SND.timer = null;
+  if (c && SND.out) { const o = SND.out, ns = SND.nodes; o.gain.cancelScheduledValues(c.currentTime); o.gain.setValueAtTime(o.gain.value, c.currentTime); o.gain.linearRampToValueAtTime(0, c.currentTime + .4);
+    setTimeout(() => ns.forEach(x => { try { x.stop && x.stop(); } catch (e) {} try { x.disconnect(); } catch (e) {} }), 500); }
+  SND.nodes = []; SND.out = null; msPaint();
+}
+function sndPlay(id) {
+  sndStop(); SND.cur = id; const tok = SND.tok; audioType('playback');
+  const el = SND.el = SND.el || new Audio(); el.loop = true;
+  // il lettore parte subito, dentro al tocco, con un attimo di silenzio: iOS altrimenti non lo lascia partire dopo
+  const z = new Uint8Array(4000).fill(128); SND.url = URL.createObjectURL(new Blob([wavHead(4000, 8000, 1, 8), z], { type: 'audio/wav' })); el.src = SND.url; el.play().catch(() => {});
+  sndRender(id).then(b => { if (tok !== SND.tok) return; SND.base = b; sndLoad(); const p = document.querySelector('.sndpanel'); if (p) sndPaint(p); }).catch(() => { if (tok === SND.tok) sndLive(id); });
+  msPaint();
+}
+/* riserva: suono generato al volo, funziona solo ad app aperta */
+function sndLive(id) {
+  sndStop(); const c = sndCtx(), out = c.createGain(), N = SND.nodes;
+  out.gain.setValueAtTime(0, c.currentTime); out.gain.linearRampToValueAtTime(SND.vol, c.currentTime + 1.5); out.connect(c.destination); SND.out = out; N.push(out);
+  sndGraph(c, id, out, N, 0); SND.cur = id;
+}
+function sndVol(v) {
+  SND.vol = v;
+  if (SND.out && SND.ctx) { const g = SND.out.gain, t = SND.ctx.currentTime, x = g.value; g.cancelScheduledValues(t); g.setValueAtTime(x, t); g.setTargetAtTime(v, t, .05); }
+  else if (SND.base) { clearTimeout(SND.vt); SND.vt = setTimeout(() => { if (SND.base) sndLoad(); }, 180); }
+}
+
+/* ---------- suoneria dei timer, anche a schermo bloccato ----------
+   A schermo bloccato iOS ferma il codice dell'app ma non un file audio che sta suonando. Quindi preparo un file
+   lungo quanto il tempo che manca: silenzio, e lo squillo al punto giusto. Niente rete, niente server. */
+const AL = { el: null, url: null, marks: [], T0: 0, zero: null };
+const AL_R = 8000, alWant = own => (db.ring || {})[own] !== false;
+function alRing(sec) { // tre note e una pausa, ripetute
+  const n = Math.round(sec * AL_R), a = new Uint8Array(n).fill(128);
+  for (let i = 0; i < n; i++) { const t = i / AL_R % 1.3, k = Math.floor(t / .22); if (k > 2) continue; const u = t - k * .22; if (u > .18) continue; const env = Math.min(1, u / .008, (.18 - u) / .02); a[i] = 128 + Math.round(118 * env * Math.sin(2 * Math.PI * (k === 1 ? 1175 : 880) * u)); }
+  return a;
+}
+function alMarks() {
+  const now = Date.now(), S = stDB(), m = [];
+  if (alWant('st') && S.state === 'run') { const st = S.phase === 'study'; m.push({ own: 'st', at: S.end, len: st ? 7 : 14 }); if (st) m.push({ own: 'st', at: S.end + S.brk * 1000, len: 14 }); }
+  if (alWant('tm') && TM.state === 'run') m.push({ own: 'tm', at: TM.end, len: 8 });
+  return m.filter(x => x.at > now).sort((a, b) => a.at - b.at);
+}
+function alStop() {
+  AL.marks = []; if (AL.el) { AL.el.pause(); AL.el.removeAttribute('src'); AL.el.load(); } if (AL.url) { URL.revokeObjectURL(AL.url); AL.url = null; }
+  if (!SND.cur) audioType('auto'); msPaint();
+}
+function alFix() { const el = AL.el; if (!el || !AL.marks.length) return; const at = (Date.now() - AL.T0) / 1000; if (at < el.duration && Math.abs(at - el.currentTime) > .25) try { el.currentTime = at; } catch (e) {} }
+/* da chiamare dentro a un tocco, ogni volta che cambia un timer */
+function alSync() {
+  const M = alMarks(); if (!M.length) { alStop(); return; }
+  audioType('playback'); AL.T0 = Date.now(); AL.zero = AL.zero || new Blob([new Uint8Array(AL_R * 10).fill(128)]);
+  const parts = []; let pos = 0;
+  const gap = n => { while (n >= AL_R * 10) { parts.push(AL.zero); n -= AL_R * 10; } if (n > 0) parts.push(new Uint8Array(n).fill(128)); };
+  M.forEach(m => { const a = Math.max(pos, Math.round((m.at - AL.T0) / 1000 * AL_R)); gap(a - pos); const r = alRing(m.len); parts.push(r); m.a = a / AL_R; pos = a + r.length; m.b = pos / AL_R; });
+  gap(AL_R / 2); pos += AL_R / 2;
+  const old = AL.url, el = AL.el = AL.el || new Audio(); AL.marks = M;
+  AL.url = URL.createObjectURL(new Blob([wavHead(pos, AL_R, 1, 8)].concat(parts), { type: 'audio/wav' }));
+  el.onplaying = alFix; el.onended = () => { if (!alMarks().length) alStop2(); };
+  el.src = AL.url; if (old) URL.revokeObjectURL(old); el.play().catch(() => {}); msPaint();
+}
+const alStop2 = () => { if (!SND.cur) audioType('auto'); msPaint(); };
+/* il file ha già suonato (o sta suonando) questo squillo? */
+const alRang = own => !!AL.el && AL.marks.some(m => m.own === own && m.at <= Date.now() + 400 && (AL.el.ended || (!AL.el.paused && AL.el.currentTime >= m.a - 1.5)));
+/* un tocco qualsiasi zittisce lo squillo in corso; se l'app è stata riaperta col timer attivo, il primo tocco lo riarma */
+document.addEventListener('click', () => {
+  const el = AL.el;
+  if (el && !el.paused) { const m = AL.marks.find(x => el.currentTime >= x.a && el.currentTime < x.b); if (m) alSync(); } // rifà il file con i soli squilli che mancano
+  if (!AL.marks.length && alMarks().length) alSync();
+}, true);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (SND.cur && SND.live && SND.el.paused) SND.el.play().catch(() => {});
+  if (AL.el && AL.marks.some(m => m.at > Date.now())) { if (AL.el.paused) AL.el.play().catch(() => {}); alFix(); }
+});
+/* quello che compare sulla schermata di blocco */
+function msPaint() {
+  if (!('mediaSession' in navigator)) return;
+  try {
+    const S = stDB(), st = S.state === 'run', tm = TM.state === 'run', snd = SND.cur && SOUNDS.find(x => x[0] === SND.cur)[1];
+    if (!st && !tm && !snd) { navigator.mediaSession.metadata = null; return; }
+    navigator.mediaSession.metadata = new MediaMetadata({ title: st ? 'Timer di studio' : tm ? 'Recupero' : snd, artist: 'Askesis', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+    navigator.mediaSession.setActionHandler('pause', () => { if (stDB().state === 'run') stDo('pause'); if (TM.state === 'run') tPause(); if (SND.live) SND.el.pause(); });
+    navigator.mediaSession.setActionHandler('play', () => { if (stDB().state === 'pause') stDo('resume'); if (TM.state === 'pause') tStart(); if (SND.live) SND.el.play().catch(() => {}); });
+  } catch (e) {}
+}
+function sndPaint(p) {
+  p.querySelectorAll('.sndopt').forEach(b => {
+    const on = SND.cur === b.dataset.v, x = SOUNDS.find(y => y[0] === b.dataset.v);
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? (SND.live || SND.out ? 'In riproduzione · tocca per fermare' : 'Lo preparo…') : x[2];
+  });
 }
 function sndPanel() {
   const cur = SND.cur;
   return '<div class="sndpanel" role="dialog" aria-label="Suoni di sottofondo"><div class="row"><span class="h2">Suoni di sottofondo</span><button class="icon-btn" data-st="sndclose" aria-label="Chiudi">' + svg('x', 18, 2) + '</button></div>' +
-    '<div class="sndgrid">' + SOUNDS.map(([id, l, d]) => '<button class="sndopt' + (cur === id ? ' on' : '') + '" data-st="snd" data-v="' + id + '" aria-pressed="' + (cur === id) + '"><b>' + l + '</b><span>' + (cur === id ? 'In riproduzione · tocca per fermare' : d) + '</span></button>').join('') + '</div>' +
+    '<div class="sndgrid">' + SOUNDS.map(([id, l, d]) => '<button class="sndopt' + (cur === id ? ' on' : '') + '" data-st="snd" data-v="' + id + '" aria-pressed="' + (cur === id) + '"><b>' + l + '</b><span>' + (cur === id ? (SND.live || SND.out ? 'In riproduzione · tocca per fermare' : 'Lo preparo…') : d) + '</span></button>').join('') + '</div>' +
     '<label class="sndvol"><span class="muted">Volume</span><input type="range" min="0" max="100" value="' + Math.round(SND.vol * 100) + '" data-st="vol" aria-label="Volume"></label>' +
-    '<span class="muted" style="font-size:12.5px;line-height:1.45">I suoni li genera l\'app, senza scaricare nulla. Continuano anche se chiudi il timer; si fermano se blocchi il telefono o esci dall\'app. I binaurali funzionano solo con le cuffie.</span></div>';
+    '<span class="muted" style="font-size:12.5px;line-height:1.45">I suoni li genera l\'app, senza scaricare nulla. Continuano anche se chiudi il timer o blocchi il telefono; si fermano se chiudi del tutto l\'app. Mentre suonano, la musica di altre app si interrompe. I binaurali funzionano solo con le cuffie.</span></div>';
 }
 
 /* ---------- timer di studio: 45 minuti regolabili, poi 5 di pausa ----------
@@ -3118,7 +3248,7 @@ function stAdvance() { // se il tempo è finito mentre l'app era chiusa, passo a
     if (S.phase === 'study') { const k = today(); S.log[k] = (S.log[k] || 0) + 1; S.studied = (S.studied || 0); S.phase = 'brk'; S.end = S.end + S.brk * 1000; S.justEnded = 'study'; }
     else { S.phase = 'study'; S.state = 'done'; S.end = null; S.justEnded = 'brk'; }
   }
-  if (changed) { save(); if (S.justEnded) { beep(); const sc = document.querySelector('.stscreen'); if (sc) { sc.classList.remove('flash'); void sc.offsetWidth; sc.classList.add('flash'); } S.justEnded = null; } }
+  if (changed) { save(); if (S.justEnded) { if (!alRang('st')) beep(); const sc = document.querySelector('.stscreen'); if (sc) { sc.classList.remove('flash'); void sc.offsetWidth; sc.classList.add('flash'); } S.justEnded = null; } }
   return changed;
 }
 async function stWake(on) {
@@ -3129,7 +3259,12 @@ async function stWake(on) {
 }
 function stTick() {
   stAdvance(); const S = stDB();
-  const b = document.getElementById('stbtn'); if (b) b.outerHTML = stButton();
+  const b = document.getElementById('stbtn');
+  if (b) {
+    const t = document.createElement('div'); t.innerHTML = stButton(); const n = t.firstChild;
+    if (b.className !== n.className) b.className = n.className;
+    ['.col b', '.col span'].forEach(q => { const o = b.querySelector(q), w = n.querySelector(q); if (o && w && o.textContent !== w.textContent) o.textContent = w.textContent; });
+  }
   const sc = document.querySelector('.stscreen'); if (sc) stPaint(sc);
   if (S.state !== 'run' && STM.iv) { clearInterval(STM.iv); STM.iv = null; }
 }
@@ -3149,7 +3284,7 @@ function stOpen() {
     '<div class="stadj" role="group" aria-label="Regola il tempo"><button data-st="adj" data-v="-60">−1 min</button><button data-st="adj" data-v="-30">−30 s</button><button data-st="adj" data-v="30">+30 s</button><button data-st="adj" data-v="60">+1 min</button></div>' +
     '<div class="stadj" role="group" aria-label="Regola il tempo di 5 o 10 minuti"><button data-st="adj" data-v="-600">−10 min</button><button data-st="adj" data-v="-300">−5 min</button><button data-st="adj" data-v="300">+5 min</button><button data-st="adj" data-v="600">+10 min</button></div>' +
     '<div class="stmain" id="st_main"></div><div class="muted" id="st_foot" style="text-align:center;line-height:1.5"></div>' +
-    '<button class="sndbtn" data-st="sndopen" id="st_snd"></button></div>';
+    '<div class="sndrow"><button class="sndbtn" data-st="sndopen" id="st_snd"></button><button class="sndbtn" data-st="ring" id="st_ring"></button></div></div>';
   const sc = root.firstChild;
   sc.addEventListener('click', stClick);
   stPaint(sc); stStartTicker();
@@ -3168,18 +3303,23 @@ function stPaint(sc) {
     '<button class="pill wide" data-st="start">' + svg('play', 18, 2.4) + (brk ? 'Inizia la pausa' : 'Inizia a studiare') + '</button>';
   const sec = S.state === 'run' || S.state === 'pause' ? '<div class="row" style="gap:10px"><button class="pill outline wide" data-st="stop">' + svg('stop', 16, 2.4) + 'Ferma</button><button class="pill outline wide" data-st="skip">' + (brk ? 'Salta la pausa' : 'Vai alla pausa') + '</button></div>' : '';
   const m = sc.querySelector('#st_main'), html = main + sec; if (m.dataset.h !== html) { m.innerHTML = html; m.dataset.h = html; }
-  const sb = sc.querySelector('#st_snd'), sl = SND.cur ? SOUNDS.find(x => x[0] === SND.cur)[1] : null, sh = svg('music', 18, 2) + '<span>' + (sl ? sl + ' · in riproduzione' : 'Riproduci un suono di sottofondo') + '</span>'; if (sb.dataset.h !== sh) { sb.innerHTML = sh; sb.dataset.h = sh; sb.classList.toggle('on', !!sl); }
+  const sb = sc.querySelector('#st_snd'), sl = SND.cur ? SOUNDS.find(x => x[0] === SND.cur)[1] : null, sh = svg('music', 18, 2) + '<span>' + (sl || 'Suono di sottofondo') + '</span>'; if (sb.dataset.h !== sh) { sb.innerHTML = sh; sb.dataset.h = sh; sb.classList.toggle('on', !!sl); }
+  const rb = sc.querySelector('#st_ring'), rw = alWant('st'); if (rb.dataset.h !== String(rw)) { rb.dataset.h = rw; rb.innerHTML = svg('bell', 18, 2) + '<span>' + (rw ? 'Squilla da bloccato' : 'Solo ad app aperta') + '</span>'; rb.classList.toggle('on', rw); rb.setAttribute('aria-pressed', rw); }
   const n = S.log[today()] || 0;
-  sc.querySelector('#st_foot').textContent = (n ? n + pl(n, ' sessione', ' sessioni') + ' oggi · ' : '') + Math.round(S.study / 60) + ' min di studio, ' + Math.round(S.brk / 60) + ' di pausa. ' + (S.state === 'run' ? 'Lo schermo resta acceso; se chiudi l\'app il tempo continua.' : '');
+  sc.querySelector('#st_foot').textContent = (n ? n + pl(n, ' sessione', ' sessioni') + ' oggi · ' : '') + Math.round(S.study / 60) + ' min di studio, ' + Math.round(S.brk / 60) + ' di pausa. ' + (S.state === 'run' ? alWant('st') ? 'Squilla anche a telefono bloccato, purché tu non chiuda del tutto l\'app.' : 'Se chiudi l\'app il tempo continua, ma squilla solo quando è aperta.' : '');
 }
+function stDo(a) { stClick({ target: { closest: () => ({ dataset: { st: a } }) } }); }
 function stClick(e) {
   const b = e.target.closest('[data-st]'); if (!b) return;
   const S = stDB(), a = b.dataset.st, sc = document.querySelector('.stscreen');
   if (a === 'vol') return;
+  if (a === 'ring') { db.ring = Object.assign({}, db.ring, { st: !alWant('st') }); save(); alSync(); stPaint(sc); return; }
   if (a === 'sndopen' || a === 'snd' || a === 'sndclose') {
     if (a === 'snd') { if (SND.cur === b.dataset.v) sndStop(); else sndPlay(b.dataset.v); }
-    const old = sc.querySelector('.sndpanel'); if (old) old.remove();
-    if (a !== 'sndclose') { sc.insertAdjacentHTML('beforeend', sndPanel()); sc.querySelector('[data-st=vol]').addEventListener('input', ev => { SND.vol = ev.target.value / 100; if (SND.out && SND.ctx) SND.out.gain.setTargetAtTime(SND.vol, SND.ctx.currentTime, .05); }); }
+    const old = sc.querySelector('.sndpanel');
+    if (a === 'sndclose') { if (old) old.remove(); }
+    else if (old) sndPaint(old); // già aperto: cambio solo le scritte, senza ricrearlo (altrimenti sparisce per un attimo)
+    else { sc.insertAdjacentHTML('beforeend', sndPanel()); sc.querySelector('[data-st=vol]').addEventListener('input', ev => sndVol(ev.target.value / 100)); }
     stPaint(sc); return;
   }
   if (a === 'close') { document.getElementById('stimer-root').innerHTML = ''; render(); return; }
@@ -3197,7 +3337,7 @@ function stClick(e) {
     if (S.phase === 'study') { const k = today(); S.log[k] = (S.log[k] || 0) + 1; S.phase = 'brk'; S.state = 'run'; S.total = S.brk; S.end = Date.now() + S.brk * 1000; }
     else { S.phase = 'study'; S.state = 'idle'; S.end = null; stWake(false); }
   }
-  save(); if (sc) stPaint(sc);
+  save(); alSync(); if (sc) stPaint(sc);
 }
 
 /* ---------- scheda settimanale ----------
@@ -3218,10 +3358,11 @@ function planRange() {
 /* rimette la scheda nel calendario, da oggi in avanti */
 function planSync() {
   const P = planDB(), t = today(), { first, last } = planRange();
-  Object.keys(db.events).forEach(k => { if (k < t) return; db.events[k] = db.events[k].filter(e => !e.sched); if (!db.events[k].length) delete db.events[k]; });
+  Object.keys(db.events).forEach(k => { if (k < t) return; db.events[k] = db.events[k].filter(e => !e.sched || e.own); if (!db.events[k].length) delete db.events[k]; });
   if (planHasAny()) for (let k = first > t ? first : t; k <= last; k = shift(k, 1)) {
     (P.days[parse(k).getDay()] || []).forEach(b => {
       const l = db.events[k] = db.events[k] || [];
+      if (l.some(x => x.sched === b.id)) return; // modificato a mano: tengo il tuo
       l.push({ id: uid(), type: 'allenamento', title: b.cat, time: b.time || '', end: b.time && b.end ? b.end : '', note: 'Dalla scheda', exercises: b.ex.slice(), sched: b.id });
     });
   }
@@ -3387,7 +3528,7 @@ function goalExSheet(g, name) {
 }
 
 /* ---------- disegno ---------- */
-const TABS = [['finanza', 'Finanza', 'euro', vFin], ['allenamento', 'Allenamento', 'train', vTraining], ['nutrizione', 'Nutrizione', 'food', vFood], ['studio', 'Studio', 'study', vStudy], ['calendario', 'Calendario', 'cal', vCal]];
+const TABS = [['finanza', 'Finanza', 'wallet', vFin], ['allenamento', 'Allenamento', 'train', vTraining], ['nutrizione', 'Nutrizione', 'food', vFood], ['studio', 'Studio', 'study', vStudy], ['calendario', 'Calendario', 'cal', vCal]];
 const VIEWS = { home: vHome, statistiche: vStats, riepilogo: vSum, obiettivi: vGoals }; TABS.forEach(t => { VIEWS[t[0]] = t[3]; });
 function render() {
   if (!VIEWS[ui.tab]) ui.tab = 'home';
@@ -3432,7 +3573,8 @@ setTimeout(loadBrands, 12000);
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const hadCtrl = !!navigator.serviceWorker.controller; let reloaded = false;
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
-    const check = () => reg.update().catch(() => {});
+    // ogni controllo è una richiesta a GitHub, che vede l'IP: al massimo una ogni mezz'ora quando torni nell'app
+    let lastChk = 0; const check = () => { if (Date.now() - lastChk < 18e5) return; lastChk = Date.now(); reg.update().catch(() => {}); };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
     setTimeout(check, 3000);
   }).catch(() => {});
@@ -3440,7 +3582,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     if (!hadCtrl || reloaded) return; reloaded = true;
     try { save(); } catch (e) {}
     // non interrompo chi sta scrivendo o il timer aperto: ricarico appena si può
-    const go = () => { if (document.querySelector('.sheet, .stscreen, .intro')) return setTimeout(go, 1500); location.reload(); };
+    const go = () => { if (document.querySelector('.sheet, .stscreen, .tscreen, .intro, .undo') || SND.cur || stDB().state === 'run' || TM.state === 'run' || TM.state === 'pause') return setTimeout(go, 1500); location.reload(); };
     go();
   });
 }
