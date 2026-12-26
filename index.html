@@ -254,8 +254,7 @@ section.tap{cursor:pointer}
 .sx{position:fixed;inset:0;z-index:28;background:var(--sbg);color:var(--text);display:flex;flex-direction:column;overflow:hidden;will-change:transform}
 .sx.bye{transition:transform .34s cubic-bezier(.5,0,.8,.4);transform:translateY(102%)}
 .sxsw{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.sxsky{position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(38% 30% at 24% 20%,rgba(255,170,60,.20),transparent 70%),radial-gradient(44% 34% at 82% 34%,rgba(120,120,255,.20),transparent 70%),radial-gradient(40% 28% at 50% 92%,rgba(60,220,170,.10),transparent 70%);animation:sxsky 26s ease-in-out infinite alternate}
-@keyframes sxsky{to{transform:translate3d(-5%,4%,0) rotate(7deg) scale(1.08)}}
+.sxsky{position:absolute;inset:0;pointer-events:none;background:radial-gradient(38% 30% at 24% 20%,rgba(255,170,60,.20),transparent 70%),radial-gradient(44% 34% at 82% 34%,rgba(120,120,255,.20),transparent 70%),radial-gradient(40% 28% at 50% 92%,rgba(60,220,170,.10),transparent 70%)}
 .sxtop{position:relative;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
 .sxib{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.07);color:var(--text);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .sxcount{display:flex;align-items:baseline;justify-content:center;gap:8px;white-space:nowrap}
@@ -284,21 +283,21 @@ section.tap{cursor:pointer}
 .sxseg1{display:flex;flex-direction:column;gap:1px}.sxseg1 .bk{font-size:15px;color:#DAD8E4}
 .sxseg1 .pp{font:800 38px/1.05 var(--round);letter-spacing:-.025em;font-variant-numeric:tabular-nums}.sxseg1.many .pp{font-size:29px}.sxseg1.txt .pp{font-size:23px;line-height:1.2;letter-spacing:-.01em}
 .sxtopic{font-size:14.5px;line-height:1.45;color:#C9C6D6}
-.sxhold{--p:0;position:relative;height:58px;border-radius:29px;border:0;background:rgba(255,255,255,.1);color:var(--text);font-size:16.5px;font-weight:700;cursor:pointer;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;padding:0}
-.sxhold::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--c),#FFF);transform-origin:0 50%;transform:scaleX(var(--p))}
-.sxhold span{position:relative}.sxhold.hot span{mix-blend-mode:difference}
+.sxhold{position:relative;height:58px;border-radius:29px;border:0;background:rgba(255,255,255,.1);color:var(--text);font-size:16.5px;font-weight:700;cursor:pointer;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;padding:0}
+.sxhold::before{content:"";position:absolute;inset:0;background:var(--c);opacity:.62;transform-origin:0 50%;transform:scaleX(0)}.sxhold.hot::before{transform:none;transition:transform .6s cubic-bezier(.4,0,.6,1)}
+.sxhold span{position:relative}
 
 .sxps{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px}
 .sxp{display:flex;align-items:center;gap:12px;min-height:60px;border-radius:20px;padding:8px 8px 8px 16px;text-align:left;width:100%}
 .sxp.sxhold{height:auto;border-radius:20px;padding:8px 8px 8px 16px}.sxp .x{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sxp b{font-size:16.5px;font-weight:700}.sxp small{font-size:14px;font-weight:500;color:#C9C6D6;line-height:1.3;font-variant-numeric:tabular-nums}.sxhold.hot small{color:#FFF}
-.sxp .go{flex:none;min-height:44px;display:flex;align-items:center;border-radius:22px;padding:0 16px;font-size:14.5px;font-weight:750;background:var(--c);color:#14101C}.sxhold.hot .go{mix-blend-mode:normal}
+.sxp .go{flex:none;min-height:44px;display:flex;align-items:center;border-radius:22px;padding:0 16px;font-size:14.5px;font-weight:750;background:var(--c);color:#14101C}
 .sxp.ok{background:color-mix(in srgb,var(--c) 90%,#FFF);color:#14101C}.sxp.ok small{color:#3A3048}.sxp.ok svg{flex:none}.sxp.ok button{min-height:44px;border:0;background:none;color:#2A2338;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:0 10px;cursor:pointer}
 .sxtask.done .sxp.ok{background:rgba(255,255,255,.3)}
 .sxd .ds u.l.h{background:linear-gradient(90deg,var(--l) 50%,rgba(255,255,255,.2) 50%)}.sxd.on .ds u.l.h{background:linear-gradient(90deg,#D98A00 50%,rgba(0,0,0,.18) 50%)}.sxd .ds u.r.h{background:linear-gradient(90deg,var(--r) 50%,rgba(255,255,255,.2) 50%)}.sxd.on .ds u.r.h{background:linear-gradient(90deg,#4F62E0 50%,rgba(0,0,0,.18) 50%)}
 .sxtask.done{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 62%,#FFF));color:#14101C}
 .sxtask.done .when,.sxtask.done .when span,.sxtask.done .bk,.sxtask.done .sxtopic{color:#2A2338}
-.sxtask.done::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:sxsh 5s ease-in-out infinite}
-@keyframes sxsh{0%,55%{transform:none}85%,100%{transform:translateX(420%)}}
+.sxtask.done::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:sxsh 1.6s ease-in-out .3s 1 both}
+@keyframes sxsh{to{transform:translateX(420%)}}
 .sxok{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}.sxok span{display:flex;align-items:center;gap:8px}
 .sxok button{min-height:44px;border:0;background:none;color:#2A2338;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:0 4px;cursor:pointer}
 .sxbtn{min-height:52px;border-radius:26px;border:0;background:rgba(255,255,255,.1);color:var(--text);font-weight:700;font-size:16px;cursor:pointer;padding:0 18px}
@@ -326,24 +325,21 @@ section.tap{cursor:pointer}
 .sxlink{min-height:44px;border:0;background:none;color:#C3CCFF;font-size:15px;font-weight:650;text-align:left;padding:0;cursor:pointer;display:flex;align-items:center;gap:6px}
 .sxempty{padding:30px 6px;font-size:16px;line-height:1.5;color:#C9C6D6}
 /* la barra e le crepe */
-.sxpull{position:fixed;inset:0;z-index:27;pointer-events:none}.sxpull canvas{position:absolute;inset:0;width:100%;height:100%}
-.sxload{position:absolute;left:50%;width:min(280px,70vw);height:16px;margin-left:calc(min(280px,70vw) / -2);border-radius:8px;background:rgba(10,9,14,.86);box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 10px 30px rgba(0,0,0,.6);overflow:hidden}
-.sxload i{display:block;height:100%;width:100%;transform-origin:0 50%;background:linear-gradient(90deg,#CFF26B,#FFC24D 55%,#FFF)}
-.sxsh{position:fixed;inset:0;z-index:29;pointer-events:none;perspective:900px;overflow:hidden}.sxsh>div{position:absolute;overflow:hidden;will-change:transform,opacity;backface-visibility:hidden}
-.sxsh .sc{position:absolute;overflow:hidden;background:var(--bg);transform:translateZ(0)}.sxsh .sc *{animation:none!important;transition:none!important}
-.sxsh svg.e{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.sxflash{position:fixed;inset:0;z-index:76;pointer-events:none;background:#FFF}
+.sxpull{position:fixed;inset:0;z-index:28;pointer-events:none}#gx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
+.sxglow{position:absolute;left:50%;width:520px;height:520px;margin-left:-260px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,120,.62),rgba(255,214,120,0) 68%);opacity:0;will-change:transform,opacity}
+.sxload{position:absolute;left:50%;width:min(280px,70vw);height:16px;margin-left:calc(min(280px,70vw) / -2);border-radius:8px;opacity:0;will-change:transform,opacity;background:rgba(10,9,14,.86);box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 10px 30px rgba(0,0,0,.6);overflow:hidden}
+.sxload i{transform:scaleX(0);will-change:transform;display:block;height:100%;width:100%;transform-origin:0 50%;background:linear-gradient(90deg,#CFF26B,#FFC24D 55%,#FFF)}
 /* esplosione */
-.sxb{position:fixed;inset:0;z-index:75;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(90% 60% at 50% 46%,color-mix(in srgb,var(--c) 26%,#0A0810),#06050A 75%);cursor:pointer;transition:opacity .5s,transform .5s}
-.sxb.out{opacity:0;transform:scale(1.12)}
-.sxb .rays{position:absolute;left:50%;top:46%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--c) 34%,transparent) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 18%,transparent 46%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 18%,transparent 46%);animation:sxrot 16s linear infinite}
-@keyframes sxrot{to{transform:rotate(360deg)}}
+.sx.under{visibility:hidden}
+.sxb{position:fixed;inset:0;z-index:76;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:opacity .42s,transform .42s}
+.sxb.calm{background:radial-gradient(90% 60% at 50% 46%,color-mix(in srgb,var(--c) 26%,#0A0810),#06050A 75%)}
+.sxb.out{opacity:0;transform:scale(1.1)}
 .sxbt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 22px;max-width:100%;pointer-events:none}
-.sxbt .n{font:900 min(190px,46vw)/.86 var(--round);letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:#FFF;text-shadow:0 0 44px var(--c),0 6px 0 color-mix(in srgb,var(--c) 70%,#000)}
-.sxbt .n.w{font-size:min(74px,17vw);line-height:1;letter-spacing:-.035em;text-shadow:0 0 34px var(--c),0 4px 0 color-mix(in srgb,var(--c) 70%,#000)}
-.sxbt .u{font:800 min(31px,8vw)/1.1 var(--round);color:var(--c);letter-spacing:-.015em}.sxbt .s{font-size:16px;line-height:1.4;color:#FFF;margin-top:8px;background:rgba(6,5,10,.78);border-radius:14px;padding:6px 14px}
+.sxbt .n{font:900 min(190px,46vw)/.86 var(--round);letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:#FFF;text-shadow:0 6px 0 color-mix(in srgb,var(--c) 70%,#000);will-change:transform}
+.sxbt .n.w{font-size:min(74px,17vw);line-height:1;letter-spacing:-.035em;text-shadow:0 4px 0 color-mix(in srgb,var(--c) 70%,#000)}
+.sxbt .u{font:800 min(31px,8vw)/1.1 var(--round);color:color-mix(in srgb,var(--c) 38%,#FFF);letter-spacing:-.015em;text-shadow:0 2px 0 rgba(0,0,0,.75),0 0 12px rgba(0,0,0,.7)}.sxbt .s{font-size:16px;line-height:1.4;color:#FFF;margin-top:8px;background:rgba(6,5,10,.78);border-radius:14px;padding:6px 14px}
 .sxbt .g{width:min(320px,82vw);margin-top:10px;text-align:left;background:rgba(6,5,10,.78);border-radius:18px;padding:12px 16px 14px}.sxbt .g .sxbar div span{color:#EDEBF5}.sxbt .g div{color:#FFF}
-@media (prefers-reduced-motion:reduce){.sxsky,.sxtask.done::after,.sxb .rays{animation:none}}
+@media (prefers-reduced-motion:reduce){.sxtask.done::after{animation:none}}
 </style>
 </head>
 <body>
@@ -366,7 +362,7 @@ section.tap{cursor:pointer}
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 41;
+const APP_VERSION = 42;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -3686,11 +3682,102 @@ function sxBuzz(p) {
     const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); l.style.display = 'none'; l.setAttribute('aria-hidden', 'true'); l.appendChild(i); document.head.appendChild(l); l.click(); l.remove(); } catch (e) {}
 }
 
-/* ---------- vetro: la schermata si spacca in schegge vere ---------- */
+/* ---------- motore grafico ----------
+   Tutto quello che esplode è disegnato dalla scheda grafica (WebGL) in una sola tela. Le particelle si caricano una volta
+   con posizione, velocità e istante di nascita: il loro volo lo calcola la scheda, la pagina non muove nulla fotogramma per fotogramma. */
+const GX = {
+  N: 6000, S: 16, cv: null, gl: null, bad: false, on: false, t: 0, end: 0, i: 0, lo: 1e9, hi: -1, bg: null, fl: null, sh: null, ck: null, q: 1, slow: 0, frozen: false,
+  ready() {
+    if (this.gl && !this.gl.isContextLost()) return this.size();
+    if (this.bad) return false;
+    try {
+      if (this.cv) this.cv.remove(); const cv = this.cv = document.createElement('canvas'); cv.id = 'gx'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+      const gl = this.gl = cv.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!gl) throw 0;
+      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (this.cv === cv) { this.gl = null; this.on = false; cv.style.display = 'none'; } });
+      const H = '#version 300 es\nprecision highp float;uniform vec2 uR;uniform float uT;', pos = 'vec4 P(vec2 p){return vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0.,1.);}';
+      const mk = (v, f, at) => { const p = gl.createProgram(); [[gl.VERTEX_SHADER, H + pos + v], [gl.FRAGMENT_SHADER, H + 'out vec4 o;' + f]].forEach(([t, s]) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }); at.forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
+      // particelle: 0 punto di luce, 1 stella, 2 coriandolo, 3 scia, 4 onda d'urto
+      this.pp = mk('in vec2 q;in vec4 a,b,c,d;out vec2 uv;out vec3 vc;out float al,ex;flat out int vk;void main(){float age=uT-b.z,L=b.w;if(age<0.||age>L){gl_Position=vec4(3.,3.,0.,1.);return;}float f=1.-age/L,k=b.y,g=b.x;vec2 p,h=vec2(1.);int kd=int(c.y+.5);vk=kd;vc=vec3(c.zw,d.x);uv=q;ex=0.;al=f;' +
+        'if(k<.01)p=a.xy+a.zw*age+vec2(0.,.5*g*age*age);else{float e=exp(-k*age);vec2 vt=vec2(0.,g/k);p=a.xy+(a.zw-vt)*(1.-e)/k+vt*age;}' +
+        'if(kd<2){float s=c.x*(.4+.6*f);h=vec2(s*(kd==1?3.2:2.2));if(d.z>.5)al*=.55+.45*sin(age*38.+d.y);}' +
+        'else if(kd==2){p.x+=sin(age*5.+d.y)*8.;float r=d.y+d.z*age,fl=cos(d.y*3.+d.w*age);ex=fl;h=vec2(c.x*.5,c.x*.75*max(.06,abs(fl)));al=min(1.,(L-age)*2.);vec2 z=q*h;float C=cos(r),S=sin(r);gl_Position=P(p+vec2(z.x*C-z.y*S,z.x*S+z.y*C));return;}' +
+        'else if(kd==3){float s=length(a.zw);vec2 n=a.zw/s;float E=exp(3.2*age),r=d.y+s*(E-1.)/3.2,l=min(150.,s*E*.07);al=min(1.,r/130.);h=vec2(l*.5,1.2+r/300.);vec2 z=q*h;gl_Position=P(a.xy+n*(r+l*.5)+vec2(z.x*n.x-z.y*n.y,z.x*n.y+z.y*n.x));return;}' +
+        'else{float r=10.+a.z*age,w=16.*f*f+1.;p=a.xy;h=vec2(r+w);ex=r/(r+w);uv=q;gl_Position=P(p+q*h);al=f;vc=vec3(c.zw,d.x);return;}gl_Position=P(p+q*h);}',
+        'in vec2 uv;in vec3 vc;in float al,ex;flat in int vk;uniform float uK;void main(){float a=0.;vec3 c=vc;if(vk==0){float r=length(uv);if(r>1.)discard;float co=smoothstep(.42,.05,r);c=mix(vc,vec3(1.),co*.85);a=co+(1.-r)*(1.-r)*.55;}' +
+        'else if(vk==1){vec2 z=abs(uv);float r=length(uv);float x=max(0.,1.-z.x)*exp(-z.y*26.)+max(0.,1.-z.y)*exp(-z.x*26.);a=x+smoothstep(.3,.0,r);c=mix(vc,vec3(1.),.7);}' +
+        'else if(vk==2){c=ex<0.?vc*.7:vc;o=vec4(c*al,al);return;}else if(vk==3){a=(1.-uv.y*uv.y)*smoothstep(-1.,.6,uv.x);}' +
+        'else{float r=length(uv),m=(1.+ex)*.5,w=max(.004,(1.-ex));a=1.-smoothstep(0.,1.,abs(r-m)/w*2.);if(a<=0.)discard;}a*=al;o=vec4(c*a,a*uK);}', ['q', 'a', 'b', 'c', 'd']);
+      // sfondo con i raggi
+      this.pb = mk('in vec2 q;void main(){gl_Position=vec4(q,0.,1.);}', 'uniform vec3 uC;uniform float uD;void main(){vec2 p=vec2(gl_FragCoord.x/uD,uR.y-gl_FragCoord.y/uD)-uR*vec2(.5,.46);float r=length(p),M=max(uR.x,uR.y)*1.1;vec3 k=vec3(.024,.02,.04),c=mix(uC*.26+vec3(.03,.024,.046),k,smoothstep(0.,.78,length(p/(uR*vec2(.95,.62)))));float an=atan(p.y,p.x)+uT*.39,w=abs(fract(an/.34907)-.5),ry=1.-smoothstep(.17,.17+min(.2,3./(r+1.)),w),m=mix(1.,.5,smoothstep(0.,.18,r/M))*(1.-smoothstep(.12,.5,r/M));c+=uC*.34*ry*m*smoothstep(0.,40.,r);c+=uC*.42*exp(-r*r/19000.);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/220.;o=vec4(c,1.);}', ['q']);
+      this.pf = mk('in vec2 q;void main(){gl_Position=vec4(q,0.,1.);}', 'uniform float uA;void main(){o=vec4(uA);}', ['q']);
+      // schegge: ogni pezzo porta con sé il suo ritaglio della foto
+      this.ps = mk('in vec4 a;in vec4 b;in vec4 c;in vec4 d;uniform float uS;out vec2 uv;out float ed,al,nz,gl2;void main(){float u=clamp((uT-uS-d.x)/d.y,0.,1.);uv=a.xy/uR;ed=d.w;float an=d.z*u,C=cos(an),S=sin(an);vec3 k=c.xyz,v=vec3(a.xy-a.zw,0.);vec3 r=v*C+cross(k,v)*S+k*dot(k,v)*(1.-C);vec3 n=vec3(0.,0.,1.)*C+cross(k,vec3(0.,0.,1.))*S+k*k.z*(1.-C);nz=abs(n.z);gl2=u>0.?pow(max(0.,abs(dot(n,normalize(vec3(.45,-.55,.7))))),14.)*min(1.,u*8.):0.;float m=(1.-exp(-3.2*u))/.96;vec3 w=r+vec3(a.zw,0.)+b.xyz*m+vec3(0.,b.w*u*u,0.);vec2 ce=uR*.5;float s=900./max(120.,900.-w.z);al=1.-smoothstep(.62,1.,u);gl_Position=P(ce+(w.xy-ce)*s);if(u>=1.)gl_Position=vec4(3.,3.,0.,1.);}',
+        'in vec2 uv;in float ed,al,nz,gl2;uniform sampler2D uX;void main(){vec3 c=texture(uX,uv).rgb*(.55+.45*nz)+gl2*vec3(.6,.62,.7);float e=1.-smoothstep(.4,1.7,ed);c+=e*vec3(.6);o=vec4(c*al,al);}', ['a', 'b', 'c', 'd']);
+      // crepe
+      this.pc = mk('in vec4 a;out float s,r;void main(){s=a.z;r=a.w;gl_Position=P(a.xy);}', 'in float s,r;uniform float uL,uQ;void main(){if(r>uL)discard;float x=abs(s)*10.,t=smoothstep(0.,60.,uL-r),w=(.35+.75*uQ)*(.35+.65*t),k=1.-smoothstep(w,w+.9,x),h=exp(-x/(1.6+3.*uQ))*(.35+.4*uQ)*(1.-smoothstep(7.,10.,x));o=vec4(vec3(1.,.8,.42)*h+vec3(k),max(k,h*.75));}', ['a']);
+      const vb = (p, f) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); f(); gl.bindVertexArray(null); return v; }, buf = (d, u) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, u); return b; };
+      this.d = new Float32Array(this.N * this.S).fill(-1); this.vp = vb(0, () => { buf(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); this.bp = buf(this.d, gl.DYNAMIC_DRAW); for (let j = 0; j < 4; j++) { gl.enableVertexAttribArray(j + 1); gl.vertexAttribPointer(j + 1, 4, gl.FLOAT, false, 64, j * 16); gl.vertexAttribDivisor(j + 1, 1); } });
+      this.vf = vb(0, () => { buf(new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); });
+      this.vs = vb(0, () => { this.bs = buf(4, gl.DYNAMIC_DRAW); for (let j = 0; j < 4; j++) { gl.enableVertexAttribArray(j); gl.vertexAttribPointer(j, 4, gl.FLOAT, false, 64, j * 16); } });
+      this.vc = vb(0, () => { this.bc = buf(4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); });
+      this.tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tx); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.size();
+      // primo disegno a vuoto: così la preparazione non cade durante l'animazione
+      this.bg = { c: [0, 0, 0] }; this.fl = { t: 0, d: 1, a: 0 }; this.sh = { n: 0, t: 0 }; this.ck = { n: 0, p: 0 }; this.draw(); this.clear(); return true;
+    } catch (e) { this.bad = true; this.gl = null; if (this.cv) this.cv.remove(); this.cv = null; return false; }
+  },
+  size() { const W = innerWidth, H = innerHeight, r = Math.min(2, devicePixelRatio || 1) * this.q, w = Math.round(W * r), h = Math.round(H * r); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } this.W = W; this.H = H; this.r = r; return true; },
+  clear() { this.on = false; this.bg = this.fl = this.sh = this.ck = null; this.tick = null; this.frozen = false; this.t = this.end = 0; if (this.d) { this.d.fill(-1); this.lo = 0; this.hi = this.N - 1; } if (this.cv) { this.cv.style.display = 'none'; this.cv.style.opacity = ''; this.cv.style.transition = ''; } },
+  // k: tipo, o: dl ritardo, l durata, s misura, c colore, g gravità, k attrito
+  add(kd, x, y, vx, vy, o) {
+    const j = this.i, b = j * 16, d = this.d, c = this.rgb(o.c || '#FFFFFF'), bt = this.t + (o.dl || 0); this.i = (j + 1) % this.N;
+    d[b] = x; d[b + 1] = y; d[b + 2] = vx; d[b + 3] = vy; d[b + 4] = o.g || 0; d[b + 5] = o.k || 0; d[b + 6] = bt; d[b + 7] = o.l; d[b + 8] = o.s || 2; d[b + 9] = kd; d[b + 10] = c[0]; d[b + 11] = c[1]; d[b + 12] = c[2]; d[b + 13] = o.e == null ? Math.random() * 6.283 : o.e; d[b + 14] = kd === 2 ? rnd(-9, 9) : o.tw ? 1 : 0; d[b + 15] = kd === 2 ? rnd(6, 16) : 0;
+    if (j < this.lo) this.lo = j; if (j > this.hi) this.hi = j; if (bt + o.l > this.end) this.end = bt + o.l;
+  },
+  col: {}, rgb(h) { return this.col[h] || (this.col[h] = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255)); },
+  flash(a, d) { this.fl = { t: this.t, a, d }; if (this.t + d > this.end) this.end = this.t + d; },
+  photo(cv) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); },
+  cracks(G) {
+    const gl = this.gl, v = []; G.seg.forEach(([a, b]) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.ceil(L / 160)), nx = -dy / L * 10, ny = dx / L * 10; for (let i = 0; i < n; i++) { const p = [i / n, (i + 1) / n].map(t => { const x = a[0] + dx * t, y = a[1] + dy * t; return [x, y, Math.hypot(x - G.cx, y - G.cy)]; }), w = (q, s) => [q[0] + nx * s, q[1] + ny * s, s, q[2]]; v.push(...w(p[0], -1), ...w(p[0], 1), ...w(p[1], -1), ...w(p[1], -1), ...w(p[0], 1), ...w(p[1], 1)); } });
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bc); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); this.ck = { n: v.length / 4, p: 0, max: G.max };
+  },
+  shards(G) {
+    const gl = this.gl, v = []; G.polys.map(p => { const m = p.reduce((a, q) => [a[0] + q[0] / p.length, a[1] + q[1] / p.length], [0, 0]); return { p, m, L: Math.hypot(m[0] - G.cx, m[1] - G.cy) || 1 }; }).sort((a, b) => b.L - a.L).forEach(({ p, m, L }) => {
+      const f = 1 - Math.min(1, L / G.max), sp = 190 + f * 420, vx = (m[0] - G.cx) / L * sp + rnd(-60, 60), vy = (m[1] - G.cy) / L * sp + rnd(-60, 60), vz = rnd(140, 560) * (.4 + f), fall = rnd(320, 640), an = rnd(1.8, 4.4) * (Math.random() < .5 ? -1 : 1), ax = [rnd(-1, 1), rnd(-1, 1), rnd(-.5, .5)], al = Math.hypot(...ax) || 1, dl = L / G.max * .13, du = rnd(.85, 1.35);
+      for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], E = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, h = Math.abs((b[0] - a[0]) * (a[1] - m[1]) - (a[0] - m[0]) * (b[1] - a[1])) / E; [[m, h], [a, 0], [b, 0]].forEach(([q, e]) => v.push(q[0], q[1], m[0], m[1], vx, vy, vz, fall, ax[0] / al, ax[1] / al, ax[2] / al, 0, dl, du, an, e)); }
+    });
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bs); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); this.shn = v.length / 16;
+  },
+  fly() { this.sh = { n: this.shn, t: this.t }; if (this.t + 1.5 > this.end) this.end = this.t + 1.5; },
+  draw() {
+    const gl = this.gl; if (!gl) return; gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    const use = p => { gl.useProgram(p.p); gl.uniform2f(p.u.uR, this.W, this.H); if (p.u.uT) gl.uniform1f(p.u.uT, this.t); return p.u; };
+    if (this.bg) { const u = use(this.pb); gl.uniform3fv(u.uC, this.bg.c); gl.uniform1f(u.uD, this.r); gl.bindVertexArray(this.vf); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    if (this.ck) { const u = use(this.pc), q = this.ck.p; gl.uniform1f(u.uL, Math.pow(q, 1.35) * (this.ck.max || 1)); gl.uniform1f(u.uQ, q); gl.bindVertexArray(this.vc); if (this.ck.n) gl.drawArrays(gl.TRIANGLES, 0, this.ck.n); }
+    if (this.hi >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, this.bp); gl.bufferSubData(gl.ARRAY_BUFFER, this.lo * 64, this.d, this.lo * 16, (this.hi - this.lo + 1) * 16); this.lo = 1e9; this.hi = -1; }
+    if (this.end > this.t || this.bg) { const u = use(this.pp); gl.uniform1f(u.uK, this.bg ? 0 : .75); gl.bindVertexArray(this.vp); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.N); }
+    if (this.sh) { const u = use(this.ps); gl.uniform1f(u.uS, this.sh.t); gl.bindTexture(gl.TEXTURE_2D, this.tx); gl.bindVertexArray(this.vs); if (this.sh.n) gl.drawArrays(gl.TRIANGLES, 0, this.sh.n); if (this.t - this.sh.t > 1.5) this.sh = null; }
+    if (this.fl) { const a = this.fl.a * Math.pow(Math.max(0, 1 - (this.t - this.fl.t) / this.fl.d), 1.6), u = use(this.pf); gl.uniform1f(u.uA, a); gl.bindVertexArray(this.vf); gl.drawArrays(gl.TRIANGLES, 0, 3); if (this.t - this.fl.t > this.fl.d) this.fl = null; }
+    gl.bindVertexArray(null);
+  },
+  show(z) { this.cv.style.zIndex = z; this.cv.style.display = 'block'; },
+  // parte (o continua) finché c'è qualcosa in volo; tick(t) riceve il tempo trascorso
+  run() {
+    if (this.on) return; this.on = true; let last = 0; const me = this.id = {}, st = n => {
+      if (!this.on || this.id !== me) return; if (!this.gl) { this.on = false; return; } const g = last ? n - last : 16.7; last = n;
+      if (!this.frozen) { this.t += Math.min(.05, g / 1000); if (g > 26) this.slow++; else if (this.slow > 0) this.slow -= .5; if (this.slow > 14 && this.q === 1) { this.q = .66; this.size(); } } // telefono in affanno: meno pixel, stessa scena
+      if (this.tick) this.tick(this.t); if (!this.on || this.id !== me) return; this.draw(); if (!this.frozen && !this.bg && !this.ck && this.t > this.end) { this.clear(); return; } requestAnimationFrame(st);
+    }; requestAnimationFrame(st);
+  }
+};
+const sxCalm = () => fxReduce() || !GX.ready();
+/* due fotogrammi di pausa: il lavoro pesante si fa mentre l'immagine è ferma, poi l'animazione parte pulita */
+const sxAfter = (f, go) => { const q = requestAnimationFrame; q(() => q(() => { f(); q(() => q(() => { GX.frozen = false; if (go) go(); })); })); };
+
 function sxCrack(W, H, cx, cy) {
-  const N = 10, R = [0, rnd(46, 66), rnd(140, 180), rnd(290, 350), 1900], P = [];
+  const N = 11, R = [0, rnd(44, 62), rnd(125, 160), rnd(250, 300), rnd(430, 500), 1900], P = [], J = R.length - 1;
   const base = rnd(0, 1), an = []; for (let i = 0; i < N; i++) an.push((i + base + rnd(-.26, .26)) / N * Math.PI * 2);
-  for (let j = 1; j < R.length; j++) P.push(an.map(a => { const r = R[j] * (j < 4 ? rnd(.78, 1.24) : 1), b = a + (j < 4 ? rnd(-.09, .09) : 0); return [cx + Math.cos(b) * r, cy + Math.sin(b) * r]; }));
+  for (let j = 1; j < R.length; j++) P.push(an.map(a => { const r = R[j] * (j < J ? rnd(.8, 1.22) : 1), b = a + (j < J ? rnd(-.09, .09) : 0); return [cx + Math.cos(b) * r, cy + Math.sin(b) * r]; }));
   const clip = p => { [[0, 0, 1], [0, W, -1], [1, 0, 1], [1, H, -1]].forEach(([ax, v, s]) => { const o = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], da = (a[ax] - v) * s, d2 = (b[ax] - v) * s; if (da >= 0) o.push(a); if (da >= 0 !== d2 >= 0) { const t = da / (da - d2); o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } p = o; }); return p; };
   const polys = [], seg = [];
   for (let i = 0; i < N; i++) { const k = (i + 1) % N;
@@ -3698,64 +3785,60 @@ function sxCrack(W, H, cx, cy) {
     seg.push([[cx, cy], P[0][i]]); for (let j = 1; j < P.length; j++) seg.push([P[j - 1][i], P[j][i]]); for (let j = 0; j < P.length - 1; j++) seg.push([P[j][i], P[j][k]]); }
   return { polys: polys.filter(p => p.length > 2), seg, cx, cy, W, H, max: Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(q => Math.hypot(q[0] - cx, q[1] - cy))) };
 }
-function sxShards(G, scene) {
-  const box = document.createElement('div'); box.className = 'sxsh'; box.style.visibility = 'hidden'; box.setAttribute('aria-hidden', 'true'); box.inert = true;
-  G.polys.forEach(p => {
-    const xs = p.map(q => q[0]), ys = p.map(q => q[1]), x = Math.floor(Math.min(...xs)), y = Math.floor(Math.min(...ys)), w = Math.ceil(Math.max(...xs)) - x, h = Math.ceil(Math.max(...ys)) - y; if (w < 2 || h < 2) return;
-    const d = document.createElement('div'), pts = p.map(q => (q[0] - x).toFixed(1) + 'px ' + (q[1] - y).toFixed(1) + 'px').join(','); d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;-webkit-clip-path:polygon(' + pts + ');clip-path:polygon(' + pts + ')';
-    const s = scene.cloneNode(true); s.className = 'sc'; s.style.left = -x + 'px'; s.style.top = -y + 'px'; s.style.width = G.W + 'px'; s.style.height = G.H + 'px'; d.appendChild(s);
-    d.insertAdjacentHTML('beforeend', '<svg class="e"><polygon points="' + p.map(q => (q[0] - x).toFixed(1) + ',' + (q[1] - y).toFixed(1)).join(' ') + '" fill="rgba(255,255,255,' + rnd(0, .07).toFixed(3) + ')" stroke="#FFF" stroke-opacity=".5" stroke-width="1.6"/></svg>');
-    d._c = [x + w / 2, y + h / 2]; box.appendChild(d);
-  });
-  document.body.appendChild(box); return box;
+/* la «foto» dello schermo: ridisegna su una tela riquadri, scritte e icone visibili. Serve una volta sola per esplosione. */
+function sxSnap(roots, skip) {
+  const W = innerWidth, H = innerHeight, s = Math.min(1.5, devicePixelRatio || 1), cv = SX.cv = SX.cv || document.createElement('canvas'); if (cv.width !== Math.round(W * s) || cv.height !== Math.round(H * s)) { cv.width = Math.round(W * s); cv.height = Math.round(H * s); }
+  const x = cv.getContext('2d', { alpha: false }), rg = document.createRange(), FM = {}, off = r => r.bottom <= 0 || r.top >= H || r.right <= 0 || r.left >= W;
+  x.setTransform(s, 0, 0, s, 0, 0); x.globalAlpha = 1; x.fillStyle = getComputedStyle(document.body).backgroundColor; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
+  const cut = t => { const o = []; let d = 0, a = 0; for (let i = 0; i <= t.length; i++) { const c = t[i]; if (c === '(') d++; else if (c === ')') d--; if (i === t.length || (c === ',' && !d)) { o.push(t.slice(a, i).trim()); a = i + 1; } } return o; };
+  const stops = (g, l) => { const st = l.map(q => { const m = q.match(/^(.*?)(?:\s+(-?[\d.]+)%)?$/); return [m[1], m[2] == null ? null : m[2] / 100]; }); st.forEach((q, i) => { if (q[1] == null) q[1] = st.length > 1 ? i / (st.length - 1) : 0; try { g.addColorStop(Math.min(1, Math.max(0, q[1])), q[0] === 'transparent' ? 'rgba(0,0,0,0)' : q[0]); } catch (e) {} }); return g; };
+  const grad = (t, r) => { const a = cut(t.slice(t.indexOf('(') + 1, -1)); if (t.startsWith('linear')) { let g = Math.PI; const m = a[0].match(/^(-?[\d.]+)deg$/); if (m) { g = m[1] * Math.PI / 180; a.shift(); } const L = Math.abs(r.width * Math.sin(g)) + Math.abs(r.height * Math.cos(g)), cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = Math.sin(g) * L / 2, dy = -Math.cos(g) * L / 2; return { f: stops(x.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy), a) }; }
+    const m = a[0].match(/^([\d.]+)% ([\d.]+)% at ([\d.]+)% ([\d.]+)%/); if (!m) return null; a.shift(); return { f: stops(x.createRadialGradient(0, 0, 0, 0, 0, 1), a), e: [r.left + r.width * m[3] / 100, r.top + r.height * m[4] / 100, r.width * m[1] / 100, r.height * m[2] / 100] }; };
+  const round = (r, cs, i) => { x.beginPath(); const k = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map(v => Math.max(0, Math.min(parseFloat(v) * (v.endsWith('%') ? r.width / 100 : 1), r.width / 2, r.height / 2) - i)), b = [r.left + i, r.top + i, Math.max(0, r.width - 2 * i), Math.max(0, r.height - 2 * i)]; if (x.roundRect) x.roundRect(...b, k); else x.rect(...b); };
+  const icon = (el, r, cs) => { const vb = (el.getAttribute('viewBox') || '0 0 24 24').split(/[ ,]+/).map(Number); x.save(); x.translate(r.left, r.top); x.scale(r.width / vb[2], r.height / vb[3]); x.translate(-vb[0], -vb[1]); el.querySelectorAll('path,circle,rect,line').forEach(n => { const c = getComputedStyle(n), g = k => +n.getAttribute(k) || 0; let p; if (n.tagName === 'path') p = new Path2D(n.getAttribute('d')); else { p = new Path2D(); if (n.tagName === 'circle') p.arc(g('cx'), g('cy'), g('r'), 0, 6.2832); else if (n.tagName === 'line') { p.moveTo(g('x1'), g('y1')); p.lineTo(g('x2'), g('y2')); } else if (p.roundRect) p.roundRect(g('x'), g('y'), g('width'), g('height'), g('rx')); else p.rect(g('x'), g('y'), g('width'), g('height')); } const oa = x.globalAlpha; x.globalAlpha = oa * c.opacity * c.fillOpacity; if (c.fill !== 'none') { x.fillStyle = c.fill; x.fill(p); } x.globalAlpha = oa * c.opacity * c.strokeOpacity; if (c.stroke !== 'none') { x.strokeStyle = c.stroke; x.lineWidth = parseFloat(c.strokeWidth) || 1; x.lineCap = c.strokeLinecap; x.lineJoin = c.strokeLinejoin; x.stroke(p); } x.globalAlpha = oa; }); x.restore(); };
+  const text = (n, cs) => { const t = n.data; if (!t.trim()) return; rg.selectNodeContents(n); const all = rg.getClientRects(); if (!all.length || off(rg.getBoundingClientRect())) return; const up = v => (cs.textTransform === 'uppercase' ? v.toUpperCase() : v), F = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; x.font = F; x.fillStyle = cs.color; const m = FM[F] || (FM[F] = (q => [q.fontBoundingBoxAscent, q.fontBoundingBoxDescent])(x.measureText('x'))), put = (v, r) => { if (!off(r)) x.fillText(v, r.left, r.top + (r.height - m[0] - m[1]) / 2 + m[0], r.width + .5); };
+    if (all.length === 1) { put(up(t.trim().replace(/\s+/g, ' ')), all[0]); return; } const re = /[^ \n\t]+/g; let q; while ((q = re.exec(t))) { rg.setStart(n, q.index); rg.setEnd(n, q.index + q[0].length); const r = rg.getClientRects()[0]; if (r) { if (r.top > H) break; put(up(q[0]), r); } } };
+  const walk = (el, op) => {
+    if (el === skip) return; const r = el.getBoundingClientRect(); if (r.height && off(r)) return; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return; const o = op * cs.opacity; if (o < .02) return; x.globalAlpha = o;
+    if (el.tagName.toLowerCase() === 'svg') { icon(el, r, cs); return; } const cl = cs.overflowX !== 'visible' && el.id !== 'view';
+    if (r.width && r.height) { const bg = cs.backgroundColor, im = cs.backgroundImage, bw = parseFloat(cs.borderTopWidth), lb = parseFloat(cs.borderLeftWidth);
+      if (bg !== 'rgba(0, 0, 0, 0)') { round(r, cs, 0); x.fillStyle = bg; x.fill(); }
+      if (im !== 'none') cut(im).forEach(g => { const z = grad(g, r); if (!z) return; x.save(); round(r, cs, 0); x.clip(); x.fillStyle = z.f; if (z.e) { x.translate(z.e[0], z.e[1]); x.scale(z.e[2], z.e[3]); x.fillRect(-9, -9, 18, 18); } else x.fillRect(r.left, r.top, r.width, r.height); x.restore(); });
+      if (bw && cs.borderTopStyle !== 'none') { x.strokeStyle = cs.borderTopColor; x.lineWidth = bw; if (lb) { x.setLineDash(cs.borderTopStyle === 'dashed' ? [4, 4] : []); round(r, cs, bw / 2); x.stroke(); x.setLineDash([]); } else { x.beginPath(); x.moveTo(r.left, r.top + bw / 2); x.lineTo(r.right, r.top + bw / 2); x.stroke(); } } }
+    if (cl) { x.save(); round(r, cs, 0); x.clip(); } for (const n of el.childNodes) { if (n.nodeType === 1) walk(n, o); else if (n.nodeType === 3) { x.globalAlpha = o; text(n, cs); } } if (cl) x.restore();
+  };
+  roots.forEach(q => q && walk(q, 1)); return cv;
 }
-function sxFly(box, G, done) {
-  box.style.visibility = ''; let mx = 0;
-  [...box.children].forEach(d => {
-    const dx = d._c[0] - G.cx, dy = d._c[1] - G.cy, L = Math.hypot(dx, dy) || 1, f = 1 - Math.min(1, L / G.max), v = 170 + f * 420, dur = rnd(720, 1150), del = L / G.max * 130; mx = Math.max(mx, dur + del);
-    const ux = dx / L * v + rnd(-50, 50), uy = dy / L * v + rnd(-50, 50), z = rnd(120, 620) * (.4 + f), ax = rnd(-1, 1).toFixed(2) + ',' + rnd(-1, 1).toFixed(2) + ',' + rnd(-.5, .5).toFixed(2);
-    d.animate([{ transform: 'none', opacity: 1, easing: 'cubic-bezier(.1,.7,.4,1)' }, { transform: 'translate3d(' + ux * .72 + 'px,' + uy * .72 + 'px,' + z * .8 + 'px) rotate3d(' + ax + ',' + rnd(40, 110) + 'deg)', opacity: 1, offset: .5, easing: 'ease-in' }, { transform: 'translate3d(' + ux + 'px,' + (uy + rnd(260, 520)) + 'px,' + z + 'px) rotate3d(' + ax + ',' + rnd(130, 260) + 'deg)', opacity: 0 }], { duration: dur, delay: del, fill: 'both' });
-  });
-  setTimeout(() => { box.remove(); if (done) done(); }, mx + 60);
-}
-function sxFlash(ms, a) { const f = document.createElement('div'); f.className = 'sxflash'; document.body.appendChild(f); const an = f.animate([{ opacity: a || .85 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'both' }); an.onfinish = () => f.remove(); setTimeout(() => f.remove(), ms + 200); }
-function sxShake(el, amp, ms) { if (!el || fxReduce()) return; const k = [{ transform: 'none' }]; for (let i = 0; i < 12; i++) { const f = amp * (1 - i / 12); k.push({ transform: 'translate3d(' + rnd(-f, f).toFixed(1) + 'px,' + rnd(-f, f).toFixed(1) + 'px,0) rotate(' + rnd(-f / 14, f / 14).toFixed(2) + 'deg)' }); } k.push({ transform: 'none' }); el.animate(k, { duration: ms }); }
+function sxShake(el, amp, ms) { if (!el || fxReduce()) return; const k = [{ transform: 'none' }]; for (let i = 0; i < 10; i++) { const f = amp * (1 - i / 10); k.push({ transform: 'translate3d(' + rnd(-f, f).toFixed(1) + 'px,' + rnd(-f, f).toFixed(1) + 'px,0)' }); } k.push({ transform: 'none' }); el.animate(k, { duration: ms }); }
 
 /* ---------- il gesto: dal fondo del calendario, in su ---------- */
 const SXP = { t: null, p: 0, raf: 0 };
 const sxFree = () => ui.tab === 'calendario' && !SX.on && !SX.busy && !document.querySelector('#sheet-root .scrim,#drawer-root .dscrim,.stscreen,.tscreen,.rscreen,.intro,.cele');
-function sxCalScene() {
-  const s = document.createElement('div'), sc = document.getElementById('scroller'), c = sc.cloneNode(true), v = c.querySelector('#view'); c.style.transform = ''; c.style.overflow = 'hidden'; v.style.transform = 'translateY(' + -sc.scrollTop + 'px)'; v.removeAttribute('aria-live');
-  s.appendChild(c); ['tabs', 'ringfab'].forEach(i => s.appendChild(document.getElementById(i).cloneNode(true))); s.querySelectorAll('[id]').forEach(x => { if (x.id !== 'view' && x.id !== 'scroller' && x.id !== 'tabs' && x.id !== 'ringfab') x.removeAttribute('id'); }); return s;
-}
 function sxPullUI() {
-  const W = innerWidth, H = innerHeight, el = document.createElement('div'); el.className = 'sxpull'; el.setAttribute('aria-hidden', 'true'); const S = FX.canvas(document.body.appendChild(el)), y = H - 172;
-  el.insertAdjacentHTML('beforeend', '<div class="sxload" style="top:' + (y - 8) + 'px"><i style="transform:scaleX(0)"></i></div>'); return { el, S, G: sxCrack(W, H, W / 2, y), bar: el.querySelector('.sxload'), fill: el.querySelector('i') };
+  const y = innerHeight - 172, el = document.createElement('div'); el.className = 'sxpull'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<div class="sxglow" style="top:' + (y - 260) + 'px"></div><div class="sxload" style="top:' + (y - 8) + 'px"><i></i></div>'; document.body.appendChild(el);
+  const U = { el, G: sxCrack(innerWidth, innerHeight, innerWidth / 2, y), bar: el.querySelector('.sxload'), fill: el.querySelector('i'), glow: el.querySelector('.sxglow'), calm: sxCalm() };
+  if (!U.calm) { GX.clear(); GX.photo(sxSnap([document.getElementById('scroller'), document.getElementById('tabs'), document.getElementById('ringfab')])); GX.cracks(U.G); GX.shards(U.G); GX.show(27); } return U;
 }
 function sxPaint() {
-  SXP.raf = 0; const U = SXP.ui, p = SXP.p; if (!U) return; const { ctx, w, h } = U.S, G = U.G, sc = document.getElementById('scroller');
-  U.fill.style.transform = 'scaleX(' + p.toFixed(3) + ')'; U.bar.style.opacity = Math.min(1, p * 9);
-  const j = fxReduce() ? 0 : Math.pow(p, 2.2) * 7, jx = rnd(-j, j), jy = rnd(-j, j); U.bar.style.transform = 'translate(' + -jx + 'px,' + jy + 'px) scale(' + (1 + p * .12) + ')';
-  sc.style.transform = 'translate3d(' + jx.toFixed(1) + 'px,' + (-p * 34 + jy).toFixed(1) + 'px,0)';
-  ctx.clearRect(0, 0, w, h); const q = Math.max(0, (p - .18) / .82); if (q <= 0) return;
-  const R = Math.pow(q, 1.35) * G.max, gl = ctx.createRadialGradient(G.cx, G.cy, 0, G.cx, G.cy, 60 + q * 260); gl.addColorStop(0, 'rgba(255,214,120,' + (q * .5).toFixed(2) + ')'); gl.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, w, h);
-  ctx.beginPath(); G.seg.forEach(([a, b]) => { const da = Math.hypot(a[0] - G.cx, a[1] - G.cy), d2 = Math.hypot(b[0] - G.cx, b[1] - G.cy); if (da > R) return; const t = d2 > R && d2 > da ? (R - da) / (d2 - da) : 1; ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); });
-  ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,194,77,' + (.16 + q * .22) + ')'; ctx.lineWidth = 3 + q * 6; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.lineWidth = .8 + q * 1.1; ctx.stroke();
+  SXP.raf = 0; const U = SXP.ui, p = SXP.p; if (!U) return; const sc = document.getElementById('scroller'), q = Math.max(0, (p - .18) / .82), j = U.calm ? 0 : Math.pow(p, 2.2) * 7, jx = rnd(-j, j), jy = rnd(-j, j);
+  U.fill.style.transform = 'scaleX(' + p.toFixed(3) + ')'; U.bar.style.opacity = Math.min(1, p * 9); U.bar.style.transform = 'translate3d(' + -jx.toFixed(1) + 'px,' + jy.toFixed(1) + 'px,0) scale(' + (1 + p * .12).toFixed(3) + ')';
+  U.glow.style.opacity = (q * .8).toFixed(3); U.glow.style.transform = 'scale(' + (.3 + q * 1.1).toFixed(3) + ')'; sc.style.transform = 'translate3d(' + jx.toFixed(1) + 'px,' + (-p * 34 + jy).toFixed(1) + 'px,0)';
+  if (!U.calm && GX.ck) { GX.ck.p = q; GX.draw(); }
 }
 function sxPullEnd(fast) {
-  const U = SXP.ui; if (!U) return; const sc = document.getElementById('scroller'); SXP.ui = null; cancelAnimationFrame(SXP.raf); SXP.raf = 0; if (SXP.sh) { SXP.sh.remove(); SXP.sh = null; }
-  if (fast) { U.el.remove(); sc.style.transform = ''; return; }
+  const U = SXP.ui; if (!U) return; const sc = document.getElementById('scroller'); SXP.ui = null; cancelAnimationFrame(SXP.raf); SXP.raf = 0;
+  if (fast) { U.el.remove(); sc.style.transform = ''; GX.clear(); return; }
   sc.animate([{ transform: sc.style.transform || 'none' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.5,.4,1)' }); sc.style.transform = ''; U.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'both' }); setTimeout(() => U.el.remove(), 220);
+  if (!U.calm && GX.ck) { const p = GX.ck.p, t = GX.t; GX.tick = n => { if (!GX.ck) return; GX.ck.p = Math.max(0, p - (n - t) * 4); if (GX.ck.p <= 0) GX.clear(); }; GX.run(); } // le crepe si richiudono
 }
 function sxBreak() {
-  const U = SXP.ui, G = U.G; let sh = SXP.sh; SXP.sh = null; SXP.done = true; SX.busy = true; SXP.ui = null; cancelAnimationFrame(SXP.raf); SXP.raf = 0; document.getElementById('scroller').style.transform = '';
-  if (fxReduce()) { if (sh) sh.remove(); U.el.remove(); sxOpen(); SX.busy = false; return; }
-  sh = sh || sxShards(G, sxCalScene()); U.el.remove(); sxOpen(); sxFlash(420, .9); sxGlass(); sxBuzz([30, 20, 60]);
-  const s = document.querySelector('.sx'); s.animate([{ transform: 'translateY(46%) scale(.8)', filter: 'brightness(2.4)' }, { transform: 'none', filter: 'none' }], { duration: 900, easing: 'cubic-bezier(.12,.9,.2,1)' });
-  const el = document.createElement('div'); el.className = 'sxpull'; el.style.zIndex = 30; document.body.appendChild(el); const C = FX.canvas(el), ps = [];
-  for (let i = 0; i < 170; i++) { const a = rnd(0, 6.283), v = rnd(80, 900); ps.push({ x: G.cx, y: G.cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, g: 520, drag: .965, life: rnd(.5, 1.5), size: rnd(1, 3.4), color: ['#FFFFFF', '#FFC24D', '#CFF26B', '#93A4FF'][i % 4], tw: i % 3 === 0, star: i % 17 === 0 }); }
-  let last = performance.now(); const st = n => { const dt = Math.min(.05, Math.max(0, (n - last) / 1000)); last = n; C.ctx.clearRect(0, 0, C.w, C.h); FX.step(ps, C.ctx, dt); if (ps.length) requestAnimationFrame(st); else el.remove(); }; requestAnimationFrame(st);
-  sxFly(sh, G, () => { SX.busy = false; });
+  const U = SXP.ui, G = U.G; SXP.done = true; SX.busy = true; SXP.ui = null; cancelAnimationFrame(SXP.raf); SXP.raf = 0; document.getElementById('scroller').style.transform = '';
+  if (U.calm) { U.el.remove(); sxOpen(); SX.busy = false; return; }
+  GX.ck.p = 1; GX.fly(); GX.flash(.92, .5); for (let i = 0; i < 260; i++) { const a = rnd(0, 6.283), v = rnd(80, 1000); GX.add(i % 13 ? 0 : 1, G.cx, G.cy, Math.cos(a) * v, Math.sin(a) * v - 120, { g: 520, k: 2.1, l: rnd(.5, 1.6), s: rnd(1, 3.6), c: ['#FFFFFF', '#FFC24D', '#CFF26B', '#93A4FF'][i % 4], tw: i % 3 === 0 }); }
+  GX.add(4, G.cx, G.cy, 1300, 0, { l: .75, c: '#FFFFFF' }); GX.add(4, G.cx, G.cy, 800, 0, { l: .75, c: '#FFC24D' }); GX.frozen = true; GX.show(30); GX.run(); sxGlass(); sxBuzz([30, 20, 60]);
+  sxAfter(() => { U.el.remove(); if (GX.ck) GX.ck = null; sxOpen(); }, () => { const s = sxEl('.sx'); if (s) s.animate([{ transform: 'translate3d(0,46%,0) scale(.8)' }, { transform: 'none' }], { duration: 850, easing: 'cubic-bezier(.12,.9,.2,1)' }); });
+  setTimeout(() => { SX.busy = false; }, 1000);
 }
 (() => {
   const sc = document.getElementById('scroller'), room = () => sc.scrollHeight - sc.clientHeight - sc.scrollTop;
@@ -3767,14 +3850,13 @@ function sxBreak() {
     if (!T.go) return; e.preventDefault();
     sc.scrollTop = T.top + Math.min(T.room, Math.max(-T.top, dy)); // il pezzetto di pagina che manca lo scorro io, poi comincia la barra
     const full = Math.min(330, innerHeight * .4), p = Math.max(0, Math.min(1, (dy - T.room - 26) / full)); SXP.p = p;
-    if (p > 0 && !SXP.ui) SXP.ui = sxPullUI(); if (!SXP.ui) return;
-    if (p > .45 && !SXP.sh && !fxReduce()) SXP.sh = sxShards(SXP.ui.G, sxCalScene());
+    if ((p > 0 || T.room < 2) && !SXP.ui) SXP.ui = sxPullUI(); if (!SXP.ui) return; // la foto si scatta al primo movimento, quando ancora non si muove nulla
     if (p >= 1) { sxBreak(); return; } if (!SXP.raf) SXP.raf = requestAnimationFrame(sxPaint);
   }, { passive: false });
   const end = () => { if (!SXP.t) return; SXP.t = null; if (ui.tab === 'calendario') sxAudio(); if (!SXP.done) sxPullEnd(); else sxBuzz(25); };
   sc.addEventListener('touchend', end, { passive: true }); sc.addEventListener('touchcancel', () => { SXP.t = null; sxPullEnd(); }, { passive: true });
   // un tocco sblocca l'audio solo nel calendario o qui dentro; altrove resta spento
-  document.addEventListener('click', () => { if (SX.on || ui.tab === 'calendario') sxAudio(); else if (SX.ac && SX.ac.state === 'running') SX.ac.suspend().catch(() => {}); });
+  document.addEventListener('click', () => { if (SX.on || ui.tab === 'calendario') { sxAudio(); if (!GX.gl && !GX.bad && !fxReduce()) setTimeout(() => { if (ui.tab === 'calendario') GX.ready(); }, 450); } else if (SX.ac && SX.ac.state === 'running') SX.ac.suspend().catch(() => {}); });
 })();
 
 /* ---------- apertura e chiusura ---------- */
@@ -3783,8 +3865,8 @@ function sxOpen() {
   if (!SX.set) { const q = sxDue(t) || SXD.Q.find(x => x.due > t) || SXD.Q[SXD.Q.length - 1]; SX.set = q.n; }
   const r = document.getElementById('sx-root'); r.innerHTML = '<div class="sx" role="dialog" aria-modal="true" aria-label="Fisiologia"><div class="sxsw"><div class="sxsky"></div></div><div class="sxtop"></div><div class="sxseg" role="tablist"><i></i><button role="tab" data-sx="pane" data-v="0">Da fare</button><button role="tab" data-sx="pane" data-v="1">Ripasso</button></div><div class="sxtrack"><div class="sxpane" data-p="0"><div class="sxin"></div></div><div class="sxpane" data-p="1"><div class="sxin"></div></div></div></div>';
   const el = r.firstChild, tr = el.querySelector('.sxtrack'), seg = el.querySelector('.sxseg'); ['scroller', 'tabs', 'ringfab'].forEach(i => { document.getElementById(i).inert = true; });
-  sxTop(); sxDo(); sxRe(); tr.scrollLeft = SX.pane * tr.clientWidth;
-  const at = () => { const f = tr.clientWidth ? tr.scrollLeft / tr.clientWidth : 0; seg.style.setProperty('--at', f.toFixed(3)); SX.pane = f > .5 ? 1 : 0; seg.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === SX.pane); b.setAttribute('aria-selected', i === SX.pane); }); };
+  SX.rdy = false; sxTop(); sxDo(); if (SX.pane) sxRe(); else setTimeout(() => { if (SX.on && !SX.rdy && el.isConnected) sxRe(); }, 1500); tr.scrollLeft = SX.pane * tr.clientWidth; // il lato nascosto si prepara dopo, a schermo fermo
+  const at = () => { if (!SX.rdy && tr.scrollLeft > 1) sxRe(); const f = tr.clientWidth ? tr.scrollLeft / tr.clientWidth : 0; seg.style.setProperty('--at', f.toFixed(3)); SX.pane = f > .5 ? 1 : 0; seg.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === SX.pane); b.setAttribute('aria-selected', i === SX.pane); }); };
   tr.addEventListener('scroll', at, { passive: true }); at(); el.addEventListener('click', sxClick);
   // trascinando in giù dalla cima si torna al calendario
   let s = null; tr.addEventListener('touchstart', e => { const p = e.target.closest('.sxpane'); s = e.touches.length === 1 && p && p.scrollTop <= 0 && !e.target.closest('.sxhold') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
@@ -3793,7 +3875,7 @@ function sxOpen() {
 }
 function sxClose(now) {
   if (!SX.on) return; SX.on = false; sxChg(false); const r = document.getElementById('sx-root'), el = r.firstChild; ['scroller', 'tabs', 'ringfab'].forEach(i => { document.getElementById(i).inert = false; });
-  const fin = () => { if (!SX.on) r.innerHTML = ''; }; if (now || fxReduce()) { document.querySelectorAll('.sxb,.sxsh,.sxpull,.sxflash').forEach(x => x.remove()); SX.busy = false; fin(); return; }
+  const fin = () => { if (!SX.on) r.innerHTML = ''; }; if (now || fxReduce()) { document.querySelectorAll('.sxb,.sxpull').forEach(x => x.remove()); GX.clear(); SX.busy = false; fin(); return; }
   el.classList.add('bye'); setTimeout(fin, 350);
 }
 /* se esci dall'app o blocchi il telefono, al ritorno trovi il calendario */
@@ -3852,6 +3934,7 @@ function sxCard(q, i, wh) {
     '<div class="sxans"><button class="a-n' + (a === 2 ? ' on' : '') + '" data-sx="ans" data-n="' + q.n + '" data-i="' + i + '" data-v="2" aria-pressed="' + (a === 2) + '">Non regge</button><button class="a-y' + (a === 1 ? ' on' : '') + '" data-sx="ans" data-n="' + q.n + '" data-i="' + i + '" data-v="1" aria-pressed="' + (a === 1) + '">Regge</button></div></article>';
 }
 function sxRe() {
+  SX.rdy = true;
   const q = SXD.Q.find(x => x.n === SX.set), t = today(), weak = []; SXD.Q.forEach(x => x.q.forEach((_, i) => { if (sxAns(x, i) === 2) weak.push([x, i]); }));
   let h = '<div class="sxmode"><button class="' + (SX.mode === 'set' ? 'on' : '') + '" data-sx="mode" data-v="set" aria-pressed="' + (SX.mode === 'set') + '">Giorno per giorno</button><button class="' + (SX.mode === 'weak' ? 'on' : '') + '" data-sx="mode" data-v="weak" aria-pressed="' + (SX.mode === 'weak') + '">Non reggono' + (weak.length ? ' (' + weak.length + ')' : '') + '</button></div>';
   if (SX.mode === 'weak') { h += weak.length ? '<div class="sxtopic">Torna su questi punti. Quando una domanda regge, segnala ed esce da qui.</div>' + weak.map(([x, i]) => sxCard(x, i, true)).join('') : '<div class="sxempty">Nessuna domanda da riprendere. Quelle che segni «Non regge» finiscono qui.</div>'; sxPut(1, h); return; }
@@ -3859,7 +3942,7 @@ function sxRe() {
   h += '<div class="sxh"><h2>Giorno ' + q.n + '</h2><span>ripasso ' + (elid(q.k) ? 'dell\'' : 'del ') + shortDate(q.k) + '</span></div><div class="sxtopic"><b style="color:var(--q)">' + (q.due === t ? 'Da fare oggi' : 'Da fare ' + longDate(q.due)) + ', prima di ripetere.</b> Hai ripassato: ' + esc(q.r) + '</div>' + q.q.map((_, i) => sxCard(q, i)).join('');
   sxPut(1, h);
 }
-function sxGo(i) { const tr = sxEl('.sxtrack'); tr.scrollTo({ left: i * tr.clientWidth, behavior: fxReduce() ? 'auto' : 'smooth' }); }
+function sxGo(i) { if (i && !SX.rdy) sxRe(); const tr = sxEl('.sxtrack'); tr.scrollTo({ left: i * tr.clientWidth, behavior: fxReduce() ? 'auto' : 'smooth' }); }
 function sxClick(e) {
   const b = e.target.closest('[data-sx]'), hb = e.target.closest('.sxhold');
   if (hb) { if (e.detail === 0) sxDone(hb.dataset.w, hb.dataset.k, hb); return; } // tastiera e VoiceOver: basta attivarlo
@@ -3877,16 +3960,21 @@ function sxClick(e) {
 function sxAnswer(n, i, v, b) {
   const S = sxDB(), q = SXD.Q.find(x => x.n === n), id = n + '.' + i, r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, was = sxFull(q.due);
   if (S.Q[id] === v) { delete S.Q[id]; save(); sxRe(); sxDo(); return; }
-  S.Q[id] = v; const all = sxCnt(q) === 5 && !S.C[n]; if (all) S.C[n] = today(); save(); sxRe(); sxDo(); sxBuzz(18);
+  S.Q[id] = v; const all = sxCnt(q) === 5 && !S.C[n]; if (all) S.C[n] = today(); save(); sxMark(b, v, sxCnt(q) === 5); sxBuzz(18); clearTimeout(SX.lt); SX.lt = setTimeout(() => { if (SX.on) sxDo(); }, all ? 60 : 900);
   if (v === 1) { SX.combo++; const s = [0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, SX.combo - 1)]; sxTone(523 * Math.pow(2, s / 12), 0, .5, .3, 'triangle'); sxTone(1046 * Math.pow(2, s / 12), .07, .5, .14, 'sine'); sxSpark(x, y, SX_COL.Q, SX.combo); }
   else { SX.combo = 0; sxTone(220, 0, .3, .25, 'sine', 160); }
   if (all) { const y5 = sxYes(q), B = [y5 ? { n: y5, u: 'su 5 reggono', s: y5 === 5 ? 'Giorno ' + n + ' pieno' : 'Le altre ti aspettano in «Non reggono»' } : { t: 'Cinque su cinque', u: 'risposte', s: 'Ora sai che cosa riprendere' }]; if (!was && sxFull(q.due)) B.push(sxDayBeat()); setTimeout(() => { if (SX.on) sxBoom({ x, y, c: SX_COL.Q, beats: B }); }, 420); }
 }
+/* segna la risposta sulla scheda senza ridisegnare tutto il lato */
+function sxMark(b, v, full) {
+  if (SX.mode === 'weak' || full) { sxRe(); return; } const c = b.closest('.sxq'); c.classList.remove('y', 'n'); c.classList.add(['', 'y', 'n'][v]); c.querySelectorAll('.sxans button').forEach(x => { const on = +x.dataset.v === v; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+  const w = SXD.Q.reduce((a, x) => a + x.q.filter((_, i) => sxAns(x, i) === 2).length, 0); sxEl('[data-sx=mode][data-v=weak]').textContent = 'Non reggono' + (w ? ' (' + w + ')' : '');
+}
 /* schizzo di luce dal pulsante: cresce con le risposte di fila */
 function sxSpark(x, y, col, n) {
-  if (fxReduce()) return; const el = document.createElement('div'); el.className = 'sxpull'; el.style.zIndex = 72; document.body.appendChild(el); const C = FX.canvas(el), ps = [], m = 50 + Math.min(8, n) * 26;
-  for (let i = 0; i < m; i++) { const a = rnd(0, 6.283), v = rnd(60, 300 + n * 45); ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, g: 420, drag: .96, life: rnd(.4, 1.05), size: rnd(1.2, 3.2), color: i % 3 ? col : '#FFFFFF', tw: i % 2 === 0, star: i % 12 === 0 }); }
-  let last = performance.now(), R = 0; const st = t => { const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; R += dt; C.ctx.clearRect(0, 0, C.w, C.h); if (R < .45) { C.ctx.strokeStyle = col; C.ctx.globalAlpha = 1 - R / .45; C.ctx.lineWidth = 7 * (1 - R / .45); C.ctx.beginPath(); C.ctx.arc(x, y, 20 + R * 420, 0, 6.283); C.ctx.stroke(); C.ctx.globalAlpha = 1; } FX.step(ps, C.ctx, dt); if (ps.length) requestAnimationFrame(st); else el.remove(); }; requestAnimationFrame(st);
+  if (sxCalm() || document.querySelector('.sxb')) return; const m = 70 + Math.min(8, n) * 34; GX.show(72);
+  for (let i = 0; i < m; i++) { const a = rnd(0, 6.283), v = rnd(60, 320 + n * 45); GX.add(i % 11 ? 0 : 1, x, y, Math.cos(a) * v, Math.sin(a) * v - 90, { g: 420, k: 2.4, l: rnd(.4, 1.1), s: rnd(1.2, 3.4), c: i % 3 ? col : '#FFFFFF', tw: i % 2 === 0 }); }
+  GX.add(4, x, y, 420, 0, { l: .5, c: col }); GX.run();
 }
 
 /* ---------- tocco: la carica, poi lo scoppio (se stai solo scorrendo si annulla) ---------- */
@@ -3897,35 +3985,24 @@ function sxHoldBind(root) {
   root.addEventListener('pointercancel', () => sxChg(false)); root.addEventListener('contextmenu', e => { if (e.target.closest('.sxhold')) e.preventDefault(); });
 }
 function sxCharge(b, e) {
-  const r = b.getBoundingClientRect(), H = sxH = { b, sx: e.clientX, sy: e.clientY, x: r.left + r.width / 2, y: r.top + r.height / 2, t0: performance.now(), raf: 0 }, red = fxReduce(), T = 620;
-  if (!red) { H.el = document.createElement('div'); H.el.className = 'sxpull'; H.el.style.zIndex = 72; document.body.appendChild(H.el); H.C = FX.canvas(H.el); H.ps = []; }
-  H.snd = sxTone(90, .06, .7, .22, 'sawtooth', 900);
-  let last = H.t0; const col = SX_COL[b.dataset.w];
-  const st = t => {
-    if (sxH !== H) return; const p = Math.min(1, Math.max(0, t - H.t0) / T), dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; b.style.setProperty('--p', (p * p * (3 - 2 * p)).toFixed(3)); b.classList.toggle('hot', p > .02);
-    if (H.C) { const c = H.C.ctx; c.clearRect(0, 0, H.C.w, H.C.h); for (let i = 0; i < 3 + p * 12; i++) { const a = rnd(0, 6.283), d = rnd(160, 420), l = rnd(.28, .5); H.ps.push({ x: H.x + Math.cos(a) * d, y: H.y + Math.sin(a) * d, vx: -Math.cos(a) * d / l, vy: -Math.sin(a) * d / l, drag: 1, life: l, size: rnd(1, 2.8), color: i % 3 ? col : '#FFFFFF' }); } FX.step(H.ps, c, dt);
-      const j = p * p * 7; b.closest('.sxpane').style.transform = 'translate(' + rnd(-j, j).toFixed(1) + 'px,' + rnd(-j, j).toFixed(1) + 'px)';
-      if (p > .2 && !H.sh) { H.G = sxCrack(innerWidth, innerHeight, H.x, H.y); H.sh = sxShards(H.G, sxScene()); } }
-    if (p >= 1) { const { G, sh } = H; H.sh = null; H.ok = true; sxChg(false); sxDone(b.dataset.w, b.dataset.k, b, G, sh); return; }
-    H.raf = requestAnimationFrame(st);
-  }; H.raf = requestAnimationFrame(st);
+  const r = b.getBoundingClientRect(), H = sxH = { b, sx: e.clientX, sy: e.clientY, x: r.left + r.width / 2, y: r.top + r.height / 2, calm: sxCalm() }, T = .62, col = SX_COL[b.dataset.w];
+  if (!H.calm) { // qui si prepara tutto: foto, schegge e luce che converge. Poi, fino allo scoppio, la pagina non fa più nulla
+    GX.clear(); H.G = sxCrack(innerWidth, innerHeight, H.x, H.y); GX.photo(sxSnap([sxEl('.sx')])); GX.shards(H.G);
+    for (let i = 0; i < 300; i++) { const a = rnd(0, 6.283), d = rnd(170, 460), l = rnd(.26, .5), q = Math.sqrt(Math.random()) * (T - l * .6); GX.add(0, H.x + Math.cos(a) * d, H.y + Math.sin(a) * d, -Math.cos(a) * d / l, -Math.sin(a) * d / l, { dl: Math.max(0, q - .05), l, s: rnd(1.2, 3.2), c: i % 3 ? col : '#FFFFFF' }); }
+    GX.show(72); GX.run(); const k = []; for (let i = 0; i <= 16; i++) { const f = i / 16, j = f * f * 6; k.push({ transform: 'translate3d(' + rnd(-j, j).toFixed(1) + 'px,' + rnd(-j, j).toFixed(1) + 'px,0)' }); } H.an = b.closest('.sxpane').animate(k, { duration: T * 1000 });
+  }
+  H.snd = sxTone(90, .06, .7, .22, 'sawtooth', 900); b.classList.add('hot');
+  H.tm = setTimeout(() => { if (sxH !== H) return; H.ok = true; sxChg(); sxDone(b.dataset.w, b.dataset.k, b, H.G); }, T * 1000);
 }
 function sxChg() {
-  const H = sxH; if (!H) return; sxH = null; cancelAnimationFrame(H.raf); if (H.el) H.el.remove(); if (H.sh) H.sh.remove(); H.b.style.setProperty('--p', 0); H.b.classList.remove('hot'); const p = H.b.closest('.sxpane'); if (p) p.style.transform = '';
-  if (H.snd && !H.ok) try { H.snd.g.gain.cancelScheduledValues(0); H.snd.g.gain.setTargetAtTime(0, SX.ac.currentTime, .03); } catch (e) {}
-}
-/* copia della schermata, da rompere */
-function sxScene() {
-  const o = sxEl('.sx'), s = o.cloneNode(true), a = o.querySelectorAll('.sxpane'), c = s.querySelectorAll('.sxpane'), i = SX.pane; c[1 - i].remove(); c[i].style.cssText = 'overflow:hidden;transform:none'; const q = c[i].firstChild; q.style.transform = 'translateY(' + -a[i].scrollTop + 'px)';
-  const d = a[i].querySelector('.sxdays'), n = q.querySelector('.sxdays'); if (d && n) { n.style.overflow = 'hidden'; [...n.children].forEach(x => { x.style.transform = 'translateX(' + -d.scrollLeft + 'px)'; }); }
-  if (sxH) q.querySelectorAll('.sxhold').forEach(x => { if (x.dataset.w === sxH.b.dataset.w && x.dataset.i === sxH.b.dataset.i) x.style.setProperty('--p', 1); });
-  const w = document.createElement('div'); s.style.position = 'absolute'; w.appendChild(s); return w;
+  const H = sxH; if (!H) return; sxH = null; clearTimeout(H.tm); H.b.classList.remove('hot'); if (H.an) H.an.cancel(); if (H.ok) return; if (!H.calm) GX.clear();
+  if (H.snd) try { H.snd.g.gain.cancelScheduledValues(0); H.snd.g.gain.setTargetAtTime(0, SX.ac.currentTime, .03); } catch (e) {}
 }
 
 /* ---------- finito: quello che si vede ---------- */
 const sxDayBeat = () => { const n = sxStreak(); return { t: 'Giornata piena', u: n > 1 ? n + ' di fila' : 'tutto fatto', c: SX_COL.D }; };
-function sxDone(w, k, b, G, sh) {
-  const S = sxDB(), d = sxDay(k), L = w === 'L', i = +b.dataset.i, id = sxId(w, k, i); if (S.P[id]) { if (sh) sh.remove(); return; }
+function sxDone(w, k, b, G) {
+  const S = sxDB(), d = sxDay(k), L = w === 'L', i = +b.dataset.i, id = sxId(w, k, i); if (S.P[id]) { GX.clear(); return; }
   const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, names = sxBlocks(w), was = names.map(o => sxBlk(w, o.b)), from = sxSum(w), m0 = sxPtN(d, w), day = L ? d.lp : d.rp, ps = sxParts(d, w), pt = ps[i], c = SX_COL[w], B = [];
   S.P[id] = Date.now(); const all = ps.every((_, j) => S.P[sxId(w, k, j)]); if (all) S[w][k] = Date.now(); save();
   if (!pt.n) B.push({ t: 'Si parte', u: 'lettura di oggi già fatta', s: 'Rene fino a pagina 99' });
@@ -3935,48 +4012,50 @@ function sxDone(w, k, b, G, sh) {
   }
   names.forEach((o, j) => { if (was[j] < o.n && sxBlk(w, o.b) === o.n) B.push({ t: o.b.split(' · ')[0], u: L ? 'letto fino in fondo' : 'ripassato tutto', s: (o.b.split(' · ')[1] || '').replace(' (stima)', ''), c: L ? '#FF8A4D' : '#B18CFF' }); });
   if (all && sxFull(k)) B.push(sxDayBeat());
-  sxBuzz([40, 30, 80, 30, 120]); sxBoom({ x, y, c, beats: B, G, sh }); sxDo();
+  sxBuzz([40, 30, 80, 30, 120]); sxBoom({ x, y, c, beats: B, G, then: sxDo });
 }
 const SX_SC = ['nova', 'fuochi', 'coriandoli', 'warp'];
+/* le quattro scene: ogni battuta (2,5 s) lancia in anticipo tutto quello che volerà, ognuno col suo istante di nascita */
+const SX_FX = {
+  put(X, m) {
+    const { W, H, col } = X, A = (...a) => GX.add(...a), n = v => Math.round(v * m);
+    const ring = (x, y, v, c, dl) => A(4, x, y, v, 0, { l: .75, c, dl });
+    const burst = (x, y, q, v, big, dl) => { for (let i = 0; i < n(q); i++) { const a = rnd(0, 6.283), s = v * Math.pow(Math.random(), .6); A(i % 13 ? 0 : 1, x, y, Math.cos(a) * s, Math.sin(a) * s, { g: 90, k: 2.64, l: rnd(.7, 1.9), s: rnd(1.3, big || 3.6), c: col(Math.random() < .5 ? 0 : i), tw: i % 2 === 0, dl }); } };
+    const conf = (x, y, q, a0, sp, v, dl) => { for (let i = 0; i < n(q); i++) { const a = a0 + rnd(-sp, sp), s = v * rnd(.45, 1); A(2, x, y, Math.cos(a) * s, Math.sin(a) * s, { g: 400, k: 1.7, l: rnd(2.2, 3.8), s: rnd(6, 12), c: col(i), dl }); } };
+    return { W, H, col, A, n, ring, burst, conf };
+  },
+  blast(E, x, y, p) { E.ring(x, y, 1500, '#FFFFFF'); E.ring(x, y, 1000, E.col(0)); E.ring(x, y, 620, '#FFD86B'); E.burst(x, y, 420 * p, 1050, 5.4); E.conf(x, y, 90 * p, -Math.PI / 2, 3.14, 1100); for (let i = 0; i < 16; i++) E.A(0, x, y, rnd(-60, 60), rnd(-60, 60), { k: 6, l: rnd(.25, .5), s: rnd(14, 28), c: '#FFFFFF' }); },
+  nova(E, cx, cy) { const { W, H } = E; for (let i = 0; i < E.n(820); i++) { const t = i / E.n(820) * 2.3, a = t * 3.4 + (i % 6) * Math.PI / 3, v = rnd(420, 640); E.A(0, cx, cy, Math.cos(a) * v, Math.sin(a) * v, { k: .9, l: rnd(.8, 1.2), s: rnd(1.6, 3.8), c: E.col(i % 6), dl: t }); } for (let i = 0; i < 4; i++) { const x = rnd(W * .12, W * .88), y = rnd(H * .1, H * .85), t = .4 + i * .5; E.ring(x, y, 420, E.col(i + 1), t); E.burst(x, y, 80, 440, 3.6, t); sxNoise(t, .25, .12, 'lowpass', 1400); } },
+  fuochi(E) { const { W, H } = E; for (let i = 0; i < 10; i++) { const x0 = rnd(W * .1, W * .9), vx = rnd(-50, 50), D = H + 10 - rnd(H * .1, H * .5), te = (-60 + Math.sqrt(3600 + 1800 * D)) / 900, v = 60 + 900 * te, t0 = .05 + i * .2, c = Math.floor(rnd(0, 6)), x = x0 + vx * te, y = H + 10 - D, rr = Math.random() < .4;
+    for (let k = 0; k < E.n(24); k++) { const t = k / E.n(24) * te; E.A(0, x0 + vx * t, H + 10 - v * t + 450 * t * t, rnd(-18, 18), rnd(20, 90), { l: rnd(.25, .5), s: rnd(1, 2.4), c: '#FFE3A8', tw: true, dl: t0 + t }); }
+    const N = E.n(96); for (let k = 0; k < N; k++) { const a = k / N * 6.283, s = rr ? 340 : rnd(60, 420); E.A(k % 12 ? 0 : 1, x, y, Math.cos(a) * s, Math.sin(a) * s, { g: 90, k: 2.76, l: rnd(.9, 1.7), s: rnd(1.5, 3.8), c: E.col(k % 4 ? c : c + 1), tw: k % 2 === 0, dl: t0 + te }); } E.ring(x, y, 380, E.col(c), t0 + te); if (i % 2 === 0) { sxTone(120, t0 + te, .35, .4, 'sine', 45); sxNoise(t0 + te, .4, .16, 'lowpass', 1800, 200); } } },
+  coriandoli(E) { const { W, H } = E; for (let i = 0; i < 4; i++) { const t = .1 + i * .55; E.conf(-10, H * .86, 60, -1.05, .32, H * 1.9, t); E.conf(W + 10, H * .86, 60, -2.09, .32, H * 1.9, t); E.burst(0, H * .86, 34, 520, 3.6, t); E.burst(W, H * .86, 34, 520, 3.6, t); sxNoise(t, .2, .25, 'bandpass', 700); } for (let i = 0; i < E.n(130); i++) E.A(i % 5 ? 0 : 1, rnd(0, W), -8, rnd(-15, 15), rnd(140, 330), { l: rnd(1.5, 3), s: rnd(1.4, 3), c: '#FFD86B', tw: true, dl: rnd(0, 2.2) }); },
+  warp(E, cx, cy) { for (let i = 0; i < E.n(330); i++) { const a = rnd(0, 6.283), s = rnd(120, 420); E.A(3, cx, cy, Math.cos(a) * s, Math.sin(a) * s, { l: Math.log(1 + 2.6 * E.H / s) / 3.2, e: rnd(6, 90), c: E.col(Math.random() < .5 ? 1 : i), dl: rnd(0, 2.2) }); } for (let i = 0; i < 3; i++) { const t = .5 + i * .7; E.ring(cx, cy, 760, E.col(i + 2), t); E.burst(cx, cy, 90, 720, 3.6, t); } }
+};
 function sxBoom(o) {
-  document.querySelectorAll('.sxb').forEach(e => e.remove()); const red = fxReduce(), el = document.createElement('div'); el.className = 'sxb'; el.setAttribute('role', 'status'); el.style.setProperty('--c', o.c);
-  el.innerHTML = '<div class="rays"></div><div class="sxbt"></div>'; document.body.appendChild(el); const box = el.querySelector('.sxbt'), BT = 2500, T = o.beats.length * BT + 1500, t0 = performance.now(); let dead = false;
-  const bye = () => { if (dead) return; dead = true; el.classList.add('out'); setTimeout(() => el.remove(), 520); }; el.addEventListener('click', () => { if (performance.now() - t0 > 700) bye(); });
+  document.querySelectorAll('.sxb').forEach(e => e.remove()); const calm = sxCalm(), el = document.createElement('div'); el.className = 'sxb' + (calm ? ' calm' : ''); el.setAttribute('role', 'status'); el.style.setProperty('--c', o.c); el.innerHTML = '<div class="sxbt"></div>';
+  const box = el.firstChild, BT = 2500, t0 = performance.now(), sx = sxEl('.sx'); let dead = false;
+  const bye = () => { if (dead) return; dead = true; if (sx) sx.classList.remove('under'); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('out'); if (!calm && GX.cv) { GX.cv.style.transition = 'opacity .45s'; GX.cv.style.opacity = 0; } setTimeout(() => { if (el.isConnected) { el.remove(); if (!calm) GX.clear(); } }, 480); })); };
+  el.addEventListener('click', () => { if (performance.now() - t0 > 700) bye(); });
   const show = i => {
     const b = o.beats[i]; el.style.setProperty('--c', b.c || o.c);
-    box.innerHTML = '<div class="n' + (b.n == null ? ' w' : '') + '">' + (b.n == null ? esc(b.t) : red ? b.n : 0) + '</div><div class="u">' + esc(b.u) + '</div>' + (b.s ? '<div class="s">' + esc(b.s) + '</div>' : '') + (b.g ? '<div class="g">' + sxBar(b.g[0], b.g[2], b.g[3], b.c || o.c, ' pagine') + '</div>' : '');
-    if (red) return; const [n, u, s, g] = ['.n', '.u', '.s', '.g'].map(q => box.querySelector(q)), E = 'cubic-bezier(.15,1.5,.35,1)';
-    n.animate([{ transform: 'scale(5) rotate(-9deg)', opacity: 0 }, { transform: 'scale(.86) rotate(2deg)', opacity: 1, offset: .55 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)' });
-    u.animate([{ transform: 'translateY(40px) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: 260, easing: E, fill: 'backwards' }); if (s) s.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 480, fill: 'backwards' });
-    if (g) { g.animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 620, fill: 'backwards' }); g.querySelector('u').animate([{ width: b.g[1] / b.g[3] * 100 + '%' }, { width: Math.max(1.5, b.g[2] / b.g[3] * 100) + '%' }], { duration: 1000, delay: 850, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); }
-    if (b.n != null) { const a = performance.now(), D = Math.min(700, 120 + b.n * 16); let lv = -1; const c = t => { if (!n.isConnected) return; const f = Math.min(1, Math.max(0, t - a) / D), v = Math.round(b.n * (1 - Math.pow(1 - f, 2.4))); if (v !== lv) { lv = v; n.textContent = v; } if (f < 1) requestAnimationFrame(c); }; requestAnimationFrame(c); }
+    box.innerHTML = '<div class="n' + (b.n == null ? ' w' : '') + '">' + (b.n == null ? esc(b.t) : calm ? b.n : 0) + '</div><div class="u">' + esc(b.u) + '</div>' + (b.s ? '<div class="s">' + esc(b.s) + '</div>' : '') + (b.g ? '<div class="g">' + sxBar(b.g[0], b.g[2], b.g[3], b.c || o.c, ' pagine') + '</div>' : '');
+    if (calm) return; const [n, u, s, g] = ['.n', '.u', '.s', '.g'].map(q => box.querySelector(q)), E = 'cubic-bezier(.15,1.5,.35,1)';
+    n.animate([{ transform: 'scale(3.4) rotate(-9deg)', opacity: 0 }, { transform: 'scale(.86) rotate(2deg)', opacity: 1, offset: .55 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: i ? 0 : 160, fill: 'backwards', easing: 'cubic-bezier(.3,0,.2,1)' });
+    u.animate([{ transform: 'translateY(40px) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: 380, easing: E, fill: 'backwards' }); if (s) s.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 560, fill: 'backwards' });
+    if (g) { g.animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 680, fill: 'backwards' }); const f = g.querySelector('u'), v = Math.max(.015, b.g[2] / b.g[3]); f.style.cssText = 'width:100%;transform-origin:0 50%;transform:scaleX(' + v + ')'; f.animate([{ transform: 'scaleX(' + b.g[1] / b.g[3] + ')' }, { transform: 'scaleX(' + v + ')' }], { duration: 900, delay: 850, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); }
+    if (b.n != null) { const K = Math.min(12, b.n); let j = 0; const c = () => { if (!n.isConnected) return; j++; n.textContent = Math.round(b.n * (1 - Math.pow(1 - j / K, 1.8))); if (j < K) setTimeout(c, 42); }; setTimeout(c, i ? 60 : 220); }
   };
-  if (red) { if (o.sh) o.sh.remove(); let i = 0; const nx = () => { if (dead) return; if (i < o.beats.length) { show(i++); setTimeout(nx, 1900); } else bye(); }; nx(); return; }
-  const C = FX.canvas(el), ctx = C.ctx, W = C.w, H = C.h, ps = [], cf = [], rg = [], rk = [], stars = [], cx = W / 2, cy = H * .46; C.cv.style.zIndex = 1;
-  let sc = SX_SC[Math.floor(rnd(0, 4))]; if (sc === sxDB().sc) sc = SX_SC[(SX_SC.indexOf(sc) + 1 + Math.floor(rnd(0, 3))) % 4]; sxDB().sc = sc; if (o.scene) sc = o.scene;
-  const col = i => { const a = [cur.c || o.c, '#FFFFFF', '#FFD86B', '#FF7EB6', '#7FE7FF', '#CFF26B']; return a[i % a.length]; }; let cur = o.beats[0], slow = 0;
-  const lim = () => ps.length < (slow > 6 ? 380 : 1000);
-  const burst = (x, y, n, v, big) => { for (let i = 0; i < n && lim(); i++) { const a = rnd(0, 6.283), s = v * Math.pow(Math.random(), .6); ps.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, drag: .957, g: 90, life: rnd(.7, 1.9), size: rnd(1.3, big || 3.6), color: col(Math.random() < .5 ? 0 : i), tw: i % 2 === 0, star: i % 13 === 0 }); } };
-  const conf = (x, y, n, a0, sp, v) => { for (let i = 0; i < n && cf.length < (slow > 6 ? 110 : 340); i++) { const a = a0 + rnd(-sp, sp), s = v * rnd(.45, 1); cf.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rnd(0, 6), vr: rnd(-9, 9), f: rnd(0, 6), vf: rnd(6, 16), w: rnd(6, 12), h: rnd(9, 17), c: col(i), t: 0, life: rnd(2.4, 4) }); } };
-  const ring = (x, y, v, c) => rg.push({ x, y, r: 10, v, t: 0, c });
-  const blast = (x, y, pw) => { ring(x, y, 1500, '#FFFFFF'); ring(x, y, 1000, cur.c || o.c); ring(x, y, 620, '#FFD86B'); burst(x, y, 260 * pw, 980, 5); conf(x, y, 60 * pw, -Math.PI / 2, 3.14, 1050); for (let i = 0; i < 16; i++) ps.push({ x, y, vx: rnd(-60, 60), vy: rnd(-60, 60), drag: .9, life: rnd(.25, .5), size: rnd(12, 26), color: '#FFFFFF' }); sxShake(box, 22 * pw, 620); sxBang(pw); };
-  const S = {
-    nova: (t, dt) => { for (let k = 0; k < 6 && lim(); k++) { const a = t * 3.4 + k * Math.PI / 3, v = rnd(420, 620); ps.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: .985, life: rnd(.8, 1.2), size: rnd(1.6, 3.8), color: col(k) }); } if (Math.random() < dt * 1.6) { const x = rnd(W * .12, W * .88), y = rnd(H * .1, H * .85); ring(x, y, 420, col(Math.floor(rnd(0, 6)))); burst(x, y, 70, 420); sxNoise(0, .25, .12, 'lowpass', 1400); } },
-    fuochi: (t, dt) => { if (Math.random() < dt * 5.2 && rk.length < 6) { const x = rnd(W * .1, W * .9); rk.push({ x, y: H + 10, vx: rnd(-50, 50), vy: -rnd(H * 1.05, H * 1.45), top: rnd(H * .1, H * .5), c: Math.floor(rnd(0, 6)) }); sxNoise(0, .35, .05, 'bandpass', 900, 3000); } for (let i = rk.length - 1; i >= 0; i--) { const r = rk[i]; r.vy += 420 * dt; r.x += r.vx * dt; r.y += r.vy * dt; for (let m = 0; m < 3; m++) ps.push({ x: r.x, y: r.y + rnd(0, 8), vx: rnd(-18, 18), vy: rnd(20, 90), life: rnd(.25, .5), size: rnd(1, 2.4), color: '#FFE3A8', tw: true }); if (r.y < r.top || r.vy > -60) { rk.splice(i, 1); const n = 86, rr = Math.random() < .4; for (let m = 0; m < n && lim(); m++) { const a = m / n * 6.283, v = rr ? 330 : rnd(60, 400); ps.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: .955, g: 90, life: rnd(.9, 1.7), size: rnd(1.5, 3.6), color: col(m % 4 ? r.c : r.c + 1), tw: m % 2 === 0, star: m % 12 === 0 }); } ring(r.x, r.y, 380, col(r.c)); sxTone(120, 0, .35, .4, 'sine', 45); sxNoise(0, .4, .16, 'lowpass', 1800, 200); } } },
-    coriandoli: (t, dt) => { S.a = (S.a || 0) - dt; if (S.a <= 0) { S.a = .55; conf(-10, H * .86, 46, -1.05, .32, H * 1.75); conf(W + 10, H * .86, 46, -2.09, .32, H * 1.75); burst(0, H * .86, 26, 500); burst(W, H * .86, 26, 500); sxNoise(0, .2, .25, 'bandpass', 700); } if (Math.random() < dt * 40 && lim()) ps.push({ x: rnd(0, W), y: -8, vx: rnd(-15, 15), vy: rnd(140, 330), drag: 1, life: rnd(1.5, 3), size: rnd(1.4, 3), color: '#FFD86B', tw: true, star: Math.random() < .2 }); },
-    warp: (t, dt) => { for (let i = 0; i < 9 && stars.length < 260; i++) stars.push({ a: rnd(0, 6.283), d: rnd(6, 90), v: rnd(120, 420), c: col(Math.random() < .5 ? 1 : i) }); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; for (let i = stars.length - 1; i >= 0; i--) { const s = stars[i], d0 = s.d; s.v *= 1 + 3.2 * dt; s.d += s.v * dt; if (d0 > H * .8) { stars.splice(i, 1); continue; } const l = Math.min(150, s.v * .07); ctx.strokeStyle = s.c; ctx.globalAlpha = Math.min(1, s.d / 130); ctx.lineWidth = .8 + s.d / 170; ctx.beginPath(); ctx.moveTo(cx + Math.cos(s.a) * s.d, cy + Math.sin(s.a) * s.d); ctx.lineTo(cx + Math.cos(s.a) * (s.d + l), cy + Math.sin(s.a) * (s.d + l)); ctx.stroke(); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; if (Math.random() < dt * 1.3) { ring(cx, cy, 760, col(Math.floor(rnd(0, 6)))); burst(cx, cy, 60, 700); } }
+  if (calm) { document.body.appendChild(el); if (o.then) o.then(); let i = 0; const nx = () => { if (dead) return; if (i < o.beats.length) { show(i++); setTimeout(nx, 1900); } else bye(); }; nx(); return; }
+  if (!o.G) GX.clear(); const W = innerWidth, H = innerHeight, cx = W / 2, cy = H * .46, S = sxDB(); let sc = SX_SC[Math.floor(rnd(0, 4))]; if (sc === S.sc) sc = SX_SC[(SX_SC.indexOf(sc) + 1 + Math.floor(rnd(0, 3))) % 4]; S.sc = sc; if (o.scene) sc = o.scene;
+  let bi = -1, at = 0; const beat = i => {
+    bi = i; at = GX.t; const c = o.beats[i].c || o.c, pal = [c, '#FFFFFF', '#FFD86B', '#FF7EB6', '#7FE7FF', '#CFF26B'], E = SX_FX.put({ W, H, col: j => pal[Math.floor(j) % 6] }, GX.q < 1 ? .5 : 1), x = i ? cx : o.x, y = i ? cy : o.y; GX.bg = { c: GX.rgb(c) };
+    SX_FX.blast(E, x, y, 1 + i * .2); if (!i) { E.ring(cx, cy, 1200, '#FFFFFF', .32); E.burst(cx, cy, 220, 860, 4.6, .32); } SX_FX[sc](E, cx, cy); GX.flash(i ? .5 : .95, i ? .34 : .5); sxBang(1 + i * .25); sxArp(.18, i > 0); show(i); sxShake(box, i ? 20 : 0, 520); if (i) sxBuzz([60, 30, 60]);
   };
-  let last = t0, bi = -1; sxFlash(460, .95); if (o.sh) { o.sh.style.zIndex = 77; sxFly(o.sh, o.G); }
-  const step = now => {
-    if (!el.isConnected) return; const t = Math.max(0, now - t0) / 1000, rd = Math.max(0, now - last) / 1000, dt = Math.min(.05, rd); last = now; if (rd > .03) slow++; else if (slow > 0) slow -= .25;
-    ctx.clearRect(0, 0, W, H); const ni = Math.min(o.beats.length - 1, Math.floor(t * 1000 / BT));
-    if (ni !== bi) { bi = ni; cur = o.beats[bi]; show(bi); blast(bi ? cx : o.x, bi ? cy : o.y, 1 + bi * .25); if (!bi) setTimeout(() => { if (!dead && el.isConnected) { ring(cx, cy, 1200, '#FFFFFF'); burst(cx, cy, 170, 820, 4.6); sxShake(box, 12, 400); } }, 300); else { sxFlash(340, .55); sxBuzz([60, 30, 60]); } sxArp(.18, bi > 0); }
-    if (!dead && t * 1000 < T - 900) S[sc](t, dt);
-    for (let i = rg.length - 1; i >= 0; i--) { const r = rg[i]; r.t += dt; r.r += r.v * dt; const f = 1 - r.t / .75; if (f <= 0) { rg.splice(i, 1); continue; } ctx.globalAlpha = f; ctx.strokeStyle = r.c; ctx.lineWidth = 16 * f * f + 1; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.283); ctx.stroke(); } ctx.globalAlpha = 1;
-    for (let i = cf.length - 1; i >= 0; i--) { const c = cf[i]; c.t += dt; if (c.t > c.life || c.y > H + 30) { cf.splice(i, 1); continue; } const k = Math.pow(.972, dt * 60); c.vx *= k; c.vy = c.vy * k + 620 * dt * (c.vy > 0 ? .45 : 1); c.x += (c.vx + Math.sin(c.t * 5 + c.f) * 34) * dt; c.y += c.vy * dt; c.r += c.vr * dt; c.f += c.vf * dt; const s = Math.cos(c.f); ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.r); ctx.scale(1, s); ctx.globalAlpha = Math.min(1, (c.life - c.t) * 2); ctx.fillStyle = c.c; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); if (s < 0) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); } ctx.restore(); }
-    FX.step(ps, ctx, dt); if (t * 1000 > T) bye(); requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+  GX.show(75); document.body.appendChild(el); beat(0); if (o.G) GX.fly(); GX.frozen = true;
+  GX.tick = t => { if (dead) return; const u = t - at; if (bi < o.beats.length - 1) { if (u > BT / 1000) beat(bi + 1); } else if (u > BT / 1000 + .9) bye(); }; GX.run();
+  const an = box.getAnimations ? box.getAnimations({ subtree: true }) : []; an.forEach(a => a.pause()); // il primo lampo resta fermo due fotogrammi mentre sotto si aggiorna la pagina
+  sxAfter(() => { if (o.then) o.then(); if (sx && el.isConnected && !dead) sx.classList.add('under'); }, () => an.forEach(a => a.play()));
 }
 
 /* ---------- disegno ---------- */
@@ -4034,7 +4113,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     if (!hadCtrl || reloaded) return; reloaded = true;
     try { save(); } catch (e) {}
     // non interrompo chi sta scrivendo o il timer aperto: ricarico appena si può
-    const go = () => { if (document.querySelector('.sheet, .stscreen, .tscreen, .intro, .undo, .sx, .sxpull') || SND.cur || stDB().state === 'run' || TM.state === 'run' || TM.state === 'pause') return setTimeout(go, 1500); location.reload(); };
+    const go = () => { if (document.querySelector('.sheet, .stscreen, .tscreen, .intro, .undo, .sx, .sxpull, .sxb') || SND.cur || stDB().state === 'run' || TM.state === 'run' || TM.state === 'pause') return setTimeout(go, 1500); location.reload(); };
     go();
   });
 }
