@@ -307,7 +307,9 @@ section.tap{cursor:pointer}
 .sxback{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-radius:18px;padding:14px 16px;background:rgba(255,130,114,.13);color:#FFD3CC;font-size:15px;line-height:1.4;cursor:pointer}
 .sxrest{padding:26px 4px;display:flex;flex-direction:column;gap:8px}.sxrest b{font:800 44px/1 var(--round);letter-spacing:-.03em}.sxrest span{font-size:16px;line-height:1.5;color:#C9C6D6}
 .sxfree{border:1.5px dashed rgba(255,255,255,.18);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}.sxfree b{font-size:17px}.sxfree span{font-size:15px;line-height:1.45;color:#C9C6D6}
-.sxev{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--sline);font-size:15px}.sxev b{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.sxadd{align-self:center;min-height:46px;border:1.5px solid rgba(255,255,255,.2);border-radius:23px;background:none;color:var(--text);font-size:15px;font-weight:650;padding:0 20px;display:flex;align-items:center;gap:8px;cursor:pointer}
+body.sxon #sheet-root .scrim{z-index:29}
+.sxev{width:100%;border:0;border-top:1px solid var(--sline);background:none;color:inherit;text-align:left;cursor:pointer;min-height:44px;display:grid;grid-template-columns:104px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--sline);font-size:15px}.sxev b{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
 .sxst{font-size:17px;font-weight:700;margin-top:10px}
 .sxbar{display:flex;flex-direction:column;gap:7px}.sxbar div{display:flex;justify-content:space-between;font-size:14.5px}.sxbar div span{color:#C9C6D6;font-variant-numeric:tabular-nums}
 .sxbar>i{display:block;height:9px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}.sxbar>i>u{display:block;height:100%;border-radius:5px;background:var(--c)}
@@ -365,7 +367,7 @@ section.tap{cursor:pointer}
 'use strict';
 /* ---------- archivio locale ---------- */
 const KEY = 'askesis.v1';
-const APP_VERSION = 44;
+const APP_VERSION = 45;
 function fill(d) {
   d.v = 1; d.workouts = d.workouts || {}; d.meals = d.meals || {}; d.subjects = d.subjects || [];
   d.events = d.events || {}; d.studyLog = d.studyLog || {}; d.customFoods = d.customFoods || []; return d;
@@ -1305,10 +1307,10 @@ const FIXED = [
   { id: 'cali', title: 'Corso di calisthenics', type: 'allenamento', time: '18:00', end: '19:00', days: [2, 4] }
 ];
 const timeRange = e => e.time ? (e.end ? e.time + '–' + e.end : e.time) : '';
-function eventSheet(k, id) {
+function eventSheet(k, id, pick) {
   const e = id ? (db.events[k] || []).find(x => x.id === id) : null;
   ES = {
-    k, id: e ? e.id : null, type: e ? (e.type || 'impegno') : 'impegno', title: e ? e.title || '' : '', time: e ? e.time || '' : '', end: e ? e.end || '' : '', note: e ? e.note || '' : '',
+    pick: !!pick, k, id: e ? e.id : null, type: e ? (e.type || 'impegno') : 'impegno', title: e ? e.title || '' : '', time: e ? e.time || '' : '', end: e ? e.end || '' : '', note: e ? e.note || '' : '',
     exercises: e && e.exercises ? e.exercises.join('\n') : '', subjectId: e && e.subjectId ? e.subjectId : (db.subjects[0] ? db.subjects[0].id : null), partId: e && e.partId ? e.partId : null, pages: e && e.pages ? e.pages : ''
   };
   renderEvent();
@@ -1318,14 +1320,16 @@ function renderEvent() {
   const seg = [['impegno', 'Impegno'], ['allenamento', 'Allenamento'], ['studio', 'Studio']].map(([v, l]) =>
     '<button type="button" class="segb' + (ES.type === v ? ' on' : '') + '" data-e="type" data-v="' + v + '" aria-pressed="' + (ES.type === v) + '">' + l + '</button>').join('');
   let body = '';
-  if (!ES.id) {
-    const wd = parse(ES.k).getDay(), have = db.events[ES.k] || [];
+  if (ES.pick && !ES.id) body += '<div class="field"><label for="e_date">Giorno</label><input id="e_date" type="date" value="' + ES.k + '"></div>';
+  const fixed = () => {
+    let body = ''; const wd = parse(ES.k).getDay(), have = db.events[ES.k] || [];
     const fx = FIXED.filter(f => !f.days || f.days.includes(wd));
     body += '<div class="field"><span class="flabel">Impegni fissi, con un tocco</span><div class="chips">' + fx.map(f => {
       const there = have.some(x => sameName(x.title, f.title));
       return '<button type="button" class="chip" style="min-height:44px;font-size:14px" data-e="fixed" data-v="' + f.id + '"' + (there ? ' disabled' : '') + '>' + esc(f.title) + ' · ' + f.time.replace(/^0/, '') + '–' + f.end + '</button>';
-    }).join('') + '</div>' + (fx.length < FIXED.length ? '<span class="muted">Il corso di calisthenics compare solo il martedì e il giovedì.</span>' : '') + '</div>';
-  }
+    }).join('') + '</div>' + (fx.length < FIXED.length ? '<span class="muted">Il corso di calisthenics compare solo il martedì e il giovedì.</span>' : '') + '</div>'; return body;
+  };
+  if (!ES.id) body += '<div id="e_fix">' + fixed() + '</div>';
   body += '<div class="seg" role="group" aria-label="Tipo di impegno">' + seg + '</div>';
   if (ES.type === 'studio') {
     if (!db.subjects.length) body += '<div class="empty">Non hai ancora materie. Aggiungine una nella sezione Studio, poi torna qui.</div>';
@@ -1365,6 +1369,7 @@ function renderEvent() {
   const sc = root.querySelector('.scrim');
   sc.addEventListener('click', eventClick);
   sc.addEventListener('input', ev => {
+    if (ev.target.id === 'e_date') { if (!/^\d{4}-\d\d-\d\d$/.test(ev.target.value)) return; ES.k = ev.target.value; root.querySelector('.h2').textContent = 'Nuovo impegno · ' + shortDate(ES.k); root.querySelector('#e_fix').innerHTML = fixed(); return; }
     const m = { e_title: 'title', e_time: 'time', e_end: 'end', e_note: 'note', e_ex: 'exercises', e_pages: 'pages' }[ev.target.id];
     if (m) ES[m] = ev.target.value;
   });
@@ -1405,7 +1410,7 @@ function eventClick(ev) {
     }
     const list = db.events[ES.k] = db.events[ES.k] || [];
     const i = list.findIndex(x => x.id === e.id); if (i >= 0 && list[i].sched) { e.sched = list[i].sched; e.own = 1; } if (i >= 0) list[i] = e; else list.push(e); db.evT = Date.now();
-    save(); ES = null; closeSheet(); render();
+    const told = ES.pick && !ES.id && ES.k; save(); ES = null; closeSheet(); render(); if (told) toast('Aggiunto al calendario, ' + shortDate(told));
   }
 }
 
@@ -3022,7 +3027,7 @@ function introShow(splash) {
     if (t > 1000) {
       const ex = t > 1580 ? ease(clamp((t - 1580) / 420)) : 0, base = RS + 10, k = lerp(1, finalR / base, ex), cyy = lerp(HS.y, H * .42, ex), cxx = lerp(HS.x, cx, ex);
       colors.forEach((col, i) => {
-        const pr = clamp(g * 1.06 - i * .07), rr = (base - i * 15 * scale) * k; if (pr <= 0 || rr <= 0) return;
+        const pr = clamp((g * 1.06 - i * .07) / (1.02 - i * .07)), rr = (base - i * 15 * scale) * k; if (pr <= 0 || rr <= 0) return;
         ctx.save(); ctx.globalAlpha = 1 - ex * .9; ctx.strokeStyle = col; ctx.lineWidth = (7 + ex * 15) * (1 - i * .08); ctx.lineCap = 'round'; ctx.shadowColor = col; ctx.shadowBlur = 16;
         ctx.beginPath(); ctx.arc(cxx, cyy, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pr); ctx.stroke(); ctx.restore();
       });
@@ -3876,7 +3881,7 @@ function sxBreak() {
 
 /* ---------- apertura e chiusura ---------- */
 function sxOpen() {
-  const t = sxClamp(today()); SX.on = true; if (!SX.day || SX.seen !== today()) { SX.day = t; SX.set = null; SX.pane = 0; SX.mode = 'day'; SX.show.clear(); } SX.seen = today(); SX.combo = 0;
+  const t = sxClamp(today()); SX.on = true; document.body.classList.add('sxon'); if (!SX.day || SX.seen !== today()) { SX.day = t; SX.set = null; SX.pane = 0; SX.mode = 'day'; SX.show.clear(); } SX.seen = today(); SX.combo = 0;
   if (!SX.set) { const o = SX_IT.find(x => x.w === 'Q' && x.k >= t) || { n: 1 }; SX.set = o.n; }
   const r = document.getElementById('sx-root'); r.innerHTML = '<div class="sx" role="dialog" aria-modal="true" aria-label="Fisiologia"><div class="sxsw"><div class="sxsky"></div></div><div class="sxtop"></div><div class="sxseg" role="tablist"><i></i><button role="tab" data-sx="pane" data-v="0">Da fare</button><button role="tab" data-sx="pane" data-v="1">Ripasso</button></div><div class="sxtrack"><div class="sxpane" data-p="0"><div class="sxin"></div></div><div class="sxpane" data-p="1"><div class="sxin"></div></div></div></div>';
   const el = r.firstChild, tr = el.querySelector('.sxtrack'), seg = el.querySelector('.sxseg'); ['scroller', 'tabs', 'ringfab'].forEach(i => { document.getElementById(i).inert = true; });
@@ -3889,7 +3894,7 @@ function sxOpen() {
   sxHoldBind(el);
 }
 function sxClose(now) {
-  if (!SX.on) return; SX.on = false; sxChg(false); const r = document.getElementById('sx-root'), el = r.firstChild; ['scroller', 'tabs', 'ringfab'].forEach(i => { document.getElementById(i).inert = false; });
+  if (!SX.on) return; SX.on = false; document.body.classList.remove('sxon'); sxChg(false); const r = document.getElementById('sx-root'), el = r.firstChild; ['scroller', 'tabs', 'ringfab'].forEach(i => { document.getElementById(i).inert = false; });
   const fin = () => { if (!SX.on) r.innerHTML = ''; }; if (now || fxReduce()) { document.querySelectorAll('.sxb,.sxpull').forEach(x => x.remove()); GX.clear(); SX.busy = false; fin(); return; }
   el.classList.add('bye'); setTimeout(fin, 350);
 }
@@ -3938,10 +3943,11 @@ function sxDo() {
   else h += (d.L ? sxTask('L', d) : '') + sxAsk(k) + (d.M ? sxTask('M', d) : '') + (d.R ? sxTask('R', d) : '');
   if (k < t && SX_BY[k] && !sxFull(k) && t < sxLast()) h += '<div class="sxtopic">Quello che manca lo trovi anche in Oggi.</div>';
   const ev = (db.events[k] || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-  if (ev.length) h += '<div><div class="sxst" style="margin-bottom:8px">Dal calendario</div>' + ev.map(e => '<div class="sxev"><b>' + (e.time ? esc(timeRange(e)) : 'In giornata') + '</b><span>' + esc(e.title) + '</span></div>').join('') + '</div>';
+  if (ev.length) h += '<div><div class="sxst" style="margin-bottom:8px">Dal calendario</div>' + ev.map(e => '<button class="sxev" data-sx="ev" data-id="' + esc(e.id) + '" data-k="' + k + '" aria-label="Modifica ' + esc(e.title) + '"><b>' + (e.time ? esc(timeRange(e)) : 'In giornata') + '</b><span>' + esc(e.title) + '</span></button>').join('') + '</div>';
   h += '<div class="sxst">A che punto sei</div>' + sxBar('Lettura', sxSum('L'), sxTot('L'), SX_COL.L, ' pagine') + sxBar('Ripasso', sxSum('R'), sxTot('R'), SX_COL.R, ' pagine') + sxBar('Domande', SXD.Q.reduce((a, x) => a + sxCnt(x), 0), SXD.Q.reduce((a, x) => a + x.q.length, 0), SX_COL.Q);
   h += '<div><div class="sxst" style="margin-bottom:8px">Quando finisci di leggere</div>' + sxBlocks('L').map(b => '<div class="sxblk"><b>' + esc(b.b) + '</b><span>' + cap(WEEKDAYS[parse(b.end).getDay()].slice(0, 3)) + ' ' + shortDate(b.end) + '</span><span>' + b.v + ' di ' + b.n + ' pagine lette</span>' + (b.v === b.n ? '<span class="ok">Finito</span>' : '') + '</div>').join('') + '</div>';
   h += '<div>' + SXD.N.map(([ti, ps]) => '<details class="sxnote"><summary>' + esc(ti) + svg('down', 18, 2) + '</summary>' + ps.map(p => '<p>' + esc(p) + '</p>').join('') + '</details>').join('') + '</div>';
+  h += '<button class="sxadd" data-sx="add">' + svg('plus', 17, 2.4) + 'Aggiungi impegni</button>';
   sxPut(0, h);
 }
 /* ridisegna un lato senza perdere la posizione */
@@ -3979,6 +3985,8 @@ function sxClick(e) {
   else if (d.sx === 'day') { SX.day = d.k; SX.rdy = false; sxDo(); sxEl('.sxpane[data-p="0"]').scrollTop = 0; }
   else if (d.sx === 'oral') { SX.day = d.k; SX.mode = 'day'; sxRe(); sxEl('.sxpane[data-p="1"]').scrollTop = 0; sxGo(1); }
   else if (d.sx === 'carry') { const l = d.w === 'C' ? sxIn(d.k) : SX_BY[d.k].filter(o => o.w === d.w && !sxAway(o)), n = sxNext(d.k); l.forEach(o => { if (!sxOk(o)) S.M[o.id] = n; }); save(); SX.rdy = false; sxTone(330, 0, .25, .2, 'triangle', 494); sxBuzz(15); sxDo(); }
+  else if (d.sx === 'add') eventSheet(SX.day < today() ? today() : SX.day, null, true);
+  else if (d.sx === 'ev') eventSheet(d.k, d.id);
   else if (d.sx === 'keep') { delete S.M[d.id]; save(); sxDo(); }
   else if (d.sx === 'keepq') { SX_BY[d.k].forEach(o => { if (o.w === 'Q') delete S.M[o.id]; }); save(); SX.rdy = false; sxDo(); }
   else if (d.sx === 'set') { SX.set = +d.n; SX.mode = 'set'; sxRe(); sxEl('.sxpane[data-p="1"]').scrollTop = 0; sxGo(1); }
@@ -4106,6 +4114,7 @@ function render() {
   }
   document.querySelector('#tabs .in').innerHTML = TABS.map(([id, l, ic]) =>
     '<button class="tab" data-a="tab" data-t="' + id + '"' + (ui.tab === id ? ' aria-current="page"' : '') + '>' + svg(ic, 24) + l + '</button>').join('');
+  if (SX.on) sxDo();
   clearTimeout(render.ct); render.ct = setTimeout(() => celeCheck(false), 420);
 }
 document.addEventListener('click', e => {
